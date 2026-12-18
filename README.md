@@ -64,6 +64,6 @@ Copy the values from `.env.example` into the appropriate local environment files
 
 ## Current implementation status
 
-The initial P2 foundation includes the responsive dashboard shell, theme toggle, illustrative non-live job cards, Supabase SSR client factories, FastAPI health endpoints, basic API tests, CI workflow and Render Blueprint. Authentication, database schema/RLS, live job sources, real matching, CV storage and application workflows are not implemented yet.
+The initial foundation includes the responsive dashboard shell, theme toggle, illustrative non-live job cards, Supabase SSR client factories, FastAPI health endpoints, basic API tests, CI workflow and Render Blueprint. P3 adds email/password sign-up and sign-in, email confirmation callback, session refresh proxy, protected dashboard and sign-out. The Supabase project has not yet been selected/configured, so authentication has not been end-to-end tested. Database schema/RLS, live job sources, real matching, CV storage and application workflows are not implemented yet.
 
 See `AGENT.md` for the phase plan and `improvement.md` for known risks and QA tasks.
