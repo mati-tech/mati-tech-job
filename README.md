@@ -87,3 +87,12 @@ Copy the values from `.env.example` into the appropriate local environment files
 - **Deployment:** no production deployment has been performed.
 
 See `AGENT.md` for the phase plan and `improvement.md` for known risks and QA tasks.
+
+
+## Phase 4 — Profile management (merged)
+- PR #4 merged into `main`: https://github.com/mati-tech/mati-tech-job/pull/4
+- Merge commit: `669f2d834e9bb45a8a18cb0c55cf88abab145dd1`.
+- Features: editable career profile, job-search preferences and add/list/delete career facts using authenticated server actions.
+- Facts remain unverified by default; users cannot self-assign verified status through this UI.
+- PR #4 CI/browser acceptance was not confirmed by the available workflow lookup; hosted runtime smoke testing remains outstanding.
+- No Render service for this repository is provisioned and there is no public live URL yet. The current Blueprint uses paid Starter plans; review cost and approve provisioning before applying it.
