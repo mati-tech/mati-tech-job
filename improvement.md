@@ -297,7 +297,7 @@ Append a dated entry for every review. Do not erase previous results.
 - **Commit / branch / deployment tested:** PR #3 branch `feat/p3-profile-data`; isolated Supabase project `mati-tech-job-dev` in Frankfurt. Production not modified.
 - **Areas tested:** Migration application, table/RLS/policy definitions, two-user profile isolation, fact insert/read, verification-status privileges, anonymous table privileges, Supabase security checks.
 - **Test suites and commands:** Supabase migration runner; catalog inspection queries; transactional SQL with two disposable Auth identities and rollback; Supabase security issue scan.
-- **Summary:** Initial manual security checks passed. All three tables have RLS enabled; two users saw only their own profile; own fact insert/read worked; authenticated role cannot update verification status; anonymous role has no table access. Security scan returned no findings after follow-up hardening.
+- **Summary:** Initial manual security checks passed. All three tables have RLS enabled; two users saw only their own profile; User B saw no User A facts/preferences; own fact/preference insert/read worked; authenticated role cannot update verification status; anonymous role has no table access. Security scan returned no findings after follow-up hardening.
 - **New findings:** Removed redundant index identified by performance linter. No remaining security-linter findings.
 - **Previously open findings rechecked:** P3-SCHEMA-001 remains in progress until full CRUD and preferences isolation tests are automated.
 - **Security/privacy observations:** Trigger-only functions no longer executable by anon/authenticated; temporary test rows were rolled back.
