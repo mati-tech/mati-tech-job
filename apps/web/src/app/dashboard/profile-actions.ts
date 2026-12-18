@@ -25,8 +25,7 @@ function listField(formData: FormData, name: string) {
   return field(formData, name)
     .split(",")
     .map((value) => value.trim())
-    .filter(Boolean)
-    .slice(0, 40);
+    .filter(Boolean);
 }
 
 export async function saveProfile(formData: FormData) {
@@ -37,14 +36,28 @@ export async function saveProfile(formData: FormData) {
     redirect("/dashboard?error=country");
   }
 
+  const displayName = field(formData, "display_name");
+  const headline = field(formData, "headline");
+  const summary = field(formData, "summary");
+  const timezone = field(formData, "timezone");
+
+  if (
+    displayName.length > 120 ||
+    headline.length > 180 ||
+    summary.length > 4000 ||
+    timezone.length > 80
+  ) {
+    redirect("/dashboard?error=profile");
+  }
+
   const { error } = await supabase.from("user_profiles").upsert(
     {
       id: userId,
-      display_name: field(formData, "display_name") || null,
-      headline: field(formData, "headline") || null,
-      summary: field(formData, "summary") || null,
+      display_name: displayName || null,
+      headline: headline || null,
+      summary: summary || null,
       country_code: countryCode || null,
-      timezone: field(formData, "timezone") || null,
+      timezone: timezone || null,
     },
     { onConflict: "id" },
   );
@@ -56,20 +69,36 @@ export async function saveProfile(formData: FormData) {
 
 export async function savePreferences(formData: FormData) {
   const { supabase, userId } = await getUserContext();
+  const targetRoles = listField(formData, "target_roles");
+  const preferredCountries = listField(formData, "preferred_countries");
+  const seniorityLevels = listField(formData, "seniority_levels");
+  const employmentTypes = listField(formData, "employment_types");
+  const preferredLanguages = listField(formData, "preferred_languages");
+  const lists = [
+    targetRoles,
+    preferredCountries,
+    seniorityLevels,
+    employmentTypes,
+    preferredLanguages,
+  ];
   const workModes = formData.getAll("work_modes").filter(
     (value): value is string =>
       typeof value === "string" && ["remote", "hybrid", "onsite"].includes(value),
   );
 
+  if (lists.some((items) => items.length > 40 || items.some((item) => item.length > 100))) {
+    redirect("/dashboard?error=preferences");
+  }
+
   const { error } = await supabase.from("user_preferences").upsert(
     {
       user_id: userId,
-      target_roles: listField(formData, "target_roles"),
-      preferred_countries: listField(formData, "preferred_countries"),
+      target_roles: targetRoles,
+      preferred_countries: preferredCountries,
       work_modes: workModes,
-      seniority_levels: listField(formData, "seniority_levels"),
-      employment_types: listField(formData, "employment_types"),
-      preferred_languages: listField(formData, "preferred_languages"),
+      seniority_levels: seniorityLevels,
+      employment_types: employmentTypes,
+      preferred_languages: preferredLanguages,
     },
     { onConflict: "user_id" },
   );
@@ -84,7 +113,14 @@ export async function addProfileFact(formData: FormData) {
   const factKey = field(formData, "fact_key");
   const rawValue = field(formData, "fact_value");
 
-  if (!factKey || factKey.length > 100 || !rawValue || rawValue.length > 4000) {
+  const evidenceSource = field(formData, "evidence_source");
+  if (
+    !factKey ||
+    factKey.length > 100 ||
+    !rawValue ||
+    rawValue.length > 4000 ||
+    evidenceSource.length > 500
+  ) {
     redirect("/dashboard?error=fact");
   }
 
@@ -99,7 +135,7 @@ export async function addProfileFact(formData: FormData) {
     user_id: userId,
     fact_key: factKey,
     fact_value: factValue,
-    evidence_source: field(formData, "evidence_source") || null,
+    evidence_source: evidenceSource || null,
   });
 
   if (error) redirect("/dashboard?error=fact");
