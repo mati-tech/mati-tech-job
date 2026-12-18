@@ -278,3 +278,20 @@ h3 { margin: 0; font-size: 13px; font-weight: 650; }
   .profile-header-actions { gap: 6px; }
   .profile-header-actions .secondary-button { padding: 9px 10px; font-size: 10px; }
 }
+
+
+/* Private CV library */
+.profile-field > select { width: 100%; min-width: 0; height: 42px; border: 1px solid rgba(159,177,211,.2); border-radius: 8px; background: #0c1425; color: #eef3ff; padding: 0 12px; outline: none; font: inherit; font-weight: 400; font-size: 12px; }
+.profile-field > select:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px #a78bfa20; }
+.profile-field > input[type="file"] { height: auto; min-height: 44px; padding: 8px; }
+.profile-field > input[type="file"]::file-selector-button { margin-right: 10px; padding: 7px 10px; border: 1px solid #a78bfa55; border-radius: 6px; background: #a78bfa18; color: #d8ccff; font: inherit; font-size: 10px; cursor: pointer; }
+.cv-count { align-self: flex-start; padding: 5px 9px; border: 1px solid var(--border); border-radius: 20px; color: #9ca9c1; font-size: 10px; white-space: nowrap; }
+.cv-document-row .profile-fact-actions { gap: 14px; }
+.cv-download { padding: 7px 10px; border: 1px solid #a78bfa55; border-radius: 7px; color: #c4b5fd; font-size: 10px; text-decoration: none; white-space: nowrap; }
+.cv-download:hover { border-color: #a78bfa; background: #a78bfa16; }
+.light .profile-field > select { background: #f8f9fd; color: #1d2740; }
+.light .profile-field > input[type="file"]::file-selector-button { color: #51418a; }
+@media (max-width: 640px) {
+  .cv-document-row .profile-fact-actions { justify-content: flex-start; }
+  .cv-count { align-self: center; }
+}
