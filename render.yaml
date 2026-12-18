@@ -32,3 +32,19 @@ services:
         value: 3.12.8
       - key: WEB_ORIGIN
         sync: false
+
+  - type: cron
+    name: mati-tech-job-ingestion
+    runtime: python
+    plan: starter
+    rootDir: apps/api
+    buildCommand: pip install .
+    startCommand: python -m app.ingestion.cli
+    schedule: "0 */6 * * *"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
