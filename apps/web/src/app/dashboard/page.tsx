@@ -65,8 +65,21 @@ export default async function DashboardPage({
       .limit(100),
   ]);
 
-  const profile = profileResult.data ?? {};
-  const preferences = preferencesResult.data ?? {};
+  const profile = (profileResult.data ?? {}) as {
+    display_name?: string | null;
+    headline?: string | null;
+    summary?: string | null;
+    country_code?: string | null;
+    timezone?: string | null;
+  };
+  const preferences = (preferencesResult.data ?? {}) as {
+    target_roles?: string[] | null;
+    preferred_countries?: string[] | null;
+    work_modes?: string[] | null;
+    seniority_levels?: string[] | null;
+    employment_types?: string[] | null;
+    preferred_languages?: string[] | null;
+  };
   const facts = factsResult.data ?? [];
 
   const savedMessages: Record<string, string> = {
