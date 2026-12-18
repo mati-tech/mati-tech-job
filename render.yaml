@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: mati-tech-jobs-web
+    runtime: node
+    plan: starter
+    rootDir: apps/web
+    buildCommand: npm install && npm run typecheck && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+
+  - type: web
+    name: mati-tech-jobs-api
+    runtime: python
+    plan: starter
+    rootDir: apps/api
+    buildCommand: pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: WEB_ORIGIN
+        sync: false
