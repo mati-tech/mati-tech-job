@@ -43,7 +43,7 @@ The isolated development project `mati-tech-job-dev` (Frankfurt, project ref `bf
 - `work_modes` rejects values outside `remote`, `hybrid` and `onsite`.
 - Deleting an Auth user cascades to that user's profile, facts and preferences.
 
-The current CI workflow tests the web and API only; it does not execute or validate PostgreSQL migrations. These checks remain a release gate until database-backed tests are added.
+GitHub Actions now runs an isolated local Supabase migration-and-pgTAP workflow alongside API and web CI. The suite verifies two-user profile/fact/preference isolation, owner updates, cross-user write denial, verification-status protection, invalid work modes, signup-trigger profile creation and anonymous denial. Public Auth HTTP signup, existing-user backfill preservation and Auth-user deletion cascade remain release gates.
 
 
 ## Automated database tests
@@ -58,4 +58,4 @@ supabase test db
 
 The `Database tests` workflow starts an isolated local Supabase stack, reapplies every migration from an empty database, and runs the pgTAP suite on pushes and pull requests. These tests do not connect to the hosted development or production project.
 
-The current suite exercises the signup database trigger by inserting test Auth users directly into the local `auth.users` table. It does not yet perform a public Auth HTTP signup, nor does it cover backfill preservation or Auth-user deletion cascade. Keep this PR in draft until the new workflow passes and those remaining cases are either covered or explicitly accepted as separate follow-up gates.
+The current suite exercises the signup database trigger by inserting test Auth users directly into the local `auth.users` table. It does not yet perform a public Auth HTTP signup, nor does it cover backfill preservation or Auth-user deletion cascade. The database workflow passed for the merged profile-schema PR. Keep the remaining Auth lifecycle cases as explicit follow-up release gates until covered.

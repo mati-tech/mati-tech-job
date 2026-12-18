@@ -2,49 +2,282 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
+import {
+  addProfileFact,
+  deleteProfileFact,
+  savePreferences,
+  saveProfile,
+} from "./profile-actions";
 
-// Authenticated pages require request cookies and runtime Supabase configuration.
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+type SearchParams = Promise<{ saved?: string; error?: string }>;
+
+function displayValue(value: unknown) {
+  if (typeof value === "string") return value;
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return "Value unavailable";
+  }
+}
+
+function csv(value: unknown) {
+  return Array.isArray(value) ? value.join(", ") : "";
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
+  const [{ data: authData, error: authError }, params] = await Promise.all([
+    supabase.auth.getClaims(),
+    searchParams,
+  ]);
+  const claims = authData?.claims;
+  const userId = claims?.sub;
 
-  const claims = data?.claims;
-
-  if (error || !claims) {
+  if (authError || typeof userId !== "string" || !userId) {
     redirect("/login");
   }
 
   const email =
     typeof claims.email === "string" ? claims.email : "Signed-in account";
 
+  const [profileResult, preferencesResult, factsResult] = await Promise.all([
+    supabase
+      .from("user_profiles")
+      .select("display_name, headline, summary, country_code, timezone")
+      .eq("id", userId)
+      .maybeSingle(),
+    supabase
+      .from("user_preferences")
+      .select("target_roles, preferred_countries, work_modes, seniority_levels, employment_types, preferred_languages")
+      .eq("user_id", userId)
+      .maybeSingle(),
+    supabase
+      .from("profile_facts")
+      .select("id, fact_key, fact_value, evidence_source, verification_status, updated_at")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false })
+      .limit(100),
+  ]);
+
+  const profile = (profileResult.data ?? {}) as {
+    display_name?: string | null;
+    headline?: string | null;
+    summary?: string | null;
+    country_code?: string | null;
+    timezone?: string | null;
+  };
+  const preferences = (preferencesResult.data ?? {}) as {
+    target_roles?: string[] | null;
+    preferred_countries?: string[] | null;
+    work_modes?: string[] | null;
+    seniority_levels?: string[] | null;
+    employment_types?: string[] | null;
+    preferred_languages?: string[] | null;
+  };
+  const facts = factsResult.data ?? [];
+
+  const savedMessages: Record<string, string> = {
+    profile: "Your profile details were saved.",
+    preferences: "Your job preferences were saved.",
+    fact: "Your profile fact was added.",
+    deleted: "The profile fact was deleted.",
+  };
+  const errorMessages: Record<string, string> = {
+    country: "Enter a valid two-letter country code, such as GB or DE.",
+    profile: "Your profile could not be saved. Please try again.",
+    preferences: "Your preferences could not be saved. Please try again.",
+    fact: "The fact could not be saved or deleted. Check the fields and try again.",
+  };
+
   return (
-    <main className="account-page">
+    <main className="account-page profile-page">
       <header className="account-header">
         <Link className="brand" href="/">
           <span className="brand-mark">M</span>
           <span>Mati-Tech <b>Jobs</b></span>
         </Link>
-        <form action={signOut}>
-          <button className="secondary-button signout-button" type="submit">Sign out</button>
-        </form>
+        <div className="profile-header-actions">
+          <Link className="secondary-button" href="/dashboard">Profile</Link>
+          <form action={signOut}>
+            <button className="secondary-button signout-button" type="submit">Sign out</button>
+          </form>
+        </div>
       </header>
 
-      <section className="account-card">
-        <div className="eyebrow">PRIVATE WORKSPACE</div>
-        <h1>You’re signed in.</h1>
-        <p className="account-email">{email}</p>
-        <p className="account-note">
-          Your account session is active. The next step is to connect your profile,
-          CV library, and job preferences to the secure database.
-        </p>
-        <div className="account-status">
-          <span className="status-dot" />
-          Authentication session verified
+      <div className="profile-content">
+        <div className="profile-intro">
+          <div className="eyebrow">YOUR PRIVATE WORKSPACE</div>
+          <h1>Build your <span>career profile.</span></h1>
+          <p>Keep your career information and job preferences up to date. Your profile is private to your account.</p>
+          <div className="profile-account-line">Signed in as <strong>{email}</strong></div>
         </div>
-        <Link className="text-button account-home" href="/">Return to overview →</Link>
-      </section>
+
+        {params.saved && savedMessages[params.saved] ? (
+          <p className="profile-alert success" role="status">{savedMessages[params.saved]}</p>
+        ) : null}
+        {params.error && errorMessages[params.error] ? (
+          <p className="profile-alert error" role="alert">{errorMessages[params.error]}</p>
+        ) : null}
+        {profileResult.error || preferencesResult.error || factsResult.error ? (
+          <p className="profile-alert error" role="alert">Some profile information could not be loaded. Refresh the page to try again.</p>
+        ) : null}
+
+        <section className="profile-section">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">01 / ABOUT YOU</div>
+              <h2>Personal and career details</h2>
+              <p>Share only what you want employers and matching tools to use.</p>
+            </div>
+          </div>
+          <form action={saveProfile} className="profile-form">
+            <div className="profile-field-grid">
+              <label className="profile-field">
+                <span>Display name</span>
+                <input name="display_name" maxLength={120} defaultValue={profile.display_name ?? ""} placeholder="Your name" autoComplete="name" />
+              </label>
+              <label className="profile-field">
+                <span>Professional headline</span>
+                <input name="headline" maxLength={180} defaultValue={profile.headline ?? ""} placeholder="e.g. Backend Software Engineer" />
+              </label>
+              <label className="profile-field">
+                <span>Country code</span>
+                <input name="country_code" maxLength={2} defaultValue={profile.country_code ?? ""} placeholder="e.g. GB" autoComplete="country" />
+                <small>Two-letter ISO code. This is not used to infer work authorization.</small>
+              </label>
+              <label className="profile-field">
+                <span>Timezone</span>
+                <input name="timezone" maxLength={80} defaultValue={profile.timezone ?? ""} placeholder="e.g. Europe/London" />
+              </label>
+              <label className="profile-field profile-field-wide">
+                <span>Professional summary</span>
+                <textarea name="summary" rows={5} maxLength={4000} defaultValue={profile.summary ?? ""} placeholder="Summarize your experience, strengths and career direction. Only include accurate information." />
+              </label>
+            </div>
+            <div className="profile-form-footer">
+              <span>Changes are saved to your private profile.</span>
+              <button className="primary-button" type="submit">Save profile</button>
+            </div>
+          </form>
+        </section>
+
+        <section className="profile-section">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">02 / JOB SEARCH</div>
+              <h2>Your preferences</h2>
+              <p>Use commas to separate multiple values. You can leave any field blank.</p>
+            </div>
+          </div>
+          <form action={savePreferences} className="profile-form">
+            <div className="profile-field-grid">
+              <label className="profile-field">
+                <span>Target roles</span>
+                <input name="target_roles" defaultValue={csv(preferences.target_roles)} placeholder="Backend Engineer, Platform Engineer" />
+              </label>
+              <label className="profile-field">
+                <span>Preferred countries</span>
+                <input name="preferred_countries" defaultValue={csv(preferences.preferred_countries)} placeholder="GB, DE, NL" />
+              </label>
+              <label className="profile-field">
+                <span>Seniority levels</span>
+                <input name="seniority_levels" defaultValue={csv(preferences.seniority_levels)} placeholder="Mid, Senior, Lead" />
+              </label>
+              <label className="profile-field">
+                <span>Employment types</span>
+                <input name="employment_types" defaultValue={csv(preferences.employment_types)} placeholder="Full-time, Contract" />
+              </label>
+              <label className="profile-field profile-field-wide">
+                <span>Preferred languages</span>
+                <input name="preferred_languages" defaultValue={csv(preferences.preferred_languages)} placeholder="English, German" />
+              </label>
+            </div>
+            <fieldset className="profile-work-modes">
+              <legend>Work modes</legend>
+              {(["remote", "hybrid", "onsite"] as const).map((mode) => (
+                <label key={mode}>
+                  <input
+                    type="checkbox"
+                    name="work_modes"
+                    value={mode}
+                    defaultChecked={Array.isArray(preferences.work_modes) && preferences.work_modes.includes(mode)}
+                  />
+                  <span>{mode[0].toUpperCase() + mode.slice(1)}</span>
+                </label>
+              ))}
+            </fieldset>
+            <div className="profile-form-footer">
+              <span>Preferences can be changed at any time.</span>
+              <button className="primary-button" type="submit">Save preferences</button>
+            </div>
+          </form>
+        </section>
+
+        <section className="profile-section">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">03 / CAREER FACTS</div>
+              <h2>Your profile facts</h2>
+              <p>Add skills, experience, education or language details. New facts are unverified until reviewed through a trusted process.</p>
+            </div>
+          </div>
+          <form action={addProfileFact} className="profile-form">
+            <div className="profile-field-grid">
+              <label className="profile-field">
+                <span>Fact name</span>
+                <input name="fact_key" maxLength={100} required placeholder="e.g. primary_skill" />
+              </label>
+              <label className="profile-field">
+                <span>Fact value</span>
+                <input name="fact_value" maxLength={4000} required placeholder="e.g. TypeScript or 5 years" />
+              </label>
+              <label className="profile-field profile-field-wide">
+                <span>Evidence / source (optional)</span>
+                <input name="evidence_source" maxLength={500} placeholder="e.g. Confirmed by me; CV file name" />
+              </label>
+            </div>
+            <div className="profile-form-footer">
+              <span>Facts are added as unverified; you cannot self-mark them verified.</span>
+              <button className="primary-button" type="submit">Add fact</button>
+            </div>
+          </form>
+
+          <div className="profile-facts-list">
+            {facts.length ? facts.map((fact) => (
+              <article className="profile-fact-row" key={fact.id}>
+                <div className="profile-fact-copy">
+                  <strong>{fact.fact_key}</strong>
+                  <span>{displayValue(fact.fact_value)}</span>
+                  <small>{fact.evidence_source || "No evidence source added"}</small>
+                </div>
+                <div className="profile-fact-actions">
+                  <span className="fact-status">{fact.verification_status.replace("_", " ")}</span>
+                  <form action={deleteProfileFact}>
+                    <input type="hidden" name="fact_id" value={fact.id} />
+                    <button className="fact-delete" type="submit" aria-label={`Delete ${fact.fact_key}`}>Delete</button>
+                  </form>
+                </div>
+              </article>
+            )) : (
+              <div className="profile-empty-state">
+                <strong>No profile facts yet</strong>
+                <span>Add your skills, experience or qualifications above. Facts are private to your account.</span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <footer className="profile-footer">
+          <span>Your profile is protected by account-scoped database access policies.</span>
+          <Link href="/">Back to home</Link>
+        </footer>
+      </div>
     </main>
   );
 }

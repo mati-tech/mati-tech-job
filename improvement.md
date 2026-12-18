@@ -271,7 +271,7 @@ Append a dated entry for every review. Do not erase previous results.
 ### P3-SCHEMA-001 — Profile schema and tenant-isolation verification
 - **Type:** Security / Privacy / Database
 - **Severity:** Critical
-- **Status:** In progress — initial development verification passed; full automated matrix pending
+- **Status:** Partially verified — automated pgTAP two-user profile/fact/preference RLS suite passed; Auth HTTP signup, backfill preservation and Auth-user deletion cascade remain uncovered
 - **Phase / area:** P3 — Database, authentication and profile
 - **Environment:** Branch `feat/p3-profile-data`; migration `supabase/migrations/20261218000100_profile_schema.sql`
 - **Preconditions:** Apply the migration to an isolated Supabase development project with two disposable test accounts.
@@ -282,7 +282,7 @@ Append a dated entry for every review. Do not erase previous results.
   4. Attempt to insert or update a fact with `verification_status = 'verified'`.
   5. Repeat read/write attempts anonymously.
 - **Expected result:** Authenticated users can access only their own rows; anonymous access is denied; client roles cannot self-assign verified status; signup creates one profile; existing users are backfilled without overwrites.
-- **Actual result:** Applied to isolated Supabase development project `mati-tech-job-dev`. Manual transactional checks confirmed own-profile visibility, cross-profile invisibility for two disposable users, own-fact insert/read, no client UPDATE privilege on verification status, and anonymous table access denial. Security scan is clean after revoking direct EXECUTE on trigger-only functions. Full CRUD matrix and preferences tests remain outstanding.
+- **Actual result:** Applied to isolated Supabase development project `mati-tech-job-dev`. Manual transactional checks confirmed own-profile visibility, cross-profile invisibility for two disposable users, own-fact insert/read, no client UPDATE privilege on verification status, and anonymous table access denial. Security scan is clean after revoking direct EXECUTE on trigger-only functions. The local pgTAP suite now covers profile/fact/preference ownership, cross-user isolation, own-row updates, verification-status protection, invalid work-mode rejection, signup-trigger profile creation and anonymous denial. Public Auth HTTP signup, existing-user backfill preservation and Auth-user deletion cascade still lack dedicated tests.
 - **Evidence:** Migration and application/verification notes in `supabase/README.md`.
 - **Impact / risk:** A policy or grant error could expose private career data across accounts. Do not deploy this migration to production until the isolation matrix passes.
 - **Suggested solution:** Add database-backed migration tests (including two-user RLS cases), execute on staging and record sanitized results.
@@ -304,3 +304,29 @@ Append a dated entry for every review. Do not erase previous results.
 - **Performance/accessibility observations:** Removed redundant `profile_facts_user_id_idx` because composite index already begins with `user_id`.
 - **Recommended next actions:** Add automated DB-backed RLS tests for two-user CRUD, preferences and anonymous access; then integrate profile UI after auth PR #2 is resolved.
 - **Handoff to:** P3 backend/QA.
+
+
+## 12. P3 release verification — authentication and profile UI
+
+### 2026-12-18 — Authentication/profile merge verification
+- **Commits merged to main:** PR #3 profile schema/RLS merge `2042ca12d6a3161a3dcad486c1922631f227e968`; PR #2 authentication merge `d25aedbe3155850662a68bc9a794770e757ca9fa`.
+- **CI evidence:** PR #2 fresh CI run `50371337269` passed API tests and web typecheck/build; database run `50371337295` passed local Supabase migrations and pgTAP/RLS tests.
+- **Deployment:** No production deployment. Isolated development project only.
+
+### P3-UI-001 — Private profile management
+- **Type:** Functional / Security / Privacy
+- **Severity:** High
+- **Status:** Implemented in draft PR #4; CI pending at review time.
+- **Scope:** Editable profile identity/headline/summary/country/timezone; role/location/seniority/employment/language/work-mode preferences; add/list/delete career facts.
+- **Security design:** Server actions derive owner ID from validated Supabase claims. RLS remains authoritative. Fact creation does not accept verification status; work modes are allowlisted; fact deletion filters by both fact ID and authenticated user ID.
+- **Files:** `apps/web/src/app/dashboard/page.tsx`, `apps/web/src/app/dashboard/profile-actions.ts`, `apps/web/src/app/globals.css`.
+- **PR:** https://github.com/mati-tech/mati-tech-job/pull/4
+- **Outstanding verification:** Await fresh web typecheck/build and database workflow. Add browser-level authenticated CRUD tests when the E2E harness is available. Check loading/error behavior in a real browser before release.
+- **Next:** Complete private CV Storage design and implementation only after this PR passes CI; use a private bucket, user-scoped object paths and short-lived authorized downloads. Do not expose service-role credentials to the browser.
+
+### Remaining P3 release gates
+- Public Auth HTTP signup/verification flow coverage.
+- Existing-user profile backfill preservation test.
+- Auth-user deletion cascade test for profile, facts and preferences.
+- Private CV Storage bucket, policies, file validation and signed-download authorization.
+- Hosted development end-to-end smoke test after local CI passes.
