@@ -316,12 +316,12 @@ Append a dated entry for every review. Do not erase previous results.
 ### P3-UI-001 — Private profile management
 - **Type:** Functional / Security / Privacy
 - **Severity:** High
-- **Status:** Implemented in draft PR #4; CI pending at review time.
+- **Status:** Verified — merged in PR #4; CI and database workflow passed.
 - **Scope:** Editable profile identity/headline/summary/country/timezone; role/location/seniority/employment/language/work-mode preferences; add/list/delete career facts.
 - **Security design:** Server actions derive owner ID from validated Supabase claims. RLS remains authoritative. Fact creation does not accept verification status; work modes are allowlisted; fact deletion filters by both fact ID and authenticated user ID.
 - **Files:** `apps/web/src/app/dashboard/page.tsx`, `apps/web/src/app/dashboard/profile-actions.ts`, `apps/web/src/app/globals.css`.
 - **PR:** https://github.com/mati-tech/mati-tech-job/pull/4
-- **Outstanding verification:** Await fresh web typecheck/build and database workflow. Add browser-level authenticated CRUD tests when the E2E harness is available. Check loading/error behavior in a real browser before release.
+- **Verification:** PR #4 CI run 50372912176 and Database tests run 50372912175 both completed successfully. Browser-level authenticated CRUD tests and real-browser accessibility/loading/error checks remain follow-up work.
 - **Next:** Complete private CV Storage design and implementation only after this PR passes CI; use a private bucket, user-scoped object paths and short-lived authorized downloads. Do not expose service-role credentials to the browser.
 
 ### Remaining P3 release gates
@@ -330,3 +330,33 @@ Append a dated entry for every review. Do not erase previous results.
 - Auth-user deletion cascade test for profile, facts and preferences.
 - Private CV Storage bucket, policies, file validation and signed-download authorization.
 - Hosted development end-to-end smoke test after local CI passes.
+
+
+## 13. P4 ingestion review and source-policy gate
+
+### P4-INGEST-001 — Source redistribution permission must be evidenced per board
+- **Type:** Compliance / Data quality
+- **Severity:** High
+- **Status:** Open — blocking source activation
+- **Phase / area:** P4 — Job ingestion
+- **Environment:** Branch `feat/p4-job-ingestion`; no hosted migration or deployment.
+- **Steps to reproduce:** Add a source row without explicit permission evidence, or attempt to enable a source with `permission_status=pending`.
+- **Expected result:** Database rejects activation; the worker loads only records marked approved and enabled with a permission basis and HTTPS terms/policy URL.
+- **Actual result:** Intentional control. Public endpoint access is not treated as a third-party republication licence.
+- **Evidence:** https://docs.greenhouse.io/job-board and https://github.com/Lever/postings-api.
+- **Impact / risk:** Unapproved aggregation or republication could breach provider/customer terms or data rights.
+- **Suggested solution:** Obtain and record source-specific permission, permitted use, attribution, rate limits and retention before enabling.
+- **Owner:** Project owner / Job-Source Engineer
+- **Created / updated:** 2026-12-18
+- **Fix reference:** Source-registry migration and worker approval gate in `feat/p4-job-ingestion`.
+- **Verification:** Pending branch pgTAP/CI. No board is seeded or enabled.
+
+### 2026-12-18 — P4 implementation QA handoff
+- **Branch / deployment:** `feat/p4-job-ingestion`; no deployment. CI pending.
+- **Areas reviewed:** API adapters, source permission gate, SQL RLS/grants and Render cron configuration.
+- **Tests added:** Mocked Greenhouse/Lever connector tests and pgTAP tests for RLS, open-job visibility, source-config denial, browser write denial and approval evidence constraints. Not yet executed locally; CI is the verification gate.
+- **Summary:** Implementation in progress; verification pending.
+- **New finding:** P4-INGEST-001.
+- **Previously open findings:** P3-UI-001 verified by successful PR #4 CI/database workflows. P3 Auth lifecycle test gaps and private CV storage remain open.
+- **Security:** Service-role access is server-only; no source rows are pre-seeded; external HTML/raw payload is untrusted; redirects are rejected.
+- **Next:** Review CI, verify migration, then onboard only sources with affirmative permission evidence.
