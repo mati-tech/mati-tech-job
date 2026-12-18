@@ -1,0 +1,214 @@
+# Improvement & QA Register — Mati-Tech Job Intelligence Platform
+
+> **Purpose:** This is the shared test, review, and improvement backlog. QA agents add reproducible findings here. Implementation agents update each finding with a fix commit/reference and verification evidence. Do not silently remove findings.
+
+## 1. Review rules
+
+1. Read `AGENT.md` and inspect the current application before testing.
+2. Test the actual running product and source code; do not report assumptions as observed defects.
+3. Every finding must include a reproducible scenario, expected result, actual result, severity, environment, and evidence where possible.
+4. Check for regressions after fixes. A code change alone is not proof of resolution.
+5. Never include real passwords, API keys, CV contents, phone numbers, addresses, or other personal data in this file. Redact screenshots and logs.
+6. Separate confirmed defects from suggestions, questions, and risks.
+7. Respect job-board terms and source restrictions during testing. Do not test by mass-applying or submitting real applications.
+8. Update the matching activity entry in `AGENT.md` after each review or implementation handoff.
+
+## 2. Severity definitions
+
+- **Critical:** account takeover, exposure of private CV/profile data, unauthorized application submission, secret leakage, or destructive data loss.
+- **High:** core job discovery/matching broken, duplicate or materially incorrect applications, incorrect profile facts in generated documents, or major data integrity failure.
+- **Medium:** important workflow degraded, incorrect filters/scores, unreliable scheduled ingestion, inaccessible key UI, or repeated failures with a workaround.
+- **Low:** cosmetic issue, minor usability friction, non-critical copy or small performance concern.
+- **Enhancement:** improvement request rather than a confirmed defect.
+
+## 3. Finding template
+
+Copy this block for each new finding:
+
+```md
+### [ID] Short descriptive title
+- **Type:** Bug / Security / Privacy / Accessibility / Performance / UX / Data quality / Enhancement
+- **Severity:** Critical / High / Medium / Low / Enhancement
+- **Status:** Open / In progress / Fixed — needs verification / Verified / Won't fix
+- **Phase / area:**
+- **Environment:** commit, branch, browser/device, deployment and test data (no secrets)
+- **Preconditions:**
+- **Steps to reproduce:**
+  1.
+  2.
+  3.
+- **Expected result:**
+- **Actual result:**
+- **Evidence:** sanitized screenshot, log excerpt, test name or issue/PR link
+- **Impact / risk:**
+- **Suggested solution:**
+- **Owner / assigned agent:**
+- **Created:** YYYY-MM-DD
+- **Updated:** YYYY-MM-DD
+- **Fix reference:** commit / PR / files
+- **Verification:** test run, result and date
+```
+
+## 4. Initial repository audit backlog
+
+These are **not confirmed defects**. They are audit tasks because the repository's implementation has not yet been inspected.
+
+### AUD-001 — Repository and application inventory
+- **Type:** QA / Documentation
+- **Severity:** Medium
+- **Status:** Open
+- **Phase / area:** P0 — Repository audit
+- **Task:** Inspect all tracked files, branches, framework, dependencies, scripts, tests, deployment configuration and existing functionality.
+- **Acceptance:** Document the real stack, run instructions, test commands, architecture and known limitations in `AGENT.md` or repository documentation.
+- **Owner / assigned agent:** Repository Scout
+- **Created:** 2026-12-18
+
+### AUD-002 — Job-source terms and technical permissions
+- **Type:** Compliance / Data quality
+- **Severity:** High
+- **Status:** Open
+- **Phase / area:** P0 / P4 / P9
+- **Task:** For every proposed job source, verify official documentation, permitted API/MCP use, rate limits, attribution, storage/retention, geographic coverage and whether automated applications are permitted.
+- **Acceptance:** Maintain a source register with evidence and a clear allow/reject decision. Search permission must not be interpreted as permission to submit applications.
+- **Owner / assigned agent:** Job-Source Engineer
+- **Created:** 2026-12-18
+
+### AUD-003 — Personal-data threat model
+- **Type:** Security / Privacy
+- **Severity:** Critical
+- **Status:** Open
+- **Phase / area:** P2 / P3 / P7 / P8
+- **Task:** Map storage and access paths for CVs, contact details, profile facts, credentials, generated documents and application history.
+- **Acceptance:** Document encryption, access control, retention, deletion/export, log redaction, backups and incident response. Verify no private files or secrets are committed.
+- **Owner / assigned agent:** QA/Security Engineer
+- **Created:** 2026-12-18
+
+## 5. Functional test checklist
+
+### Authentication and profile
+- [ ] Unauthenticated users cannot access private dashboard, CVs, profile or application history.
+- [ ] Session expiry, logout and account recovery behave safely.
+- [ ] Profile edits are validated and persisted correctly.
+- [ ] Unknown work-authorization or language facts remain explicitly unknown.
+- [ ] User can export and delete personal data as documented.
+
+### Job ingestion and discovery
+- [ ] Each connector has a documented permission basis and source-specific rate limit.
+- [ ] Scheduled daily ingestion runs at the configured time and timezone.
+- [ ] One source failure does not stop other source imports.
+- [ ] Retries use backoff and do not create duplicate jobs.
+- [ ] Canonical URL/source ID deduplication works.
+- [ ] Expired, closed and stale listings are marked accurately.
+- [ ] Source name, original URL and fetched timestamp are visible.
+- [ ] External listing content is treated as untrusted input.
+- [ ] Worldwide, remote, hybrid, onsite, country, language and seniority filters work.
+- [ ] Missing salary or visa details are displayed as unknown, not invented.
+
+### Classification and matching
+- [ ] IT categories are correct and user-correctable.
+- [ ] Backend, frontend, full-stack, mobile, QA, DevOps, data, AI and security roles are distinguished.
+- [ ] Required skills and preferred skills are separated.
+- [ ] Match score has a visible explanation and evidence.
+- [ ] Missing mandatory requirements affect the score appropriately.
+- [ ] Missing data is not treated as a confirmed mismatch or pass.
+- [ ] User feedback changes future ranking predictably.
+
+### CV library and generated documents
+- [ ] Multiple role-specific CVs can be uploaded, created, tagged and versioned.
+- [ ] Original/master CV cannot be overwritten by tailoring.
+- [ ] Correct CV variant is recommended for the job and can be overridden.
+- [ ] Generated documents preserve verified dates, titles, employers, education and skill levels.
+- [ ] No fabricated qualifications, experience, metrics or certifications appear.
+- [ ] User can preview, edit, download and approve each generated document.
+- [ ] PDF/DOCX output has correct layout, links, fonts and selectable text.
+- [ ] Personal files are private and download links expire.
+
+### Application preparation and tracking
+- [ ] Each application is linked to the exact job, source, CV version and cover-letter version.
+- [ ] Draft answers are editable and supported by verified facts.
+- [ ] The user sees the destination domain and final application details before submission.
+- [ ] No application is submitted without explicit per-application approval.
+- [ ] Legal declarations, work authorization, sponsorship and demographic questions require user input.
+- [ ] A failed or uncertain submission is never falsely marked as submitted.
+- [ ] Duplicate application attempts are prevented or clearly warned.
+- [ ] Submission time and confirmation evidence are recorded only when verified.
+
+## 6. Security and privacy test checklist
+
+- [ ] Authorization checks prevent cross-account access (IDOR).
+- [ ] Secrets are absent from Git history, frontend bundles, logs and error responses.
+- [ ] CV and generated-file storage is private by default.
+- [ ] Uploads validate file size, extension and actual content type.
+- [ ] Signed file URLs expire and cannot access unrelated files.
+- [ ] Rate limits and abuse protections exist for login, search and AI endpoints.
+- [ ] CSRF, XSS, SQL injection, SSRF and unsafe file handling are reviewed.
+- [ ] External job descriptions cannot override system/agent instructions (prompt injection).
+- [ ] Personal data is redacted from telemetry and exception logs.
+- [ ] Backups and deletion workflows are tested.
+- [ ] AI providers receive only the minimum personal data necessary.
+- [ ] User consent and automation scope are explicit and revocable.
+
+## 7. Accessibility, UX and performance
+
+- [ ] Core flows work on mobile, tablet and desktop.
+- [ ] Keyboard navigation and visible focus are supported.
+- [ ] Forms have labels, validation messages and accessible error summaries.
+- [ ] Color contrast and text scaling are usable.
+- [ ] Loading, empty, offline, error and retry states are clear.
+- [ ] Search and filters remain responsive with a large job dataset.
+- [ ] Long descriptions and generated documents remain readable.
+- [ ] Timezones and date formats are displayed consistently.
+- [ ] Dashboard explains why a job is recommended and what action is next.
+
+## 8. Automation and reliability
+
+- [ ] Daily scheduler handles missed runs and restarts safely.
+- [ ] Jobs are idempotent and can be retried without duplicate side effects.
+- [ ] Connector health, quota, latency and error rates are observable.
+- [ ] Queue failures and dead-letter jobs can be inspected and replayed safely.
+- [ ] Database migrations are reversible or have a documented recovery plan.
+- [ ] Production secrets are configured outside the repository.
+- [ ] Health checks, backups, alerts and recovery runbooks exist.
+
+## 9. Improvement ideas backlog
+
+Ideas to evaluate after the core product works; prioritize with evidence and owner approval.
+
+| ID | Improvement | Priority | Status | Notes |
+|---|---|---|---|---|
+| IMP-001 | Explainable match-score breakdown with missing-skill analysis | High | Proposed | Helps user decide whether to apply |
+| IMP-002 | Company deduplication and company watchlists | Medium | Proposed | Avoid repeated listings across ATS sources |
+| IMP-003 | Job freshness and re-post detection | High | Proposed | Detect old jobs reposted with changed URLs |
+| IMP-004 | CV variant performance analytics | Medium | Proposed | Compare interview outcomes by CV version |
+| IMP-005 | Salary normalization across currencies and pay periods | Medium | Proposed | Preserve original values and show conversion timestamp |
+| IMP-006 | Application follow-up reminders | Medium | Proposed | User-controlled reminders; no automatic messages |
+| IMP-007 | Search alerts by role family and technology stack | High | Proposed | Daily digest and immediate high-match alerts |
+| IMP-008 | Employer/ATS career-page discovery | Medium | Proposed | Only where permitted and documented |
+| IMP-009 | Application form field vault with user-approved answers | High | Proposed | Sensitive fields require confirmation |
+| IMP-010 | Multi-language CV and cover-letter versions | Medium | Proposed | Human review for translation quality |
+
+## 10. QA review history
+
+Append a dated entry for every review. Do not erase previous results.
+
+### Entry template
+
+```md
+#### YYYY-MM-DD — QA agent / reviewer
+- **Commit / branch / deployment tested:**
+- **Areas tested:**
+- **Test suites and commands:**
+- **Summary:** passed / failed / blocked
+- **New findings:** IDs
+- **Previously open findings rechecked:** IDs and results
+- **Security/privacy observations:**
+- **Performance/accessibility observations:**
+- **Recommended next actions:**
+- **Handoff to:**
+```
+
+### Initial status — 2026-12-18
+- No application code has been audited or executed yet.
+- AUD-001, AUD-002 and AUD-003 are open audit tasks, not confirmed defects.
+- Functional/security checklists are pending implementation.
+- No product-quality score is assigned until a reproducible test pass is completed.
