@@ -206,7 +206,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 |---|---:|---|---|
 | P0 — Discovery and repository audit | 5% | Inspect repo, clarify requirements, inventory stack, risks and constraints | Partially audited — blocked on recursive tree inspection |
 | P1 — Product specification and UX | 7% | User stories, workflows, wireframes, acceptance criteria | Complete — specification documented; implementation pending |
-| P2 — Architecture and foundation | 8% | Stack decision, project structure, config, CI, environments | In progress — initial scaffold committed; CI pending |
+| P2 — Architecture and foundation | 8% | Stack decision, project structure, config, CI, environments | In progress — scaffold and CI verified; lockfile/deployment checks pending |
 | P3 — Database, authentication and profile | 10% | Secure auth, verified profile facts, preferences, schema/migrations | Not started |
 | P4 — Job ingestion and source adapters | 15% | Source policy, connectors, scheduled fetch, normalization, deduplication | Not started |
 | P5 — Search, taxonomy and dashboard | 10% | Search/filter, categories, job detail, freshness and saved jobs | Not started |
@@ -218,7 +218,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 | P11 — Deployment, monitoring and release | 5% | Production deployment, backups, alerts, runbooks and release verification | Not started |
 | **Total** | **100%** | | |
 
-**Current documented project completion: 9% (P1 specification documentation complete; P2 foundation scaffold is partially implemented; CI and runtime verification are pending).** P0 is partially audited and remains blocked: the repository metadata reports default branch `main`; branch search returned only `main`; recent commit history contains the initial README and the planning/specification document commits; `README.md` contains only the project title; known root manifests/configuration (`package.json`, `pyproject.toml`, `requirements.txt`, `render.yaml`, `Dockerfile`, `docker-compose.yml`, `.gitignore`, and `.github/workflows/ci.yml`) were not found at those paths. The GitHub connection used for this audit does not expose a recursive tree/list-contents operation, so nested files and the complete tracked-file inventory could not be verified. No runnable application, deployment, or test commands have been established. Do not infer that nested code is absent. P0 completion and implementation must wait for a complete tree inspection.
+**Current documented project completion: 11% (P1 specification documentation complete; P2 foundation scaffold and CI checks are verified; lockfile and deployment validation remain pending).** P0 is partially audited and remains blocked: the repository metadata reports default branch `main`; branch search returned only `main`; recent commit history contains the initial README and the planning/specification document commits; `README.md` contains only the project title; known root manifests/configuration (`package.json`, `pyproject.toml`, `requirements.txt`, `render.yaml`, `Dockerfile`, `docker-compose.yml`, `.gitignore`, and `.github/workflows/ci.yml`) were not found at those paths. The GitHub connection used for this audit does not expose a recursive tree/list-contents operation, so nested files and the complete tracked-file inventory could not be verified. No runnable application, deployment, or test commands have been established. Do not infer that nested code is absent. P0 completion and implementation must wait for a complete tree inspection.
 
 ### Phase task checklist
 
@@ -230,7 +230,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 - [x] P1.2 Design dashboard, job detail, CV library and application tracker — screen requirements and responsive wireframe descriptions in `product_spec.md`.
 - [ ] P1.3 Validate the specification with user feedback/usability review before implementation.
 - [x] P2.1 Approve architecture decisions: public multi-user SaaS, hybrid application workflow, provider-agnostic AI (ADR-001–003).
-- [ ] P2.2 Establish environments, linting, formatting, CI and configuration — initial Next.js/FastAPI scaffold, environment template, CI workflow and Render Blueprint committed on `feat/p2-foundation`; CI pending and lockfiles still need to be generated/committed.
+- [ ] P2.2 Establish environments, linting, formatting, CI and configuration — Next.js/FastAPI scaffold, environment template, CI workflow and Render Blueprint committed on `feat/p2-foundation`; GitHub Actions run 50279669057 passed both web typecheck/build and API tests. Reproducible lockfiles and Render deployment validation remain outstanding.
 - [ ] P3.1 Implement authentication and authorization.
 - [ ] P3.2 Implement profile facts, preferences and secure CV storage.
 - [ ] P4.1 Create connector interface and source registry.
@@ -334,6 +334,20 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Improvement.md references:** AUD-001 remains partially blocked; AUD-002 and AUD-003 remain open.
 - **Phase completion change:** P2: 0% → 25% (initial scaffold only; verification pending); overall documented completion: 7% → 9%. P0 remains partial; no P3+ completion is claimed.
 - **Next agent / exact next task:** Inspect GitHub Actions run 50279669057, fix all build/test failures, generate and commit reproducible lockfiles, validate the Render Blueprint, then proceed to P3 database/auth/profile only after owner supplies/creates the Supabase project configuration.
+
+
+
+#### 2026-12-18 — Foundation CI verification
+- **Task / phase:** P2 — Architecture and foundation verification.
+- **Owner-approved scope:** Verify the initial web/API foundation before continuing to authentication and data modeling.
+- **Work completed:** Inspected GitHub Actions run 50279669057 after removing the invalid npm cache configuration that expected a missing lockfile. Both CI jobs completed successfully.
+- **Files changed:** No source files changed in this verification entry; CI workflow correction is already recorded in the preceding foundation entry.
+- **Tests/checks run:** Web: `npm install`, `npm run typecheck`, `npm run build` — all passed. API: `pip install -e ".[dev]"`, `python -m pytest` — passed.
+- **Results/evidence:** GitHub Actions run 50279669057: API tests success; Web typecheck and production build success. The earlier run 50279516745 failed only at setup-node due to npm cache expecting a lockfile; API job passed. The corrected run passed both jobs.
+- **Known issues / risks:** No npm lockfile is committed; CI uses npm install. Render Blueprint has not been deployed. P0 nested-tree inventory remains blocked. Auth, RLS, database schema and all product workflows remain unimplemented.
+- **Improvement.md references:** AUD-001 remains partially blocked; no new confirmed defects.
+- **Phase completion change:** P2: 25% → 50%; overall documented completion: 9% → 11%. P2 is not complete.
+- **Next agent / exact next task:** Add/commit reproducible dependency lockfiles, validate Render Blueprint, then begin P3 Supabase auth/profile schema and RLS with tenant-isolation tests.
 
 ## 13. Change control
 
