@@ -1,0 +1,176 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "../actions";
+import { deleteCv, uploadCv } from "../cv-actions";
+
+export const dynamic = "force-dynamic";
+
+type SearchParams = Promise<{ saved?: string; error?: string }>;
+
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(new Date(value));
+}
+
+export default async function CvLibraryPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const supabase = await createClient();
+  const [{ data: authData, error: authError }, params] = await Promise.all([
+    supabase.auth.getClaims(),
+    searchParams,
+  ]);
+  const claims = authData?.claims;
+  const userId = claims?.sub;
+
+  if (authError || typeof userId !== "string" || !userId) {
+    redirect("/login");
+  }
+
+  const { data: documents, error: documentsError } = await supabase
+    .from("cv_documents")
+    .select("id, file_name, mime_type, file_size, document_type, target_role, language, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  const savedMessages: Record<string, string> = {
+    upload: "Your CV was uploaded to private storage.",
+    delete: "The CV file and its metadata were deleted.",
+  };
+  const errorMessages: Record<string, string> = {
+    file: "Choose a valid PDF, DOC or DOCX file up to 5 MB. The file contents are checked before upload.",
+    details: "Check the document type, target role and language fields.",
+    upload: "The file could not be uploaded. Please try again.",
+    save: "The file uploaded, but its record could not be saved. The temporary object was cleaned up.",
+    delete: "The CV could not be deleted. Please refresh and try again.",
+  };
+
+  return (
+    <main className="account-page profile-page">
+      <header className="account-header">
+        <Link className="brand" href="/">
+          <span className="brand-mark">M</span>
+          <span>Mati-Tech <b>Jobs</b></span>
+        </Link>
+        <div className="profile-header-actions">
+          <Link className="secondary-button" href="/dashboard">Profile</Link>
+          <form action={signOut}>
+            <button className="secondary-button signout-button" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+
+      <div className="profile-content">
+        <div className="profile-intro">
+          <div className="eyebrow">YOUR PRIVATE WORKSPACE / DOCUMENTS</div>
+          <h1>Your <span>CV library.</span></h1>
+          <p>Store master CVs and role-specific versions. Files are private to your account and are never served from a public bucket.</p>
+        </div>
+
+        {params.saved && savedMessages[params.saved] ? (
+          <p className="profile-alert success" role="status">{savedMessages[params.saved]}</p>
+        ) : null}
+        {params.error && errorMessages[params.error] ? (
+          <p className="profile-alert error" role="alert">{errorMessages[params.error]}</p>
+        ) : null}
+        {documentsError ? (
+          <p className="profile-alert error" role="alert">Your CV library could not be loaded. Refresh the page to try again.</p>
+        ) : null}
+
+        <section className="profile-section">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">01 / ADD A DOCUMENT</div>
+              <h2>Upload a CV</h2>
+              <p>PDF, DOC or DOCX only. Maximum file size: 5 MB. File signatures are checked before storage.</p>
+            </div>
+          </div>
+          <form action={uploadCv} encType="multipart/form-data" className="profile-form">
+            <div className="profile-field-grid">
+              <label className="profile-field profile-field-wide">
+                <span>CV file</span>
+                <input type="file" name="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required />
+              </label>
+              <label className="profile-field">
+                <span>Document type</span>
+                <select name="document_type" defaultValue="master">
+                  <option value="master">Master CV</option>
+                  <option value="variant">Role-specific version</option>
+                </select>
+              </label>
+              <label className="profile-field">
+                <span>Target role (optional)</span>
+                <input name="target_role" maxLength={180} placeholder="e.g. Senior Backend Engineer" />
+              </label>
+              <label className="profile-field">
+                <span>Language (optional)</span>
+                <input name="language" maxLength={80} placeholder="e.g. English" />
+              </label>
+            </div>
+            <div className="profile-form-footer">
+              <span>Each upload gets a unique, user-owned object path. Existing files are never overwritten.</span>
+              <button className="primary-button" type="submit">Upload CV</button>
+            </div>
+          </form>
+        </section>
+
+        <section className="profile-section">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">02 / YOUR DOCUMENTS</div>
+              <h2>Saved CVs</h2>
+              <p>Download links are issued only after your account is checked and expire after 60 seconds.</p>
+            </div>
+            <span className="cv-count">{documents?.length ?? 0} / 50</span>
+          </div>
+
+          <div className="profile-facts-list">
+            {documents?.length ? documents.map((document) => (
+              <article className="profile-fact-row cv-document-row" key={document.id}>
+                <div className="profile-fact-copy">
+                  <strong>{document.file_name}</strong>
+                  <span>
+                    {document.document_type === "master" ? "Master CV" : "Role-specific version"}
+                    {document.target_role ? ` · ${document.target_role}` : ""}
+                    {document.language ? ` · ${document.language}` : ""}
+                  </span>
+                  <small>{formatSize(document.file_size)} · {formatDate(document.created_at)}</small>
+                </div>
+                <div className="profile-fact-actions">
+                  <Link className="cv-download" href={`/api/cv/${document.id}/download`}>Download</Link>
+                  <form action={deleteCv}>
+                    <input type="hidden" name="document_id" value={document.id} />
+                    <button className="fact-delete" type="submit" aria-label={`Delete ${document.file_name}`}>Delete</button>
+                  </form>
+                </div>
+              </article>
+            )) : (
+              <div className="profile-empty-state">
+                <strong>No CVs uploaded yet</strong>
+                <span>Add a master CV or a role-specific version. Your files remain private to your account.</span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <footer className="profile-footer">
+          <span>Private bucket · owner-scoped Storage RLS · short-lived downloads</span>
+          <Link href="/dashboard">Back to profile</Link>
+        </footer>
+      </div>
+    </main>
+  );
+}
