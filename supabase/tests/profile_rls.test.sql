@@ -26,7 +26,7 @@ insert into public.jobs(source_id,source_job_id,company_name,title,canonical_url
 select ok((select relrowsecurity from pg_class where oid='public.job_sources'::regclass),'job_sources has RLS enabled');
 select ok((select relrowsecurity from pg_class where oid='public.jobs'::regclass),'jobs has RLS enabled');
 select throws_ok($q$insert into public.job_sources(provider,board_token,company_name,permission_status,is_enabled) values('greenhouse','pending-board','Pending Co','pending',true)$q$,'23514',null,'A pending source cannot be enabled');
-select throws_ok($insert into public.job_sources(provider,board_token,company_name,permission_status,is_enabled) values('lever','no-evidence','No Evidence Co','approved',false)$q$,'23514',null,'An approved source requires permission evidence and HTTPS terms');
+select throws_ok($q$insert into public.job_sources(provider,board_token,company_name,permission_status,is_enabled) values('lever','no-evidence','No Evidence Co','approved',false)$q$,'23514',null,'An approved source requires permission evidence and HTTPS terms');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
