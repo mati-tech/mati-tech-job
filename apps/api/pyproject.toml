@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mati-tech-jobs-api"
+version = "0.1.0"
+description = "Backend API for the Mati-Tech Jobs platform"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi==0.168.3",
+  "uvicorn[standard]==0.40.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx==0.28.1",
+  "pytest==9.0.2",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
