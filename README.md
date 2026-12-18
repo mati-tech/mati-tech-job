@@ -79,11 +79,12 @@ Copy the values from `.env.example` into the appropriate local environment files
 ## Current implementation status — 2026-12-18
 
 - **P2 foundation:** merged in [PR #1](https://github.com/mati-tech/mati-tech-job/pull/1).
-- **P3 authentication:** merged in [PR #2](https://github.com/mati-tech/mati-tech-job/pull/2), commit `d25aedbe3155850662a68bc9a794770e757ca9fa`. Email/password sign-in/up, callback handling, request-time session refresh and protected dashboard are implemented.
-- **P3 profile data:** merged in [PR #3](https://github.com/mati-tech/mati-tech-job/pull/3), commit `2042ca12d6a3161a3dcad486c1922631f227e968`. Profile, career facts and preferences tables have owner-scoped RLS and pgTAP coverage.
-- **P3 profile management UI:** in [draft PR #4](https://github.com/mati-tech/mati-tech-job/pull/4). Editable profile fields, preferences and career-fact management are implemented with authenticated server actions. Fresh CI is pending.
-- **Still outstanding:** private CV storage, public Auth HTTP signup coverage, existing-user backfill preservation test, Auth-user deletion cascade test, job ingestion, search/matching and application workflows.
-- **Development database:** isolated Supabase project `mati-tech-job-dev` contains the profile schema. Production has not been modified.
+- **P3 authentication and profile data:** merged in [PR #2](https://github.com/mati-tech/mati-tech-job/pull/2) and [PR #3](https://github.com/mati-tech/mati-tech-job/pull/3). Email/password auth, request-time session refresh, protected dashboard, profile/facts/preferences schema and owner-scoped RLS are implemented.
+- **P3 profile management UI:** merged in [PR #4](https://github.com/mati-tech/mati-tech-job/pull/4). Profile fields, preferences and career-fact CRUD are implemented with authenticated server actions. PR #4 CI and database tests passed (runs 50372912176 and 50372912175).
+- **P4 ingestion:** implementation in progress on `feat/p4-job-ingestion`: permission-gated Greenhouse/Lever read-only adapters, normalized job model, shared catalogue migration, deduplicating upsert, worker CLI, mocked tests and proposed six-hour Render cron. No boards are pre-approved or enabled.
+- **P4 remaining:** CI/pgTAP verification, explicit source-specific permission evidence, development migration application, worker schedule deployment and stale-job closure. User-facing search is P5.
+- **Still outstanding:** private CV storage, public Auth HTTP signup coverage, existing-user backfill preservation, Auth-user deletion cascade, matching and application workflows.
+- **Development database:** isolated Supabase project `mati-tech-job-dev` contains the P3 profile schema. P4 migration is in the feature branch and has not been applied to the hosted project.
 - **Deployment:** no production deployment has been performed.
 
 See `AGENT.md` for the phase plan and `improvement.md` for known risks and QA tasks.
