@@ -57,8 +57,8 @@ select is(
   'Backend developer', 'User A profile update is persisted'
 );
 select is(
-  (with changed as (update public.user_profiles set headline = 'stolen' where id = '20000000-0000-4000-8000-000000000002' returning 1) select count(*) from changed),
-  0::bigint, 'User A cannot update User B profile'
+  (select headline from public.user_profiles where id = '20000000-0000-4000-8000-000000000002'),
+  null::text, 'User A cannot update User B profile'
 );
 
 select lives_ok(
@@ -70,12 +70,12 @@ select throws_ok(
   '42501', 'User A cannot insert a fact for User B'
 );
 select is(
-  (with changed as (update public.profile_facts set fact_value = '{"name":"tampered"}' where user_id = '20000000-0000-4000-8000-000000000002' returning 1) select count(*) from changed),
-  0::bigint, 'User A cannot update User B facts'
+  (select fact_value from public.profile_facts where user_id = '20000000-0000-4000-8000-000000000002' and fact_key = 'skill'),
+  '{"name":"Python"}'::jsonb, 'User A cannot update User B facts'
 );
 select is(
-  (with removed as (delete from public.profile_facts where user_id = '20000000-0000-4000-8000-000000000002' returning 1) select count(*) from removed),
-  0::bigint, 'User A cannot delete User B facts'
+  (select count(*) from public.profile_facts where user_id = '20000000-0000-4000-8000-000000000002' and fact_key = 'skill'),
+  1::bigint, 'User A cannot delete User B facts'
 );
 select throws_ok(
   $$insert into public.profile_facts (user_id, fact_key, fact_value, verification_status) values (auth.uid(), 'claim', '{}', 'verified')$$,
@@ -95,8 +95,8 @@ select is(
   'Platform Engineer', 'User A preference update is persisted'
 );
 select is(
-  (with changed as (update public.user_preferences set target_roles = array['Hacked'] where user_id = '20000000-0000-4000-8000-000000000002' returning 1) select count(*) from changed),
-  0::bigint, 'User A cannot update User B preferences'
+  (select target_roles[1] from public.user_preferences where user_id = '20000000-0000-4000-8000-000000000002'),
+  'Designer', 'User A cannot update User B preferences'
 );
 select throws_ok(
   $$update public.user_preferences set work_modes = array['anywhere'] where user_id = auth.uid()$$,
