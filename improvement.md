@@ -227,3 +227,29 @@ Append a dated entry for every review. Do not erase previous results.
 - **Performance/accessibility observations:** Not applicable; no running application identified.
 - **Recommended next actions:** Obtain a recursive tracked-file listing or repository archive, inspect all nested files, then identify stack, test commands and deployment configuration.
 - **Handoff to:** Repository Scout / project owner.
+
+
+### 2026-12-18 — Initial P2 foundation verification
+- **Commit / branch / deployment tested:** Branch `feat/p2-foundation`; CI run 50279669057 queued. No deployment tested.
+- **Areas tested:** API health and API-root endpoints; frontend scaffold, environment configuration and Render/CI definitions reviewed.
+- **Test suites and commands:** Local API test suite executed with `python -m pytest -q`: 2 passed using the container's preinstalled FastAPI/httpx/pytest versions. This does not yet verify the exact pinned dependency set in `pyproject.toml`. GitHub Actions is pending for frontend typecheck/build and exact API dependencies.
+- **Summary:** Partial pass; API smoke tests passed locally. Full CI and production build are not yet verified.
+- **New findings:** No confirmed defects. The frontend and API are scaffolding only; live jobs, auth, database/RLS, CV workflows and application submissions do not exist yet.
+- **Previously open findings rechecked:** AUD-001 remains partially blocked on recursive tree listing; AUD-002 and AUD-003 remain open.
+- **Security/privacy observations:** Supabase SSR factories use the publishable key; no service-role key is exposed. Authentication, RLS, private storage and tenant-isolation policies remain unimplemented and must be completed before user data is accepted.
+- **Performance/accessibility observations:** Responsive layout and basic mobile navigation are included; no automated accessibility, performance or device testing has been run.
+- **Recommended next actions:** Inspect CI run 50279669057, fix any failures, generate/commit lockfiles, validate Render Blueprint, then implement P3 with explicit RLS and tenant-isolation tests.
+- **Handoff to:** Foundation/QA agent.
+
+
+### 2026-12-18 — Foundation CI recheck
+- **Commit / branch / deployment tested:** `feat/p2-foundation`; GitHub Actions run 50279669057.
+- **Areas tested:** Web dependency install, TypeScript typecheck, Next.js production build, API dependency install and API tests.
+- **Test suites and commands:** Web `npm install`, `npm run typecheck`, `npm run build`; API `pip install -e ".[dev]"`, `python -m pytest`.
+- **Summary:** Passed. Both CI jobs completed successfully.
+- **New findings:** No new confirmed defects. The earlier run 50279516745 had a web setup failure because setup-node npm caching expected a lockfile; the cache setting was removed and the subsequent run passed.
+- **Previously open findings rechecked:** AUD-001 remains partially blocked; AUD-002 and AUD-003 remain open.
+- **Security/privacy observations:** No production credentials configured; authentication/RLS/storage policies remain future work.
+- **Performance/accessibility observations:** Build success only; no runtime, accessibility or load test performed.
+- **Recommended next actions:** Commit lockfiles, validate Render Blueprint, then implement Supabase authentication/profile and RLS with cross-tenant tests.
+- **Handoff to:** P3 backend/auth agent.
