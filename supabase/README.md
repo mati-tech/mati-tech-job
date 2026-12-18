@@ -26,7 +26,7 @@ The isolated development project `mati-tech-job-dev` (Frankfurt, project ref `bf
 
 - Confirmed all three tables exist and have RLS enabled.
 - Inspected all owner-scoped policies and grants.
-- Simulated two disposable Auth users inside rolled-back SQL transactions: each user saw their own profile and could not see the other profile; a user could insert and read their own fact.
+- Simulated two disposable Auth users inside rolled-back SQL transactions: each user saw their own profile and not the other profile; User B saw zero of User A's profile facts and preferences; User A could insert/read their own fact and preference.
 - Confirmed authenticated clients lack UPDATE privilege on `profile_facts.verification_status`.
 - Confirmed anonymous access is denied at the table privilege layer.
 - Supabase security checks initially identified the public signup trigger function as executable through PostgREST. A follow-up migration revoked EXECUTE from PUBLIC, anon and authenticated; the subsequent security scan reported no findings.
