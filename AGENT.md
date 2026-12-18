@@ -355,3 +355,27 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - Do not mark a phase complete while required checklist items or acceptance criteria remain unmet.
 - If scope changes, record the decision, impact, and owner approval here.
 - If blocked, record the blocker and a concrete resolution path; do not inflate progress.
+
+
+## Current verified repository status — 2026-12-18
+
+### Merged into `main`
+- PR #1 — P2 web/API foundation: https://github.com/mati-tech/mati-tech-job/pull/1
+- Merge commit: `654faaff94cc99733eafeaf3e521a865c798c539`.
+- The PR #1 CI run passed both jobs: web typecheck/build and API tests. No Render deployment has been run.
+
+### Open and not merged
+- PR #2 — P3 Supabase email authentication: https://github.com/mati-tech/mati-tech-job/pull/2
+- PR #2 remains a draft and is not merged.
+- Latest checked CI run: `50280306539`. API tests passed and web typecheck passed, but the Next.js production build failed. Do not mark P3 complete or merge this PR until the build failure is diagnosed, fixed, and CI is green.
+- The PR adds email/password server actions, email-confirmation callback, Next.js request proxy/session refresh, protected dashboard claims verification, and auth/workspace UI. It does not include database migrations or production credentials.
+- No Supabase project has been selected/configured for this application; do not modify either existing Supabase project without explicit confirmation.
+
+### Remaining limitations
+- The merged dashboard still uses illustrative preview job data; live job connectors, real matching, CV storage, and application workflows are not implemented.
+- Database schema/RLS, profile persistence, and tenant-isolation verification remain outstanding.
+- Render deployment and production configuration have not been performed.
+- Keep the P2 merged foundation distinct from the unmerged P3 auth work.
+
+### Documentation update log
+- 2026-12-18: Updated status after merging PR #1 and inspecting PR #2 CI. Recorded the exact merge commit and the outstanding web-build failure; no deployment or Supabase changes were made.
