@@ -27,4 +27,5 @@ alter table public.jobs enable row level security;
 grant select on public.jobs to authenticated;
 create policy "Authenticated users can read open jobs" on public.jobs for select to authenticated using(status='open');
 revoke all on public.job_sources from anon,authenticated;
-revoke insert,update,delete on public.jobs from anon,authenticated;
+revoke all on public.jobs from anon,authenticated;
+grant select on public.jobs to authenticated;
