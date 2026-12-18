@@ -264,3 +264,30 @@ Append a dated entry for every review. Do not erase previous results.
 - **Scope:** PR #2 adds authentication UI/server actions and session handling only; it does not apply database migrations or configure a live Supabase project.
 - **Deployment:** no Render deployment was performed. No Supabase project/database was changed.
 - **Next actions:** inspect the failing web build logs, fix the root cause, rerun the full CI workflow, then review and merge PR #2 only after green checks.
+
+
+## 11. P3 implementation verification
+
+### P3-SCHEMA-001 — Profile schema and tenant-isolation verification
+- **Type:** Security / Privacy / Database
+- **Severity:** Critical
+- **Status:** Open — implementation committed; verification pending
+- **Phase / area:** P3 — Database, authentication and profile
+- **Environment:** Branch `feat/p3-profile-data`; migration `supabase/migrations/20261218000100_profile_schema.sql`
+- **Preconditions:** Apply the migration to an isolated Supabase development project with two disposable test accounts.
+- **Steps to reproduce:**
+  1. Apply the profile schema migration.
+  2. Authenticate as User A and create/read/update profile, fact and preference rows.
+  3. Attempt to access User B's rows by known UUID.
+  4. Attempt to insert or update a fact with `verification_status = 'verified'`.
+  5. Repeat read/write attempts anonymously.
+- **Expected result:** Authenticated users can access only their own rows; anonymous access is denied; client roles cannot self-assign verified status; signup creates one profile; existing users are backfilled without overwrites.
+- **Actual result:** Not yet executed. The repository CI workflow currently runs web typecheck/build and API tests only; it does not execute PostgreSQL migrations.
+- **Evidence:** Migration and application/verification notes in `supabase/README.md`.
+- **Impact / risk:** A policy or grant error could expose private career data across accounts. Do not deploy this migration to production until the isolation matrix passes.
+- **Suggested solution:** Add database-backed migration tests (including two-user RLS cases), execute on staging and record sanitized results.
+- **Owner / assigned agent:** QA/Security Engineer
+- **Created:** 2026-12-18
+- **Updated:** 2026-12-18
+- **Fix reference:** `feat/p3-profile-data`
+- **Verification:** Pending isolated Supabase execution and automated tests.
