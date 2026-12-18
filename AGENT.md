@@ -207,7 +207,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 | P0 — Discovery and repository audit | 5% | Inspect repo, clarify requirements, inventory stack, risks and constraints | Partially audited — blocked on recursive tree inspection |
 | P1 — Product specification and UX | 7% | User stories, workflows, wireframes, acceptance criteria | Complete — specification documented; implementation pending |
 | P2 — Architecture and foundation | 8% | Stack decision, project structure, config, CI, environments | In progress — scaffold and CI verified; lockfile/deployment checks pending |
-| P3 — Database, authentication and profile | 10% | Secure auth, verified profile facts, preferences, schema/migrations | Not started |
+| P3 — Database, authentication and profile | 10% | Secure auth, verified profile facts, preferences, schema/migrations | In progress — email auth flow scaffolded; project selection and verification pending |
 | P4 — Job ingestion and source adapters | 15% | Source policy, connectors, scheduled fetch, normalization, deduplication | Not started |
 | P5 — Search, taxonomy and dashboard | 10% | Search/filter, categories, job detail, freshness and saved jobs | Not started |
 | P6 — Matching and recommendations | 10% | Explainable scoring, constraints, feedback and ranking | Not started |
@@ -218,7 +218,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 | P11 — Deployment, monitoring and release | 5% | Production deployment, backups, alerts, runbooks and release verification | Not started |
 | **Total** | **100%** | | |
 
-**Current documented project completion: 11% (P1 specification documentation complete; P2 foundation scaffold and CI checks are verified; lockfile and deployment validation remain pending).** P0 is partially audited and remains blocked: the repository metadata reports default branch `main`; branch search returned only `main`; recent commit history contains the initial README and the planning/specification document commits; `README.md` contains only the project title; known root manifests/configuration (`package.json`, `pyproject.toml`, `requirements.txt`, `render.yaml`, `Dockerfile`, `docker-compose.yml`, `.gitignore`, and `.github/workflows/ci.yml`) were not found at those paths. The GitHub connection used for this audit does not expose a recursive tree/list-contents operation, so nested files and the complete tracked-file inventory could not be verified. No runnable application, deployment, or test commands have been established. Do not infer that nested code is absent. P0 completion and implementation must wait for a complete tree inspection.
+**Current documented project completion: 12% (P1 specification documentation complete; P2 scaffold and CI checks are verified; P3 authentication flow is scaffolded but not end-to-end verified).** P0 is partially audited and remains blocked: the repository metadata reports default branch `main`; branch search returned only `main`; recent commit history contains the initial README and the planning/specification document commits; `README.md` contains only the project title; known root manifests/configuration (`package.json`, `pyproject.toml`, `requirements.txt`, `render.yaml`, `Dockerfile`, `docker-compose.yml`, `.gitignore`, and `.github/workflows/ci.yml`) were not found at those paths. The GitHub connection used for this audit does not expose a recursive tree/list-contents operation, so nested files and the complete tracked-file inventory could not be verified. No runnable application, deployment, or test commands have been established. Do not infer that nested code is absent. P0 completion and implementation must wait for a complete tree inspection.
 
 ### Phase task checklist
 
@@ -348,6 +348,20 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Improvement.md references:** AUD-001 remains partially blocked; no new confirmed defects.
 - **Phase completion change:** P2: 25% → 50%; overall documented completion: 9% → 11%. P2 is not complete.
 - **Next agent / exact next task:** Add/commit reproducible dependency lockfiles, validate Render Blueprint, then begin P3 Supabase auth/profile schema and RLS with tenant-isolation tests.
+
+
+
+#### 2026-12-18 — P3 authentication implementation agent
+- **Task / phase:** P3 — Authentication foundation.
+- **Owner-approved scope:** Add secure Supabase email/password authentication and protected workspace routes using the approved Next.js + Supabase SSR architecture; do not alter any Supabase project until the owner selects the correct one.
+- **Work completed:** Added sign-up/sign-in server actions, email confirmation callback, sign-out action, Next.js 16 request proxy for Supabase cookie refresh, protected dashboard using verified `auth.getClaims()`, responsive authentication/private-workspace UI, and public site URL configuration. Opened dependent draft PR #2 against `feat/p2-foundation`.
+- **Files changed:** `apps/web/proxy.ts`, `apps/web/src/lib/supabase/proxy.ts`, `apps/web/src/app/login/**`, `apps/web/src/app/auth/callback/route.ts`, `apps/web/src/app/dashboard/**`, `apps/web/src/app/globals.css`, `apps/web/src/app/page.tsx`, `.env.example`, `render.yaml`, `README.md`.
+- **Tests/checks run:** CI run 50280000225 failed at TypeScript checking because `getClaims()` data can be null; the dashboard was corrected in commit `c13e7b64ca3aa25b4d740ca62a014a134e717c54`. A post-fix CI result has not yet been obtained. The P2 CI run remains green, but it does not verify the P3 branch.
+- **Results/evidence:** Authentication UI and server-side flow are implemented in code; no successful end-to-end Supabase login/signup test is claimed. PR #2: https://github.com/mati-tech/mati-tech-job/pull/2.
+- **Known issues / risks:** The connected Supabase account contains `mati-tech's Project` (INACTIVE) and `nova` (ACTIVE_HEALTHY). The correct target is not yet selected. No database changes, project restoration, migrations, secrets or redirects were applied. Email confirmation, allowed redirect URLs, profile table and RLS still require a dedicated/confirmed project. No npm lockfile is committed.
+- **Improvement.md references:** AUD-001 remains partially blocked; AUD-002 and AUD-003 remain open.
+- **Phase completion change:** P3: 0% → 10% (auth code scaffold only; no database/profile or end-to-end verification); overall documented completion: 11% → 12%. P3 remains in progress.
+- **Next agent / exact next task:** Obtain owner selection of the Supabase project (prefer a dedicated project to avoid mixing data with unrelated apps); then configure URL/publishable key and allowed redirect URLs, create the profile schema with RLS and tenant-isolation tests, and rerun CI on the latest P3 commit.
 
 ## 13. Change control
 
