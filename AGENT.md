@@ -204,10 +204,10 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 
 | Phase | Weight | Scope | Status at manifest creation |
 |---|---:|---|---|
-| P0 — Discovery and repository audit | 5% | Inspect repo, clarify requirements, inventory stack, risks and constraints | Partially audited — blocked on recursive tree inspection |
+| P0 — Discovery and repository audit | 5% | Inspect repo, clarify requirements, inventory stack, risks and constraints | Repository tree and stack inventoried; deployment validation still pending |
 | P1 — Product specification and UX | 7% | User stories, workflows, wireframes, acceptance criteria | Complete — specification documented; implementation pending |
-| P2 — Architecture and foundation | 8% | Stack decision, project structure, config, CI, environments | In progress — scaffold and CI verified; lockfile/deployment checks pending |
-| P3 — Database, authentication and profile | 10% | Secure auth, verified profile facts, preferences, schema/migrations | Not started |
+| P2 — Architecture and foundation | 8% | Stack decision, project structure, config, CI, environments | In progress — foundation and CI verified; lockfile/deployment checks pending |
+| P3 — Database, authentication and profile | 10% | Secure auth, verified profile facts, preferences, schema/migrations and private profile UI | In progress — auth and profile schema merged; management UI under review; private CV storage and additional Auth lifecycle tests remain |
 | P4 — Job ingestion and source adapters | 15% | Source policy, connectors, scheduled fetch, normalization, deduplication | Not started |
 | P5 — Search, taxonomy and dashboard | 10% | Search/filter, categories, job detail, freshness and saved jobs | Not started |
 | P6 — Matching and recommendations | 10% | Explainable scoring, constraints, feedback and ranking | Not started |
@@ -218,12 +218,12 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 | P11 — Deployment, monitoring and release | 5% | Production deployment, backups, alerts, runbooks and release verification | Not started |
 | **Total** | **100%** | | |
 
-**Current documented project completion: 11% (P1 specification documentation complete; P2 foundation scaffold and CI checks are verified; lockfile and deployment validation remain pending).** P0 is partially audited and remains blocked: the repository metadata reports default branch `main`; branch search returned only `main`; recent commit history contains the initial README and the planning/specification document commits; `README.md` contains only the project title; known root manifests/configuration (`package.json`, `pyproject.toml`, `requirements.txt`, `render.yaml`, `Dockerfile`, `docker-compose.yml`, `.gitignore`, and `.github/workflows/ci.yml`) were not found at those paths. The GitHub connection used for this audit does not expose a recursive tree/list-contents operation, so nested files and the complete tracked-file inventory could not be verified. No runnable application, deployment, or test commands have been established. Do not infer that nested code is absent. P0 completion and implementation must wait for a complete tree inspection.
+**Current verified status (2026-12-18):** P1 specification is complete. P2 foundation is merged and its API/web CI passed; lockfile and Render deployment validation remain pending. P3 authentication (PR #2) and profile schema/RLS (PR #3) are merged to `main`; the profile-management UI is in draft PR #4 and awaiting fresh CI. Private CV storage, public Auth HTTP signup coverage, backfill-preservation coverage and Auth-user deletion-cascade coverage remain outstanding. The complete `main` tree has now been inspected via GitHub's recursive Git tree API: Next.js 16/React 19 frontend, FastAPI backend, Supabase migrations/pgTAP and Render Blueprint are present. No production deployment has been performed.
 
 ### Phase task checklist
 
-- [ ] P0.1 Inspect all repository files and current branches — branch search found only `main`, but recursive tree inspection is blocked by connector capability.
-- [ ] P0.2 Identify current stack, running app, deployment and test commands — no root manifests or Render config found at expected paths; nested project files remain unverified.
+- [x] P0.1 Inspect all repository files and current branches — recursive Git tree for `main` retrieved; full tracked path inventory reviewed.
+- [x] P0.2 Identify current stack, running app, deployment and test commands — Next.js 16/React 19, FastAPI, Supabase and Render identified; CI commands confirmed. Deployment has not been exercised.
 - [x] P0.3 Record risks, existing functionality and missing information — audit limitation, missing root manifests and unverified nested content recorded.
 - [ ] P0.4 Confirm the product requirements and source policy with the owner.
 - [x] P1.1 Define primary user journeys and acceptance criteria — `product_spec.md`.
@@ -231,8 +231,8 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 - [ ] P1.3 Validate the specification with user feedback/usability review before implementation.
 - [x] P2.1 Approve architecture decisions: public multi-user SaaS, hybrid application workflow, provider-agnostic AI (ADR-001–003).
 - [ ] P2.2 Establish environments, linting, formatting, CI and configuration — Next.js/FastAPI scaffold, environment template, CI workflow and Render Blueprint committed on `feat/p2-foundation`; GitHub Actions run 50279669057 passed both web typecheck/build and API tests. Reproducible lockfiles and Render deployment validation remain outstanding.
-- [ ] P3.1 Implement authentication and authorization — email/password flow is in draft PR #2 (`feat/p3-auth`); merge and end-to-end verification remain pending.
-- [ ] P3.2 Implement profile facts, preferences and secure CV storage — profile/facts/preferences schema with owner-scoped RLS is applied to isolated dev project `mati-tech-job-dev`; initial manual RLS checks and Supabase security scan passed. Full automated isolation matrix, profile UI and private CV storage remain pending.
+- [x] P3.1 Implement authentication and authorization — email/password actions, callback, session-refresh proxy and protected dashboard merged in PR #2; API/web CI and DB CI passed. Full hosted signup/verification E2E remains outstanding.
+- [ ] P3.2 Implement profile facts, preferences and secure CV storage — profile/facts/preferences schema with owner-scoped RLS merged in PR #3; pgTAP two-user isolation suite passed. Profile management UI and server actions are in draft PR #4; private CV storage and additional Auth lifecycle tests remain pending.
 - [ ] P4.1 Create connector interface and source registry.
 - [ ] P4.2 Implement first permitted connectors and ingestion schedule.
 - [ ] P4.3 Normalize, deduplicate and track job freshness.
@@ -405,3 +405,16 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Improvement.md references:** AUD-003; P3-SCHEMA-001.
 - **Phase completion change:** P3 remains in progress.
 - **Next agent / exact next task:** Add automated database-backed RLS tests covering all operations for two users and anonymous access; then implement profile read/update UI once authentication PR #2 is integrated.
+
+
+#### 2026-12-18 — Release coordinator / P3 integration and profile UI
+- **Task / phase:** P3 — Authentication, profile data and profile management.
+- **Owner-approved scope:** Integrate the authentication and profile-data PRs safely, then proceed to editable profile and preference management.
+- **Work completed:** Merged PR #3 (profile schema/RLS) and PR #2 (authentication) into `main`. Rebased the authentication changes onto the updated main history through a clean integration branch and reran CI. Added a profile management implementation in PR #4: editable profile fields, job preferences, career-fact add/list/delete, verified-claim-derived user identity, and responsive status/error/empty states.
+- **Files changed in PR #4:** `apps/web/src/app/dashboard/page.tsx`, `apps/web/src/app/dashboard/profile-actions.ts`, `apps/web/src/app/globals.css`.
+- **Tests/checks run:** PR #2 fresh API tests, web typecheck/build and local Supabase migration/pgTAP/RLS tests all passed. PR #4 API tests passed; web typecheck/build and database workflow are running at handoff.
+- **Results/evidence:** PR #2 merged as `d25aedbe3155850662a68bc9a794770e757ca9fa`; PR #3 merged as `2042ca12d6a3161a3dcad486c1922631f227e968`; PR #4 is open as draft at https://github.com/mati-tech/mati-tech-job/pull/4.
+- **Known issues / risks:** Profile UI has not yet passed its current web build or database workflow. Hosted Auth HTTP signup, existing-user backfill preservation, Auth-user deletion cascade and private CV Storage remain unimplemented/unverified. No production deployment.
+- **Improvement.md references:** P3-SCHEMA-001 automated pgTAP isolation coverage passed; follow-up Auth lifecycle coverage remains open.
+- **Phase completion change:** P3 advanced; do not mark complete until profile UI CI, CV private storage and remaining agreed release gates are resolved.
+- **Next agent / exact next task:** QA/Frontend — verify PR #4 checks, fix any type/build or security issues, add targeted profile action tests where practical, then proceed to private CV storage with a private bucket and owner-scoped policies.
