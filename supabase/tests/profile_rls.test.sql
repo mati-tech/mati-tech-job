@@ -113,8 +113,8 @@ reset role;
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select is((select count(*) from public.user_profiles), 0::bigint, 'Anonymous role cannot read profiles');
-select is((select count(*) from public.profile_facts), 0::bigint, 'Anonymous role cannot read profile facts');
+select throws_ok($select * from public.user_profiles$, '42501', 'Anonymous role cannot read profiles');
+select throws_ok($select * from public.profile_facts$, '42501', 'Anonymous role cannot read profile facts');
 select throws_ok(
   $$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$$,
   '42501', 'Anonymous role cannot write preferences'
