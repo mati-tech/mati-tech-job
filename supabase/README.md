@@ -4,7 +4,7 @@ This directory contains versioned SQL migrations for the Mati-Tech Jobs Supabase
 
 ## P3 profile foundation
 
-`migrations/20261218000100_profile_schema.sql` creates:
+`migrations/20261218181131_profile_schema.sql` creates:
 
 - `user_profiles`: one profile row per Supabase Auth user.
 - `profile_facts`: user-owned career facts with an explicit verification state.
@@ -20,7 +20,18 @@ All three tables have Row Level Security enabled and owner-scoped policies. The 
 4. Run the RLS checks below with two test accounts before enabling profile writes in the application.
 5. Apply to production only after the staging checks pass and a backup/rollback plan is ready.
 
-No Supabase project is selected or modified by this repository commit. Never put a service-role key in the browser or in a `NEXT_PUBLIC_*` variable.
+The isolated development project `mati-tech-job-dev` (Frankfurt, project ref `bfiolhsfzjsknxixvunm`) has this schema applied. The applied migration versions are recorded in Supabase; repository filenames are aligned with those versions. Production has not been modified. Never put a service-role key in the browser or in a `NEXT_PUBLIC_*` variable.
+
+### Development verification — 2026-12-18
+
+- Confirmed all three tables exist and have RLS enabled.
+- Inspected all owner-scoped policies and grants.
+- Simulated two disposable Auth users inside rolled-back SQL transactions: each user saw their own profile and could not see the other profile; a user could insert and read their own fact.
+- Confirmed authenticated clients lack UPDATE privilege on `profile_facts.verification_status`.
+- Confirmed anonymous access is denied at the table privilege layer.
+- Supabase security checks initially identified the public signup trigger function as executable through PostgREST. A follow-up migration revoked EXECUTE from PUBLIC, anon and authenticated; the subsequent security scan reported no findings.
+- Removed the redundant `profile_facts_user_id_idx`; the composite `(user_id, fact_key)` index covers the leading-column lookup.
+- Full two-user write/update/delete matrix, preferences isolation, and end-to-end signup via Auth API remain to be automated before production approval.
 
 ## Required verification before production
 
