@@ -13,9 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
-          version: v2.191.0
+          version: 2.191.0
       - name: Start local Supabase
         run: supabase start
       - name: Apply migrations and run pgTAP tests
