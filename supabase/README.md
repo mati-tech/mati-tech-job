@@ -31,7 +31,7 @@ The isolated development project `mati-tech-job-dev` (Frankfurt, project ref `bf
 - Confirmed anonymous access is denied at the table privilege layer.
 - Supabase security checks initially identified the public signup trigger function as executable through PostgREST. A follow-up migration revoked EXECUTE from PUBLIC, anon and authenticated; the subsequent security scan reported no findings.
 - Removed the redundant `profile_facts_user_id_idx`; the composite `(user_id, fact_key)` index covers the leading-column lookup.
-- Full two-user write/update/delete matrix, preferences isolation, and end-to-end signup via Auth API remain to be automated before production approval.
+- A pgTAP suite now exercises two-user profile/fact/preference isolation, owner updates, cross-user write denial, verification-status protection, invalid work-mode rejection, signup-trigger profile creation, and anonymous access denial. The public Auth HTTP signup flow, existing-user backfill preservation, and Auth-user deletion cascade still need dedicated coverage before production approval.
 
 ## Required verification before production
 
@@ -44,3 +44,18 @@ The isolated development project `mati-tech-job-dev` (Frankfurt, project ref `bf
 - Deleting an Auth user cascades to that user's profile, facts and preferences.
 
 The current CI workflow tests the web and API only; it does not execute or validate PostgreSQL migrations. These checks remain a release gate until database-backed tests are added.
+
+
+## Automated database tests
+
+The repository includes a local Supabase configuration and pgTAP tests under `supabase/tests/`. Run the same migration-and-test sequence used by GitHub Actions:
+
+```bash
+supabase start
+supabase db reset
+supabase test db
+```
+
+The `Database tests` workflow starts an isolated local Supabase stack, reapplies every migration from an empty database, and runs the pgTAP suite on pushes and pull requests. These tests do not connect to the hosted development or production project.
+
+The current suite exercises the signup database trigger by inserting test Auth users directly into the local `auth.users` table. It does not yet perform a public Auth HTTP signup, nor does it cover backfill preservation or Auth-user deletion cascade. Keep this PR in draft until the new workflow passes and those remaining cases are either covered or explicitly accepted as separate follow-up gates.
