@@ -92,6 +92,12 @@ create trigger on_auth_user_created_profile
 after insert on auth.users
 for each row execute function public.handle_new_user_profile();
 
+-- Backfill accounts that existed before this migration was applied.
+insert into public.user_profiles (id, display_name)
+select id, nullif(trim(raw_user_meta_data ->> 'display_name'), '')
+from auth.users
+on conflict (id) do nothing;
+
 alter table public.user_profiles enable row level security;
 alter table public.profile_facts enable row level security;
 alter table public.user_preferences enable row level security;
