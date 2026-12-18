@@ -65,7 +65,7 @@ set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select throws_ok($$select * from public.user_profiles$$, '42501', null, 'Anonymous role cannot read profiles');
-select throws_ok($select * from public.profile_facts$, '42501', null, 'Anonymous role cannot read profile facts');
+select throws_ok($q$select * from public.profile_facts$q$, '42501', null, 'Anonymous role cannot read profile facts');
 select throws_ok($q$select * from public.jobs$q$,'42501',null,'Anonymous role cannot read the job catalogue');
 select throws_ok($$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$$, '42501', null, 'Anonymous role cannot write preferences');
 
