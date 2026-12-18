@@ -290,7 +290,7 @@ Append a dated entry for every review. Do not erase previous results.
 - **Created:** 2026-12-18
 - **Updated:** 2026-12-18
 - **Fix reference:** `feat/p3-profile-data`
-- **Verification:** Pending isolated Supabase execution and automated tests.
+- **Verification:** Initial manual development checks passed on 2026-12-18; full automated CRUD/preferences/Auth API matrix remains pending.
 
 
 ### Entry — 2026-12-18 — P3 profile schema verification
