@@ -25,8 +25,8 @@ insert into public.job_sources(id,provider,board_token,region,company_name,permi
 insert into public.jobs(source_id,source_job_id,company_name,title,canonical_url,status) values('30000000-0000-4000-8000-000000000003','open-1','Example Co','Backend Engineer','https://jobs.example.com/open-1','open'),('30000000-0000-4000-8000-000000000003','closed-1','Example Co','Old Engineer','https://jobs.example.com/closed-1','closed');
 select ok((select relrowsecurity from pg_class where oid='public.job_sources'::regclass),'job_sources has RLS enabled');
 select ok((select relrowsecurity from pg_class where oid='public.jobs'::regclass),'jobs has RLS enabled');
-select throws_ok($insert into public.job_sources(provider,board_token,company_name,permission_status,is_enabled) values('greenhouse','pending-board','Pending Co','pending',true)$,'23514',null,'A pending source cannot be enabled');
-select throws_ok($insert into public.job_sources(provider,board_token,company_name,permission_status,is_enabled) values('lever','no-evidence','No Evidence Co','approved',false)$,'23514',null,'An approved source requires permission evidence and HTTPS terms');
+select throws_ok($q$insert into public.job_sources(provider,board_token,company_name,permission_status,is_enabled) values('greenhouse','pending-board','Pending Co','pending',true)$q$,'23514',null,'A pending source cannot be enabled');
+select throws_ok($insert into public.job_sources(provider,board_token,company_name,permission_status,is_enabled) values('lever','no-evidence','No Evidence Co','approved',false)$q$,'23514',null,'An approved source requires permission evidence and HTTPS terms');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
@@ -35,8 +35,8 @@ select is((select count(*) from public.user_profiles), 1::bigint, 'User A reads 
 select is((select count(*) from public.profile_facts), 1::bigint, 'User A reads only their facts');
 select is((select count(*) from public.user_preferences), 1::bigint, 'User A reads only their preferences');
 select is((select count(*) from public.jobs), 1::bigint, 'Authenticated users can read open shared jobs only');
-select throws_ok($select * from public.job_sources$,'42501',null,'Authenticated clients cannot read source configuration');
-select throws_ok($insert into public.jobs(source_id,source_job_id,company_name,title,canonical_url) values('30000000-0000-4000-8000-000000000003','browser-write','X','X','https://example.com/x')$,'42501',null,'Authenticated clients cannot write shared jobs');
+select throws_ok($q$select * from public.job_sources$q$,'42501',null,'Authenticated clients cannot read source configuration');
+select throws_ok($q$insert into public.jobs(source_id,source_job_id,company_name,title,canonical_url) values('30000000-0000-4000-8000-000000000003','browser-write','X','X','https://example.com/x')$q$,'42501',null,'Authenticated clients cannot write shared jobs');
 
 select lives_ok($$update public.user_profiles set headline = 'Backend developer' where id = auth.uid()$$, 'User A can update their own profile');
 select is((select headline from public.user_profiles where id = auth.uid()), 'Backend developer', 'User A profile update is persisted');
@@ -66,7 +66,7 @@ select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select throws_ok($$select * from public.user_profiles$$, '42501', null, 'Anonymous role cannot read profiles');
 select throws_ok($select * from public.profile_facts$, '42501', null, 'Anonymous role cannot read profile facts');
-select throws_ok($select * from public.jobs$,'42501',null,'Anonymous role cannot read the job catalogue');
+select throws_ok($q$select * from public.jobs$q$,'42501',null,'Anonymous role cannot read the job catalogue');
 select throws_ok($$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$$, '42501', null, 'Anonymous role cannot write preferences');
 
 reset role;
