@@ -59,3 +59,12 @@ supabase test db
 The `Database tests` workflow starts an isolated local Supabase stack, reapplies every migration from an empty database, and runs the pgTAP suite on pushes and pull requests. These tests do not connect to the hosted development or production project.
 
 The current suite exercises the signup database trigger by inserting test Auth users directly into the local `auth.users` table. It does not yet perform a public Auth HTTP signup, nor does it cover backfill preservation or Auth-user deletion cascade. The database workflow passed for the merged profile-schema PR. Keep the remaining Auth lifecycle cases as explicit follow-up release gates until covered.
+
+
+## P4 shared job catalogue
+
+Migration `20261218194500_job_ingestion.sql` adds `job_sources` and `jobs`. The source registry records provider, board/site identifier, region, permission status, permission basis, HTTPS terms URL and sync health. The normalized catalogue stores provider job ID, company/title, canonical URL, location, explicit work mode or `unknown`, description HTML, timestamps and raw provenance.
+
+Both tables have RLS enabled. Authenticated users may read open jobs; browser roles cannot write jobs or read source configuration. The server-side worker uses the service-role secret only in its trusted environment. The migration is in the P4 branch and has not been applied to the hosted development or production database. No source is seeded or enabled. Public endpoint availability is not a redistribution licence: obtain and record source-specific permission before enabling ingestion.
+
+Local CI coverage is extended for RLS, open-job visibility, source configuration denial, browser write denial and source approval constraints. Run `supabase db reset` and `supabase test db` against the local stack; never point these commands at production.
