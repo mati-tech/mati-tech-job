@@ -271,3 +271,14 @@ These do not block P1; collect evidence before implementation:
 - Which exact profile fields are required for onboarding versus optional?
 - Which document formats and localization templates are needed first?
 - What per-user quotas are needed to control AI and ingestion costs?
+
+
+## Phase 4 implementation status — 2026-12-18
+
+The initial profile-management experience has been merged in PR #4:
+- Private editable career profile (display name, headline, summary, country code and timezone).
+- Job preferences (target roles, countries, seniority, employment type, languages and work modes).
+- Career facts can be added, viewed and deleted. Newly entered facts remain unverified; the UI does not allow users to mark them as verified.
+- Writes use authenticated server actions; PostgreSQL RLS remains responsible for tenant isolation.
+
+This is the first profile-management slice, not the complete profile/document experience. CV upload/storage, evidence review/verification workflows, profile completeness scoring and browser-level acceptance tests remain future work.

@@ -330,3 +330,33 @@ Append a dated entry for every review. Do not erase previous results.
 - Auth-user deletion cascade test for profile, facts and preferences.
 - Private CV Storage bucket, policies, file validation and signed-download authorization.
 - Hosted development end-to-end smoke test after local CI passes.
+
+
+## 12. Phase 4 implementation and release review — 2026-12-18
+
+### P4-UI-001 — Profile and job-preference management
+- **Type:** Functional / Privacy / UX
+- **Severity:** High
+- **Status:** Implemented and merged; runtime verification pending
+- **Phase / area:** P4 — Profile management
+- **Environment:** PR #4 merged to `main`; merge commit `669f2d834e9bb45a8a18cb0c55cf88abab145dd1`.
+- **Scope:** Edit display name, headline, summary, country code and timezone; edit target roles, countries, seniority, employment types, languages and work modes; add/list/delete career facts.
+- **Security design:** Authenticated server actions derive user ID from verified claims; RLS remains authoritative; fact creation cannot set verification status; work modes are allowlisted; deletion is constrained by fact ID and owner ID.
+- **Evidence:** [PR #4](https://github.com/mati-tech/mati-tech-job/pull/4); files include `apps/web/src/app/dashboard/page.tsx`, `apps/web/src/app/dashboard/profile-actions.ts` and `apps/web/src/app/globals.css`.
+- **Verification limitation:** Workflow lookup for merge commit returned no runs. No hosted browser test was executed. Verify profile save, preferences save, fact create/delete, validation, sign-out and cross-account isolation using disposable staging accounts.
+
+### DEP-001 — Hosted development preview not provisioned
+- **Type:** Deployment / Operations
+- **Severity:** Medium
+- **Status:** Open — awaiting cost approval and deployment configuration
+- **Observed state:** Render workspace contains no service for `mati-tech-job`; repository Blueprint describes Next.js and FastAPI services.
+- **Risk:** No public hosted URL until services are provisioned, environment variables configured and health checks pass.
+- **Cost note:** Blueprint specifies paid Starter plans. Do not apply resources or incur recurring costs until the owner explicitly approves after reviewing the plan.
+- **Next action:** Produce a Render plan, disclose resources/costs and missing manual variables, then apply only after approval.
+
+### Review entry — 2026-12-18
+- **Commit / deployment tested:** PR #4 merge commit `669f2d834e9bb45a8a18cb0c55cf88abab145dd1`; no hosted deployment.
+- **Areas reviewed:** PR metadata, dashboard implementation summary, server-action design, Blueprint and Render service inventory.
+- **Tests:** Workflow lookup returned no runs for the merge commit; no local execution or browser test was performed.
+- **Summary:** P4 implementation merged; runtime acceptance and deployment remain unverified.
+- **Next actions:** Fresh CI, browser smoke tests, private CV Storage, then cost-reviewed staging deployment.

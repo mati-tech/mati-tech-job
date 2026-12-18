@@ -418,3 +418,32 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Improvement.md references:** P3-SCHEMA-001 automated pgTAP isolation coverage passed; follow-up Auth lifecycle coverage remains open.
 - **Phase completion change:** P3 advanced; do not mark complete until profile UI CI, CV private storage and remaining agreed release gates are resolved.
 - **Next agent / exact next task:** QA/Frontend — verify PR #4 checks, fix any type/build or security issues, add targeted profile action tests where practical, then proceed to private CV storage with a private bucket and owner-scoped policies.
+
+
+## 14. Verified status update — 2026-12-18 (supersedes earlier stale handoff entries)
+
+### P3 integration
+- PR #3 merged: `2042ca12d6a3161a3dcad486c1922631f227e968`.
+- PR #2 merged: `d25aedbe3155850662a68bc9a794770e757ca9fa`.
+- The profile schema/auth work is in `main`; isolated Supabase development project: `mati-tech-job-dev`. Production Supabase remains untouched.
+
+### P4 — Profile management UI
+- PR #4 is **merged**, not draft: https://github.com/mati-tech/mati-tech-job/pull/4
+- Merge commit: `669f2d834e9bb45a8a18cb0c55cf88abab145dd1`.
+- Implemented: private dashboard/profile page; editable display name, headline, summary, country code and timezone; editable target roles, countries, seniority, employment types, languages and work modes; add/list/delete profile facts; facts remain unverified by default; authenticated server actions and responsive states.
+- Main files: `apps/web/src/app/dashboard/page.tsx`, `apps/web/src/app/dashboard/profile-actions.ts`, `apps/web/src/app/globals.css`.
+- Security design: user identity derives server-side from verified Supabase claims; RLS remains the tenant boundary; clients cannot set fact verification status; work modes are allowlisted; deletes include fact ID and owner ID.
+- Verification caveat: workflow lookup returned no runs for the PR #4 merge commit. Do not claim PR #4 CI or browser E2E passed based on available evidence; hosted runtime smoke tests remain required.
+
+### Deployment status
+- Render workspace has no service for this repository.
+- `render.yaml` defines Next.js and FastAPI web services, but neither is provisioned.
+- No Render deployment or production deployment has been made; no public live URL exists.
+- Blueprint currently uses paid `starter` plans. Do not create/apply paid resources until recurring costs are reviewed and explicitly approved.
+- Required deployment configuration includes Supabase development URL and publishable key, web public site URL, API URL and API web-origin. Never expose service-role/database credentials to the browser.
+
+### Next handoff
+1. Run fresh CI on current `main` and perform authenticated hosted browser smoke tests.
+2. Implement private CV Storage with a private bucket, owner-scoped object policies, file validation and expiring authorized downloads.
+3. Add Auth lifecycle tests for public signup/verification, existing-user backfill preservation and Auth-user deletion cascade.
+4. Review Render plan/resources/costs and deploy staging only after explicit approval.
