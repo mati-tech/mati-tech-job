@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(25);
 
 -- Seed two Auth users as the database owner. The production signup trigger
 -- must create one profile row for each user.
