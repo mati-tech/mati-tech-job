@@ -4,7 +4,7 @@
 
 ## 1. Product vision
 
-Build a personal job-intelligence web application for Mati-Tech's owner: discover relevant IT/software roles worldwide, normalize and deduplicate listings, rank them against the user's verified profile, select a role-specific CV, prepare tailored application materials, and track every application.
+Build a public, multi-user job-intelligence SaaS platform: each registered user can discover relevant IT/software roles worldwide, normalize and deduplicate listings, rank them against their own verified profile, select role-specific CVs, prepare tailored application materials, and track applications. The platform must enforce strict tenant isolation; one user's profile, CVs, jobs, application history, integrations, and preferences must never be visible to another user.
 
 The product is a personal assistant, not a mass-application bot. It must help the user apply accurately and safely. It must not misrepresent qualifications, invent experience, bypass CAPTCHAs, evade access controls, or violate job-board terms.
 
@@ -42,19 +42,66 @@ The product is a personal assistant, not a mass-application bot. It must help th
 - Generating fake work history, projects, degrees, references, or language levels.
 - Paid job-board memberships or application fees as a requirement for the core product.
 
-## 4. Suggested architecture (validate against repository before adopting)
+## 4. Approved architecture and decision record
 
-Do not assume the repository's current stack. First inventory it and document the actual stack in the progress log. If starting from scratch, propose and obtain owner approval for a maintainable architecture such as:
+The owner has approved the following product and architecture decisions on 2026-12-18. These are binding defaults unless a later decision is recorded in this file.
 
-- **Frontend:** Next.js/React + TypeScript, responsive accessible UI.
-- **Backend:** Python FastAPI, typed schemas and versioned API.
-- **Database:** PostgreSQL for users, profile facts, CV versions, jobs, sources, matches, applications, audit events and schedules.
-- **Background jobs:** a durable queue/worker for ingestion, enrichment, matching, document generation and notifications; scheduled daily runs.
-- **File storage:** private object storage for CV files and generated documents; never public by default.
-- **AI layer:** provider-agnostic adapter for extraction, classification, matching explanations and drafting; deterministic validation around all model output.
-- **Deployment:** environment-based configuration, separate development/staging/production, health checks, backups and migrations.
+### ADR-001 — Public multi-user SaaS
 
-Keep provider-specific code behind interfaces. Do not add infrastructure or paid services until the owner approves cost and operational implications.
+- **Decision:** Public platform, not a single-user private tool.
+- **Implications:** Design for multiple independent accounts, tenant isolation, account lifecycle, onboarding, abuse prevention, quotas, billing-readiness (without requiring paid billing in the MVP), and operational support.
+- **Tenant boundary:** Every user-owned row and object must be scoped to a tenant/user. Enforce authorization in the backend and database (PostgreSQL row-level security where supported); never rely only on frontend filtering.
+- **Shared data:** Public job listings and source metadata may be shared across users when licensing/terms permit. User profiles, CVs, generated documents, saved jobs, preferences, integration credentials, and application records are private by default.
+- **Public access:** Public visitors may see marketing and permitted public job content. Personal dashboards and all personal data require authentication.
+- **MVP:** Build a multi-user foundation from the beginning, but keep onboarding and operations intentionally simple. Do not prematurely build complex organizations/teams unless product requirements justify them.
+
+### ADR-002 — Hybrid application workflow
+
+- **Decision:** Support both user-approved applications and optional automatic submission where explicitly permitted.
+- **Default mode:** Human approval is ON by default. AI may discover, rank, select a CV, tailor materials, prepare answers, and fill permitted forms, but the user reviews and confirms each submission.
+- **Optional automation:** Users may enable auto-submit only for a specific connector/source and a narrowly defined set of jobs after reviewing the rules and configuring limits. It must be opt-in, disabled by default, revocable, rate-limited, auditable, and visibly distinguishable from user-approved applications.
+- **Mandatory approval gates:** Always require explicit per-application approval for legal declarations, work authorization, visa/sponsorship answers, salary expectations where not pre-authorized, demographic/equal-opportunity questions, criminal/background declarations, consent terms, payment, or any uncertain/high-impact answer. Never fabricate or infer these facts.
+- **Source policy:** Auto-submit is available only when the source's terms and official integration explicitly permit it and the technical workflow is reliable. Otherwise offer assisted preparation and direct the user to complete submission on the employer/provider site.
+- **Safety controls:** Per-user daily/weekly caps, duplicate prevention, job eligibility filters, confidence thresholds, dry-run/preview mode, kill switch, audit log, submission receipts, and failure recovery. Do not bypass CAPTCHA, bot checks, access controls, or platform restrictions.
+- **Product language:** Never promise that all jobs can be auto-applied to. Clearly label each source as search-only, assisted-apply, or permitted-auto-submit.
+
+### ADR-003 — Flexible, provider-agnostic AI
+
+- **Decision:** Support multiple AI providers through a provider adapter; do not hardwire business logic to one vendor.
+- **Provider configuration:** Per environment and, where appropriate, per tenant/user, support configurable providers such as OpenAI, Google Gemini, and local Ollama-compatible models. Actual provider availability, model names, pricing, data-retention terms, and capabilities must be verified before enabling them.
+- **Routing:** Allow task-level model routing (classification, extraction, matching explanation, CV/cover-letter drafting) based on quality, latency, cost, privacy, and availability. Keep deterministic rules for eligibility, permissions, scoring constraints, and output validation outside the LLM.
+- **Privacy:** Do not send CVs or personal data to a provider unless the user has been informed and the provider configuration/policy permits it. Provide clear settings for provider choice and data handling. Never expose API keys to browsers or logs.
+- **Reliability:** Typed request/response contracts, structured output validation, retries with backoff, timeouts, usage/cost telemetry, prompt/version tracking, and graceful fallback are required.
+
+### Reference implementation stack
+
+Use this as the approved target unless repository discovery identifies a material blocker. Repository Scout must still report the actual existing stack before changes are made.
+
+- **Frontend/PWA:** Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui and Lucide. Build mobile-first, accessible responsive pages with installable PWA support, dark/light themes, desktop navigation and mobile bottom navigation.
+- **Frontend data/forms:** TanStack Query for server state; React Hook Form + Zod for forms and client validation. The backend remains authoritative for validation and authorization.
+- **Backend/API:** Python FastAPI with typed request/response schemas, versioned REST endpoints and OpenAPI documentation.
+- **Database/auth:** Supabase PostgreSQL and Supabase Auth. Use database migrations, strict Row Level Security policies, least-privilege service roles, and explicit tenant/user ownership columns. Never ship service-role credentials to the client.
+- **File storage:** Supabase Storage private buckets for CV originals, generated CVs, cover letters and exports. Use short-lived signed URLs and per-user authorization. Do not store file bytes in database rows.
+- **Background processing:** Separate worker process for ingestion, normalization, matching, document generation and notifications. Use Render Cron for scheduled discovery and a durable Postgres-backed queue initially; introduce Redis only when measured throughput/locking needs justify it. Jobs must be idempotent and retry-safe.
+- **Deployment:** Render for frontend/API/worker/cron where suitable; Supabase for managed database, auth and storage. Keep development, staging and production isolated, with health checks, backups, migrations and rollback instructions.
+- **Testing/quality:** Pytest for backend, Vitest/React Testing Library for frontend, Playwright for end-to-end flows, plus linting, type checking, dependency/security scanning and accessibility checks in CI.
+- **Observability:** Structured logs with personal data redacted, error monitoring, source sync health, queue depth, AI usage/cost, and audit events.
+
+### Core service boundaries
+
+Keep modules independently testable and provider-neutral:
+1. Identity and tenant authorization.
+2. User profile and verified profile facts.
+3. CV/document library and rendering.
+4. Job source registry and connector adapters.
+5. Job normalization, deduplication and freshness.
+6. Taxonomy, matching and recommendation explanations.
+7. Application preparation and workflow state machine.
+8. Submission adapters with explicit per-source capability/permission flags.
+9. AI provider registry, routing and evaluation.
+10. Notifications, quotas, billing-readiness and audit/administration.
+
+Do not assume the repository's current stack. First inventory it and document the actual stack in the progress log. Keep provider-specific code behind interfaces. Do not add paid services or incur material usage costs until the owner approves cost and operational implications.
 
 ## 5. Agent roles and handoffs
 
@@ -127,11 +174,11 @@ Use stable IDs, UTC timestamps, uniqueness constraints for source job IDs/canoni
 
 ## 9. Security, privacy and compliance
 
-- Require authentication; protect all personal dashboards and files.
+- Require authentication for all personal dashboards and files; enforce tenant isolation at API and database layers.
 - Use secure, HttpOnly, SameSite cookies or an equivalent reviewed session strategy; protect state-changing requests against CSRF.
 - Store secrets in deployment secret managers/environment variables, not source control or client bundles.
 - Encrypt sensitive stored documents and restrict signed download URLs by expiry.
-- Apply least privilege to agents and integrations; separate read/search permission from apply/submit permission.
+- Apply least privilege to agents and integrations; separate read/search permission from apply/submit permission. Scope credentials and permissions per tenant, and prevent cross-tenant access in every connector and background job.
 - Keep an audit trail for profile edits, document generation, approvals, and submissions.
 - Provide export and deletion workflows; define retention periods.
 - Redact tokens, CV contents, addresses, phone numbers and emails from logs and analytics.
@@ -181,7 +228,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 - [ ] P0.4 Confirm the product requirements and source policy with the owner.
 - [ ] P1.1 Define primary user journeys and acceptance criteria.
 - [ ] P1.2 Design dashboard, job detail, CV library and application tracker.
-- [ ] P2.1 Approve architecture and ADRs.
+- [x] P2.1 Approve architecture decisions: public multi-user SaaS, hybrid application workflow, provider-agnostic AI (ADR-001–003).
 - [ ] P2.2 Establish environments, linting, formatting, CI and configuration.
 - [ ] P3.1 Implement authentication and authorization.
 - [ ] P3.2 Implement profile facts, preferences and secure CV storage.
@@ -220,6 +267,18 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 ```
 
 ### Activity log
+
+#### 2026-12-18 — Architecture decision agent
+- **Task / phase:** Finalize architecture from owner decisions.
+- **Owner-approved scope:** Public platform; both assisted/manual approval and optional permitted auto-submit; flexible multi-provider AI.
+- **Work completed:** Recorded ADR-001 (public multi-user SaaS and tenant isolation), ADR-002 (hybrid application workflow with approval gates and source-specific permission checks), and ADR-003 (provider-agnostic AI with configurable OpenAI/Gemini/local options). Finalized the reference stack: Next.js PWA, FastAPI, Supabase PostgreSQL/Auth/Storage, Render services and cron, durable Postgres-backed queue, and automated testing/observability.
+- **Files changed:** `AGENT.md`.
+- **Tests/checks run:** Documentation consistency review; repository implementation has not been inspected or tested.
+- **Results/evidence:** Owner decisions are now the approved architecture baseline. No implementation completion is credited.
+- **Known issues / risks:** Current repository stack and code remain unaudited; verify compatibility before implementation. Automated submission remains source-policy-dependent and must never bypass restrictions.
+- **Improvement.md references:** AUD-001, AUD-002, AUD-003 remain open.
+- **Phase completion change:** P2 architecture decision approved; P2 implementation/foundation remains incomplete; overall implementation completion remains 0% pending repository audit.
+- **Next agent / exact next task:** Repository Scout — inspect the complete repository and report current stack, existing code, tests, deployment and gaps against this approved architecture.
 
 #### 2026-12-18 — Planning agent
 - **Task / phase:** Initial product manifest and multi-agent workflow.
