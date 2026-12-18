@@ -75,3 +75,23 @@ See `AGENT.md` for the phase plan and `improvement.md` for known risks and QA ta
 - **Open draft:** [PR #2 — P3 Supabase authentication](https://github.com/mati-tech/mati-tech-job/pull/2). Its latest CI run (`50280306539`) passed API tests and web typecheck but failed the web production build.
 - **Not deployed:** no Render production deployment has been run.
 - **Not configured:** no Supabase project has been selected or modified.
+
+
+## Current implementation status
+
+- **P2 foundation:** merged in PR #1.
+- **P3 authentication:** merged in PR #2; email/password sign-in/up, callback handling, request-time session refresh and protected dashboard are implemented.
+- **P3 profile data:** merged in PR #3; profile, career facts and job preferences tables have owner-scoped RLS, signup trigger/backfill and pgTAP coverage.
+- **P3 profile management UI:** in draft PR #4; editable profile fields, preferences and career-fact management are implemented with authenticated server actions. CI is pending.
+- **Still outstanding:** private CV storage, additional Auth lifecycle tests (public signup, backfill preservation, user-deletion cascade), job ingestion, search/matching and application workflows.
+
+See `AGENT.md` for the phase plan and `improvement.md` for known risks and QA tasks.
+
+### Latest GitHub status — 2026-12-18
+
+- **Merged:** [PR #1 — P2 foundation](https://github.com/mati-tech/mati-tech-job/pull/1).
+- **Merged:** [PR #2 — P3 Supabase authentication](https://github.com/mati-tech/mati-tech-job/pull/2), commit `d25aedbe3155850662a68bc9a794770e757ca9fa`.
+- **Merged:** [PR #3 — P3 profile schema and RLS](https://github.com/mati-tech/mati-tech-job/pull/3), commit `2042ca12d6a3161a3dcad486c1922631f227e968`.
+- **Open draft:** [PR #4 — Profile management UI](https://github.com/mati-tech/mati-tech-job/pull/4); awaiting CI verification.
+- **Deployment:** no production deployment has been performed.
+- **Development database:** isolated Supabase project `mati-tech-job-dev` contains the profile schema; production remains untouched.
