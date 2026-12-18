@@ -7,12 +7,14 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 
-  if (error || !data.claims) {
+  const claims = data?.claims;
+
+  if (error || !claims) {
     redirect("/login");
   }
 
   const email =
-    typeof data.claims.email === "string" ? data.claims.email : "Signed-in account";
+    typeof claims.email === "string" ? claims.email : "Signed-in account";
 
   return (
     <main className="account-page">
