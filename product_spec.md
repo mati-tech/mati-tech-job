@@ -33,6 +33,14 @@ A job seeker pursuing software/IT roles across countries and remote markets, pot
 - **Accessible by default:** keyboard support, semantic controls, readable contrast and clear error states.
 - **Provider-neutral AI:** the product experience should not depend on a particular model vendor.
 
+### P4 ingestion implementation boundary
+
+The first ingestion slice provides read-only Greenhouse Job Board and Lever Postings API adapters. It normalizes provider IDs, company/title, HTTPS source URL, location, explicit work mode where supplied, description, source timestamp and raw provenance. The worker reads only source records marked approved and enabled, uses bounded retries, rejects redirects, isolates failures by source and upserts by (source, provider job ID).
+
+Public endpoint accessibility is not blanket permission for third-party republication. Every board must have an affirmative permission basis and HTTPS terms/policy URL recorded before approval. No board is seeded or enabled by default. Provider HTML and raw payloads are untrusted input and must be sanitized before rendering. The worker does not submit applications or access candidate accounts.
+
+The initial P4 implementation does not yet provide stale-listing closure, cross-provider company deduplication, or a user-facing job search/filter interface; those remain acceptance work for P4/P5.
+
 ## 4. Information architecture
 
 ### Public (no account required)
