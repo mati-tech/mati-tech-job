@@ -204,7 +204,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 
 | Phase | Weight | Scope | Status at manifest creation |
 |---|---:|---|---|
-| P0 — Discovery and repository audit | 5% | Inspect repo, clarify requirements, inventory stack, risks and constraints | Not started |
+| P0 — Discovery and repository audit | 5% | Inspect repo, clarify requirements, inventory stack, risks and constraints | Partially audited — blocked on recursive tree inspection |
 | P1 — Product specification and UX | 7% | User stories, workflows, wireframes, acceptance criteria | Complete — specification documented; implementation pending |
 | P2 — Architecture and foundation | 8% | Stack decision, project structure, config, CI, environments | Not started |
 | P3 — Database, authentication and profile | 10% | Secure auth, verified profile facts, preferences, schema/migrations | Not started |
@@ -218,13 +218,13 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 | P11 — Deployment, monitoring and release | 5% | Production deployment, backups, alerts, runbooks and release verification | Not started |
 | **Total** | **100%** | | |
 
-**Current documented project completion: 7% (P1 documentation deliverable complete; no application implementation is credited).** P0 repository discovery remains incomplete. The repository currently exposes `README.md`, `AGENT.md`, `improvement.md`, and this `product_spec.md`; the README contains only the project title, and root `package.json`, `pyproject.toml`, `requirements.txt`, and `render.yaml` were not found. This is a limited root-level inspection, not a complete repository/branch audit.
+**Current documented project completion: 7% (P1 documentation deliverable complete; no application implementation is credited).** P0 is partially audited and remains blocked: the repository metadata reports default branch `main`; branch search returned only `main`; recent commit history contains the initial README and the planning/specification document commits; `README.md` contains only the project title; known root manifests/configuration (`package.json`, `pyproject.toml`, `requirements.txt`, `render.yaml`, `Dockerfile`, `docker-compose.yml`, `.gitignore`, and `.github/workflows/ci.yml`) were not found at those paths. The GitHub connection used for this audit does not expose a recursive tree/list-contents operation, so nested files and the complete tracked-file inventory could not be verified. No runnable application, deployment, or test commands have been established. Do not infer that nested code is absent. P0 completion and implementation must wait for a complete tree inspection.
 
 ### Phase task checklist
 
-- [ ] P0.1 Inspect all repository files and current branches.
-- [ ] P0.2 Identify current stack, running app, deployment and test commands.
-- [ ] P0.3 Record risks, existing functionality and missing information.
+- [ ] P0.1 Inspect all repository files and current branches — branch search found only `main`, but recursive tree inspection is blocked by connector capability.
+- [ ] P0.2 Identify current stack, running app, deployment and test commands — no root manifests or Render config found at expected paths; nested project files remain unverified.
+- [x] P0.3 Record risks, existing functionality and missing information — audit limitation, missing root manifests and unverified nested content recorded.
 - [ ] P0.4 Confirm the product requirements and source policy with the owner.
 - [x] P1.1 Define primary user journeys and acceptance criteria — `product_spec.md`.
 - [x] P1.2 Design dashboard, job detail, CV library and application tracker — screen requirements and responsive wireframe descriptions in `product_spec.md`.
@@ -306,6 +306,20 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Improvement.md references:** AUD-001 remains open; AUD-002 and AUD-003 remain open.
 - **Phase completion change:** P1: 0% → 100% (documentation deliverable); overall documented project completion: 0% → 7%. P0 remains 0%; no implementation completion is claimed.
 - **Next agent / exact next task:** Repository Scout — complete P0 by enumerating the full default-branch tree and relevant branches, inspecting nested files and deployment configuration, identifying any existing application code, and recording reproducible run/test commands. Then obtain owner validation of P1 open questions before P2 foundation implementation.
+
+
+
+#### 2026-12-18 — Repository Scout / partial P0 audit
+- **Task / phase:** P0 — Discovery and repository audit.
+- **Owner-approved scope:** Inspect repository structure, branches, stack, deployment and test setup before implementation.
+- **Work completed:** Retrieved repository metadata; confirmed public visibility and default branch `main`; searched branches and found only `main`; reviewed recent commit history; fetched README, AGENT.md, improvement.md and product_spec.md; checked expected root paths for frontend/backend manifests, Render configuration, Docker files, gitignore and CI workflow.
+- **Files changed:** `AGENT.md`, `improvement.md`.
+- **Tests/checks run:** Repository metadata, branch search, recent commit history and known-path fetch checks. No application code could be executed because no runnable project entry point or commands were established.
+- **Results/evidence:** README contains only the project title. The recent visible commit history consists of the initial README and documentation/planning commits. No additional branches were returned. Expected root files `package.json`, `pyproject.toml`, `requirements.txt`, `render.yaml`, `Dockerfile`, `docker-compose.yml`, `.gitignore` and `.github/workflows/ci.yml` were not found at those paths. The connector does not expose a recursive repository-tree/list-contents operation, so nested files and complete tracked-file inventory remain unverified.
+- **Known issues / risks:** Do not conclude that the repository contains no nested code. The actual stack, app entry points, deployment and test commands remain unknown until a full tree can be inspected. P0 remains partial; no implementation progress is credited.
+- **Improvement.md references:** AUD-001 moved to In progress with a documented tooling blocker; AUD-002 and AUD-003 remain open.
+- **Phase completion change:** P0 remains incomplete; overall documented completion remains 7% (P1 specification only).
+- **Next agent / exact next task:** Obtain a recursive file listing/tree from GitHub (for example, run `git ls-tree -r --name-only main` or provide a repository archive/tree listing), inspect all nested files and branches, then record actual stack and run/test commands. Only after P0 is complete should P2 foundation implementation begin.
 
 ## 13. Change control
 
