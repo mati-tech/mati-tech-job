@@ -253,3 +253,14 @@ Append a dated entry for every review. Do not erase previous results.
 - **Performance/accessibility observations:** Build success only; no runtime, accessibility or load test performed.
 - **Recommended next actions:** Commit lockfiles, validate Render Blueprint, then implement Supabase authentication/profile and RLS with cross-tenant tests.
 - **Handoff to:** P3 backend/auth agent.
+
+
+### 2026-12-18 — P2 merge and P3 authentication PR status
+
+- **Merged foundation:** PR #1 (https://github.com/mati-tech/mati-tech-job/pull/1), merge commit `654faaff94cc99733eafeaf3e521a865c798c539`.
+- **P2 CI evidence:** GitHub Actions run `50280177451` completed successfully.
+- **Open P3 work:** PR #2 (https://github.com/mati-tech/mati-tech-job/pull/2) remains a draft and is not merged.
+- **P3 CI evidence:** run `50280306539`: API tests passed; web typecheck passed; Next.js production build failed. This is a confirmed CI failure, not yet diagnosed in this log. Keep P3 open until corrected and the full workflow passes.
+- **Scope:** PR #2 adds authentication UI/server actions and session handling only; it does not apply database migrations or configure a live Supabase project.
+- **Deployment:** no Render deployment was performed. No Supabase project/database was changed.
+- **Next actions:** inspect the failing web build logs, fix the root cause, rerun the full CI workflow, then review and merge PR #2 only after green checks.
