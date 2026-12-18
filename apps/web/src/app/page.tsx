@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 
 const sampleJobs = [
   {
@@ -99,6 +100,7 @@ export default function HomePage() {
           <div className="breadcrumbs"><span>Workspace</span><i>/</i><strong>{activeNav}</strong></div>
           <div className="top-actions">
             <span className="demo-label"><span /> Preview workspace</span>
+            <Link className="top-signin" href="/login">Sign in</Link>
             <button className="icon-button" onClick={() => setDarkMode((value) => !value)} type="button" aria-label="Toggle dark mode">
               {darkMode ? "☼" : "☾"}
             </button>
