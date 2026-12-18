@@ -264,3 +264,43 @@ Append a dated entry for every review. Do not erase previous results.
 - **Scope:** PR #2 adds authentication UI/server actions and session handling only; it does not apply database migrations or configure a live Supabase project.
 - **Deployment:** no Render deployment was performed. No Supabase project/database was changed.
 - **Next actions:** inspect the failing web build logs, fix the root cause, rerun the full CI workflow, then review and merge PR #2 only after green checks.
+
+
+## 11. P3 implementation verification
+
+### P3-SCHEMA-001 — Profile schema and tenant-isolation verification
+- **Type:** Security / Privacy / Database
+- **Severity:** Critical
+- **Status:** In progress — initial development verification passed; full automated matrix pending
+- **Phase / area:** P3 — Database, authentication and profile
+- **Environment:** Branch `feat/p3-profile-data`; migration `supabase/migrations/20261218000100_profile_schema.sql`
+- **Preconditions:** Apply the migration to an isolated Supabase development project with two disposable test accounts.
+- **Steps to reproduce:**
+  1. Apply the profile schema migration.
+  2. Authenticate as User A and create/read/update profile, fact and preference rows.
+  3. Attempt to access User B's rows by known UUID.
+  4. Attempt to insert or update a fact with `verification_status = 'verified'`.
+  5. Repeat read/write attempts anonymously.
+- **Expected result:** Authenticated users can access only their own rows; anonymous access is denied; client roles cannot self-assign verified status; signup creates one profile; existing users are backfilled without overwrites.
+- **Actual result:** Applied to isolated Supabase development project `mati-tech-job-dev`. Manual transactional checks confirmed own-profile visibility, cross-profile invisibility for two disposable users, own-fact insert/read, no client UPDATE privilege on verification status, and anonymous table access denial. Security scan is clean after revoking direct EXECUTE on trigger-only functions. Full CRUD matrix and preferences tests remain outstanding.
+- **Evidence:** Migration and application/verification notes in `supabase/README.md`.
+- **Impact / risk:** A policy or grant error could expose private career data across accounts. Do not deploy this migration to production until the isolation matrix passes.
+- **Suggested solution:** Add database-backed migration tests (including two-user RLS cases), execute on staging and record sanitized results.
+- **Owner / assigned agent:** QA/Security Engineer
+- **Created:** 2026-12-18
+- **Updated:** 2026-12-18
+- **Fix reference:** `feat/p3-profile-data`
+- **Verification:** Initial manual development checks passed on 2026-12-18; full automated CRUD/preferences/Auth API matrix remains pending.
+
+
+### Entry — 2026-12-18 — P3 profile schema verification
+- **Commit / branch / deployment tested:** PR #3 branch `feat/p3-profile-data`; isolated Supabase project `mati-tech-job-dev` in Frankfurt. Production not modified.
+- **Areas tested:** Migration application, table/RLS/policy definitions, two-user profile isolation, fact insert/read, verification-status privileges, anonymous table privileges, Supabase security checks.
+- **Test suites and commands:** Supabase migration runner; catalog inspection queries; transactional SQL with two disposable Auth identities and rollback; Supabase security issue scan.
+- **Summary:** Initial manual security checks passed. All three tables have RLS enabled; two users saw only their own profile; User B saw no User A facts/preferences; own fact/preference insert/read worked; authenticated role cannot update verification status; anonymous role has no table access. Security scan returned no findings after follow-up hardening.
+- **New findings:** Removed redundant index identified by performance linter. No remaining security-linter findings.
+- **Previously open findings rechecked:** P3-SCHEMA-001 remains in progress until full CRUD and preferences isolation tests are automated.
+- **Security/privacy observations:** Trigger-only functions no longer executable by anon/authenticated; temporary test rows were rolled back.
+- **Performance/accessibility observations:** Removed redundant `profile_facts_user_id_idx` because composite index already begins with `user_id`.
+- **Recommended next actions:** Add automated DB-backed RLS tests for two-user CRUD, preferences and anonymous access; then integrate profile UI after auth PR #2 is resolved.
+- **Handoff to:** P3 backend/QA.

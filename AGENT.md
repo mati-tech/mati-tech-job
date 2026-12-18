@@ -231,8 +231,8 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 - [ ] P1.3 Validate the specification with user feedback/usability review before implementation.
 - [x] P2.1 Approve architecture decisions: public multi-user SaaS, hybrid application workflow, provider-agnostic AI (ADR-001–003).
 - [ ] P2.2 Establish environments, linting, formatting, CI and configuration — Next.js/FastAPI scaffold, environment template, CI workflow and Render Blueprint committed on `feat/p2-foundation`; GitHub Actions run 50279669057 passed both web typecheck/build and API tests. Reproducible lockfiles and Render deployment validation remain outstanding.
-- [ ] P3.1 Implement authentication and authorization.
-- [ ] P3.2 Implement profile facts, preferences and secure CV storage.
+- [ ] P3.1 Implement authentication and authorization — email/password flow is in draft PR #2 (`feat/p3-auth`); merge and end-to-end verification remain pending.
+- [ ] P3.2 Implement profile facts, preferences and secure CV storage — profile/facts/preferences schema with owner-scoped RLS is applied to isolated dev project `mati-tech-job-dev`; initial manual RLS checks and Supabase security scan passed. Full automated isolation matrix, profile UI and private CV storage remain pending.
 - [ ] P4.1 Create connector interface and source registry.
 - [ ] P4.2 Implement first permitted connectors and ingestion schedule.
 - [ ] P4.3 Normalize, deduplicate and track job freshness.
@@ -379,3 +379,29 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 
 ### Documentation update log
 - 2026-12-18: Updated status after merging PR #1 and inspecting PR #2 CI. Recorded the exact merge commit and the outstanding web-build failure; no deployment or Supabase changes were made.
+
+
+#### 2026-12-18 — P3 profile data foundation
+- **Task / phase:** P3 — Database, authentication and profile.
+- **Owner-approved scope:** Continue P3 without changing `main` or modifying a live Supabase project.
+- **Work completed:** Added an initial SQL migration for user profiles, user-owned profile facts and preferences; enabled RLS and owner-scoped policies; restricted client writes so verification status cannot be set by an authenticated client; added Auth-user profile creation and backfill; documented safe application and required two-user RLS checks.
+- **Files changed:** `supabase/migrations/20261218000100_profile_schema.sql`, `supabase/README.md`.
+- **Tests/checks run:** Reviewed migration logic and repository CI configuration. No PostgreSQL/Supabase instance was selected or modified; SQL migration and RLS behavior have not been executed. Existing CI does not run database migrations.
+- **Results/evidence:** Changes committed on `feat/p3-profile-data` (based on `main`). This is an implementation draft, not a verified database release.
+- **Known issues / risks:** Confirm Supabase project and existing database conventions before applying. Add automated PostgreSQL tests for cross-user isolation, verification-status protection, Auth trigger/backfill and deletion cascade. P3 auth remains in draft PR #2; profile UI and private CV storage are not implemented.
+- **Improvement.md references:** AUD-003; P3-SCHEMA-001 added for migration/RLS verification.
+- **Phase completion change:** P3 remains in progress; no phase-completion percentage credited pending database-backed verification.
+- **Next agent / exact next task:** QA/Security Engineer — run migration on an isolated Supabase development project, execute the two-user RLS matrix, fix any failures, then integrate profile read/update UI and private CV storage only after auth is merged.
+
+
+#### 2026-12-18 — P3 profile schema applied and initial security verification
+- **Task / phase:** P3 — Profile schema, RLS and tenant isolation.
+- **Owner-approved scope:** Apply the prepared profile schema to the newly created isolated development project only; do not modify production.
+- **Work completed:** Applied schema to Supabase project `mati-tech-job-dev` in Frankfurt. Added follow-up migrations to revoke direct EXECUTE on trigger-only functions and remove a redundant index. Aligned repository migration filenames with the versions recorded by Supabase.
+- **Files changed:** `supabase/migrations/20261218181131_profile_schema.sql`, `supabase/migrations/20261218181143_revoke_profile_trigger_function_execute.sql`, `supabase/migrations/20261218181219_drop_redundant_profile_facts_index.sql`, `supabase/README.md`, `AGENT.md`, `improvement.md`.
+- **Tests/checks run:** Confirmed all three tables exist with RLS enabled; inspected owner-scoped policies; simulated two disposable Auth users in rolled-back transactions; verified own-profile visibility, cross-profile invisibility, own-fact insert/read, no client UPDATE privilege on verification status, and anonymous table access denial. Supabase security scan initially found public EXECUTE on the signup trigger function; after revocation, security scan returned no findings.
+- **Results/evidence:** Project migration history lists versions `20261218181131`, `20261218181143`, and `20261218181219`. All temporary test data was rolled back. No production project was changed.
+- **Known issues / risks:** Full automated two-user CRUD isolation matrix, preferences-specific tests, signup through the public Auth API, and migration CI are still outstanding. Profile UI and private CV storage are not implemented. Keep PR #3 draft.
+- **Improvement.md references:** AUD-003; P3-SCHEMA-001.
+- **Phase completion change:** P3 remains in progress.
+- **Next agent / exact next task:** Add automated database-backed RLS tests covering all operations for two users and anonymous access; then implement profile read/update UI once authentication PR #2 is integrated.
