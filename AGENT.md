@@ -205,7 +205,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 | Phase | Weight | Scope | Status at manifest creation |
 |---|---:|---|---|
 | P0 — Discovery and repository audit | 5% | Inspect repo, clarify requirements, inventory stack, risks and constraints | Not started |
-| P1 — Product specification and UX | 7% | User stories, workflows, wireframes, acceptance criteria | Not started |
+| P1 — Product specification and UX | 7% | User stories, workflows, wireframes, acceptance criteria | Complete — specification documented; implementation pending |
 | P2 — Architecture and foundation | 8% | Stack decision, project structure, config, CI, environments | Not started |
 | P3 — Database, authentication and profile | 10% | Secure auth, verified profile facts, preferences, schema/migrations | Not started |
 | P4 — Job ingestion and source adapters | 15% | Source policy, connectors, scheduled fetch, normalization, deduplication | Not started |
@@ -218,7 +218,7 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 | P11 — Deployment, monitoring and release | 5% | Production deployment, backups, alerts, runbooks and release verification | Not started |
 | **Total** | **100%** | | |
 
-**Initial overall completion: 0% (planning baseline only).** Repository files and README have not yet been audited sufficiently to claim implementation progress.
+**Current documented project completion: 7% (P1 documentation deliverable complete; no application implementation is credited).** P0 repository discovery remains incomplete. The repository currently exposes `README.md`, `AGENT.md`, `improvement.md`, and this `product_spec.md`; the README contains only the project title, and root `package.json`, `pyproject.toml`, `requirements.txt`, and `render.yaml` were not found. This is a limited root-level inspection, not a complete repository/branch audit.
 
 ### Phase task checklist
 
@@ -226,8 +226,9 @@ Percentages are **planned phase weights**, not claims of completed work. Update 
 - [ ] P0.2 Identify current stack, running app, deployment and test commands.
 - [ ] P0.3 Record risks, existing functionality and missing information.
 - [ ] P0.4 Confirm the product requirements and source policy with the owner.
-- [ ] P1.1 Define primary user journeys and acceptance criteria.
-- [ ] P1.2 Design dashboard, job detail, CV library and application tracker.
+- [x] P1.1 Define primary user journeys and acceptance criteria — `product_spec.md`.
+- [x] P1.2 Design dashboard, job detail, CV library and application tracker — screen requirements and responsive wireframe descriptions in `product_spec.md`.
+- [ ] P1.3 Validate the specification with user feedback/usability review before implementation.
 - [x] P2.1 Approve architecture decisions: public multi-user SaaS, hybrid application workflow, provider-agnostic AI (ADR-001–003).
 - [ ] P2.2 Establish environments, linting, formatting, CI and configuration.
 - [ ] P3.1 Implement authentication and authorization.
@@ -291,6 +292,20 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Improvement.md references:** Initial audit tasks recorded in `improvement.md`.
 - **Phase completion change:** No implementation phase credited; P0 remains 0%; overall 0%.
 - **Next agent / exact next task:** Repository Scout — inspect the complete repository and update P0 with factual findings before architecture or implementation begins.
+
+
+
+#### 2026-12-18 — Product/UX specification agent
+- **Task / phase:** P1 — Product specification and UX.
+- **Owner-approved scope:** Public multi-user SaaS; worldwide IT/software job discovery; assisted applications plus optional source-permitted auto-submit; provider-agnostic AI; mobile-first responsive PWA.
+- **Work completed:** Defined product audience and principles, public/authenticated information architecture, six primary user journeys, screen-level requirements for Overview, Find jobs, Job detail, CV library, Applications and Profile/Settings, responsive behavior, accessibility target, MVP boundaries, non-goals and measurable acceptance criteria.
+- **Files changed:** `product_spec.md`; `AGENT.md`.
+- **Tests/checks run:** Documentation consistency review against ADR-001–003 and existing safety/privacy rules. No application code or UI exists to run tests against.
+- **Results/evidence:** P1 specification deliverable is complete and committed. Product-level acceptance gate is checked in `product_spec.md`; usability validation and implementation remain future work.
+- **Known issues / risks:** P0 full repository/branch audit remains open. Initial inspection found only the README and planning documents at the visible repository root; no root frontend/backend manifests or Render config were found. This does not establish that all branches or nested files are absent.
+- **Improvement.md references:** AUD-001 remains open; AUD-002 and AUD-003 remain open.
+- **Phase completion change:** P1: 0% → 100% (documentation deliverable); overall documented project completion: 0% → 7%. P0 remains 0%; no implementation completion is claimed.
+- **Next agent / exact next task:** Repository Scout — complete P0 by enumerating the full default-branch tree and relevant branches, inspecting nested files and deployment configuration, identifying any existing application code, and recording reproducible run/test commands. Then obtain owner validation of P1 open questions before P2 foundation implementation.
 
 ## 13. Change control
 
