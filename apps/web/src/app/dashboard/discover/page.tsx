@@ -51,7 +51,7 @@ export default async function DiscoverPage({
   const { data, error } = await supabase
     .from("discovered_jobs")
     .select(
-      "id, title, company_name, location, workplace_type, employment_type, description, canonical_url, published_at, retrieved_at",
+      "id, title, company_name, source_name, location, workplace_type, employment_type, description, canonical_url, published_at, last_seen_at",
     )
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("retrieved_at", { ascending: false })
@@ -176,6 +176,7 @@ export default async function DiscoverPage({
                     </div>
                     <p className="tracked-job-company">
                       {job.company_name}
+                      {" · Source: " + job.source_name}
                       {job.location ? " · " + job.location : ""}
                       {job.employment_type ? " · " + job.employment_type : ""}
                     </p>
@@ -184,8 +185,8 @@ export default async function DiscoverPage({
                     ) : null}
                     <div className="tracked-job-meta">
                       {job.published_at
-                        ? "Published " + dateLabel(job.published_at)
-                        : "Listing date not provided"}
+                        ? "Published " + dateLabel(job.published_at) + " · Last seen " + dateLabel(job.last_seen_at)
+                        : "Published date not provided · Last seen " + dateLabel(job.last_seen_at)}
                     </div>
                     <a
                       className="tracked-job-link"
