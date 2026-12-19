@@ -45,7 +45,7 @@ The development preview runs on Render's free tier at https://mati-tech-jobs-web
 
 ```bash
 cd apps/web
-npm install
+npm ci
 cp ../../.env.example .env.local   # fill in Supabase URL + publishable key
 npm run dev                         # http://localhost:3000
 ```
