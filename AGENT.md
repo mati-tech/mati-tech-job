@@ -221,7 +221,7 @@ Status values:
 ### T-01 — Reproducible builds and linting · `Next`
 - [x] Generated `apps/web/package-lock.json` on a GitHub Actions runner. `ci.yml` and Render build use `npm ci`.
 - [x] Added ESLint flat config with `eslint-config-next` and an `npm run lint` script.
-- Add `ruff` to the API dev deps, with `ruff check .` and `ruff format --check .`.
+- [x] Added Ruff to API dev dependencies and configured `ruff check .` / `ruff format --check .`.
 - Add both lint steps to `ci.yml`. Fix what they report without changing behaviour.
 - **Accept:** lockfile committed; CI runs lint for web and api and is green; README commands updated.
 
