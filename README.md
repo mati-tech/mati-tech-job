@@ -96,3 +96,8 @@ See `AGENT.md` for the phase plan and `improvement.md` for known risks and QA ta
 - Facts remain unverified by default; users cannot self-assign verified status through this UI.
 - PR #4 CI/browser acceptance was not confirmed by the available workflow lookup; hosted runtime smoke testing remains outstanding.
 - No Render service for this repository is provisioned and there is no public live URL yet. The current Blueprint uses paid Starter plans; review cost and approve provisioning before applying it.
+
+
+## Latest implementation update — 2026-12-19
+
+The current main branch includes the authentication callback fix and the P4 profile-management UI. A personal job-tracker implementation is under review in [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) (not yet merged or deployed). It adds a private manual job inbox and application-status tracker, backed by a user-scoped tracked_jobs table and RLS. Automatic job-source ingestion, matching, CV storage and application-material generation remain future work.
