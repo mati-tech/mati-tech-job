@@ -110,7 +110,7 @@ export async function uploadCv(formData: FormData) {
   const fileName = safeBase + extension;
   const documentId = randomUUID();
   const storagePath = `${userId}/${documentId}/${fileName}`;
-  let admin;
+  let admin: ReturnType<typeof createAdminClient>;
   try {
     admin = createAdminClient();
   } catch {
@@ -167,7 +167,7 @@ export async function deleteCv(formData: FormData) {
     redirect("/dashboard/cv?error=delete");
   }
 
-  let admin;
+  let admin: ReturnType<typeof createAdminClient>;
   try {
     admin = createAdminClient();
   } catch {
