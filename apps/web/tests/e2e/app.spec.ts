@@ -47,6 +47,16 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   for (const account of accounts) {
+    // Auth-user deletion does not remove Storage objects; clean test CVs first.
+    const { data: documents } = await admin
+      .from("cv_documents")
+      .select("storage_path")
+      .eq("user_id", account.id);
+    if (documents?.length) {
+      await admin.storage.from("cv-documents").remove(
+        documents.map((document) => document.storage_path),
+      );
+    }
     await admin.auth.admin.deleteUser(account.id);
   }
 });
@@ -164,4 +174,57 @@ test("one account cannot see another account's tracked jobs", async ({ browser }
 
   await first.close();
   await second.close();
+});
+
+
+test("CV library uploads, downloads, deletes and isolates private documents", async ({ browser }) => {
+  const owner = await browser.newPage();
+  const other = await browser.newPage();
+  const fileName = "E2E-Private-CV.pdf";
+  const pdfBytes = Buffer.from("%PDF-1.4\n% E2E-only test document\n%%EOF\n");
+
+  await signIn(owner, accounts[0].email);
+  await owner.goto("/dashboard/cv");
+  await owner.getByLabel("CV file").setInputFiles({
+    name: fileName,
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await owner.getByRole("button", { name: "Upload CV" }).click();
+  await expect(owner).toHaveURL(/\/dashboard\/cv\?saved=upload/);
+  await expect(owner.getByRole("status")).toContainText("Your CV was uploaded to private storage.");
+  const documentRow = owner.locator(".cv-document-row").filter({ hasText: fileName });
+  await expect(documentRow).toBeVisible();
+
+  const downloadHref = await documentRow.getByRole("link", { name: "Download" }).getAttribute("href");
+  expect(downloadHref).toMatch(/^\/api\/cv\/[0-9a-f-]+\/download$/i);
+  const deniedForOtherUser = await (async () => {
+    await signIn(other, accounts[1].email);
+    await other.goto("/dashboard/cv");
+    await expect(other.getByText("No CVs uploaded yet")).toBeVisible();
+    const response = await other.request.get(new URL(downloadHref!, other.url()).toString(), {
+      maxRedirects: 0,
+    });
+    return response.status();
+  })();
+  expect(deniedForOtherUser).toBe(404);
+
+  const downloadResponse = await owner.request.get(new URL(downloadHref!, owner.url()).toString(), {
+    maxRedirects: 0,
+  });
+  expect(downloadResponse.status()).toBe(302);
+  const signedUrl = downloadResponse.headers().location;
+  expect(signedUrl).toBeTruthy();
+  const downloadedFile = await owner.request.get(signedUrl!);
+  expect(downloadedFile.ok()).toBeTruthy();
+  expect(Buffer.from(await downloadedFile.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+  await owner.goto("/dashboard/cv");
+  await documentRow.getByRole("button", { name: `Delete ${fileName}` }).click();
+  await expect(owner).toHaveURL(/\/dashboard\/cv\?saved=delete/);
+  await expect(owner.getByRole("status")).toContainText("The CV file and its metadata were deleted.");
+  await expect(owner.locator(".cv-document-row")).toHaveCount(0);
+
+  await owner.close();
+  await other.close();
 });
