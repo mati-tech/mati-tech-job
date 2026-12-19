@@ -73,3 +73,18 @@ PR #10 is merged to `main` as `b052351ee9ddc9e23be72fb658d1c3224252cb44`. The mi
 - Hosted development catalog verification: `tracked_jobs` exists, RLS enabled, four owner-scoped policies, anon SELECT denied, authenticated SELECT allowed, authenticated UPDATE of `user_id` denied, and three indexes present.
 - Browser-level acceptance remains outstanding. The feature has not been deployed to Render. No production migration was applied.
 - Supabase security checks show a project-level warning that leaked-password protection is disabled; this was not changed by the P5 migration.
+
+P6 — Permission-aware shared job ingestion storage
+
+The `20261219040000_discovered_jobs.sql` migration adds three service-managed tables:
+
+- `job_sources`: provider documentation/terms links, access method and review state, commercial-use permission, attribution, retention, rate-limit and credential metadata.
+- `employer_boards`: per-employer ATS identifiers, official careers/evidence URLs, discovery provenance, verification and access-review timestamps. A board cannot be enabled until verified and approved.
+- `discovered_jobs`: normalized listing fields, source/external ID, canonical URL, publication/retrieval/first-seen/last-seen timestamps, expiry and lifecycle state.
+
+The source registry and employer-board evidence are inaccessible to browser roles. Only the trusted `service_role` can write ingestion data. Authenticated users receive read-only access to listings that are explicitly marked published, redistributable, active and not expired; anonymous users receive no access. `(source_id, external_job_id)` provides idempotent source-level deduplication. Canonical URLs are indexed for cross-source reconciliation; canonical collisions are not automatically merged because provenance must be retained.
+
+The pgTAP suite `discovered_jobs_rls.test.sql` verifies source-ID uniqueness, permitted listing visibility, suppression of restricted/draft/stale listings, and denial of browser writes and anonymous reads. CI runs this migration and test in an isolated local Supabase instance. This migration has **not** been applied to hosted development or production.
+
+Operational ingestion, cross-source reconciliation, stale-job transitions, source-specific rate limiting, and daily scheduling are subsequent increments. Do not activate a scheduled worker or apply this migration to a hosted project without the required review and explicit release approval.
+
