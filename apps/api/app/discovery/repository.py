@@ -59,7 +59,7 @@ class SupabaseDiscoveryRepository:
                 "select": (
                     "id,source_id,identifier,company_name,region,"
                     "job_sources!inner(provider,enabled,access_status,"
-                    "commercial_use_allowed,retention_days)"
+                    "commercial_use_allowed,retention_days,rate_limit_per_minute)"
                 ),
                 "enabled": "eq.true",
                 "access_review": "eq.approved",
@@ -90,6 +90,7 @@ class SupabaseDiscoveryRepository:
                 identifier=row["identifier"],
                 company=row.get("company_name"),
                 region=row.get("region") or "global",
+                rate_limit_per_minute=source.get("rate_limit_per_minute"),
             )
             boards.append(
                 FetchableBoard(
