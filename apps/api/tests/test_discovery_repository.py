@@ -78,6 +78,7 @@ def test_upsert_is_source_idempotent_and_sets_approved_publication_fields() -> N
     assert request.method == "POST"
     assert dict(request.url.params)["on_conflict"] == "source_id,external_job_id"
     assert request.headers["Prefer"] == "resolution=merge-duplicates,return=minimal"
+    assert b'"source_name":"Greenhouse"' in body
     assert b'"redistribution_allowed":true' in body
     assert b'"is_published":true' in body
     assert b'"listing_status":"active"' in body
