@@ -36,7 +36,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | CV storage | 🟡 T-09 implementation on branch `feat/T-09-private-cv-library`; PR review pending. Private bucket, server-only validated writes, owner RLS, 60-second downloads. Hosted migration and web service secret are not configured. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21; web ESLint/typecheck/build, API Ruff/pytest, DB CI green). Vitest and Playwright remain absent. | `apps/web/package-lock.json`, `eslint.config.mjs`, `apps/api/pyproject.toml` |
-| Hosting | 🟡 Render **free** web services (web + API) as a dev preview. Supabase project `mati-tech-job-dev` (Frankfurt). No production. Whether the latest `main` is deployed is unverified; check Render before claiming it. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com |
+| Hosting | 🟡 Render **free** dev-preview web + API services; both have `autoDeploy=yes` on `main`. Verified live web commit is PR #22 (`3ce95ed`); verified live API commit is PR #23 (`992fe93`). Supabase project `mati-tech-job-dev` (Frankfurt); no separate production environment verified. A merge affecting `apps/web` or `apps/api` can deploy automatically. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, but only serves `/health` and `/api/v1`. The web app talks to Supabase directly. | `apps/api/app/main.py` |
 
 **Open PRs you must know about.** Run `gh api repos/mati-tech/mati-tech-job/pulls` before starting so you don't duplicate work.
