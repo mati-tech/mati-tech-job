@@ -6,16 +6,15 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 ## Status (2026-12-19)
 
-| Works today | In review | Not built yet |
+| Works on `main` | In review (open draft PRs) | Remaining work |
 |---|---|---|
-| Email/password sign-up and sign-in | | Scheduled discovery, matching |
-| Vetted employer-board registry, shared job storage, one-shot ingestion worker | Discover page merged; hosted migrations and source approvals remain pending | |
-| Private profile, career facts, job preferences | Private CV library implementation in review; hosted migration and web secret remain pending | AI drafting, application materials |
-| Reproducible npm installs, ESLint and Ruff CI | | |
-| Manual job tracker with statuses, search and filters | | Frontend unit tests and E2E tests |
-| Greenhouse and Lever read connectors, including 404 handling and pacing | | |
+| Email/password auth; private profile, career facts and preferences | Explainable baseline matching (PR #26) | Guided onboarding and completeness checklist |
+| Discover UI, Greenhouse/Lever connectors, shared storage and one-shot worker | Safe registry CLI (PR #27) | Reviewed/approved employer boards and scheduled ingestion |
+| Private CV library implementation (PR #24); private bucket, owner RLS and short-lived downloads | | Storage cleanup on account deletion, export, retention and malware scanning |
+| Manual job tracker, search, filters and append-only status history (PR #25) | | AI-assisted application materials and application workflow |
+| ESLint, Ruff, typecheck, web build and database CI | | Browser end-to-end tests and broader frontend coverage |
 
-The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). There is no production deployment.
+The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. There is no production deployment.
 
 ## Stack
 

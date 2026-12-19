@@ -4,16 +4,16 @@
 
 ### Implementation status by journey (2026-12-19)
 
-| Journey | Built | Missing |
+| Journey | Built | Missing / in progress |
 |---|---|---|
-| A — Onboarding | Sign-up/sign-in, profile, preferences, career facts | Guided flow, completeness checklist, CV upload |
-| B — Daily discovery | Connectors + shared storage + worker (PR #16) | Discover page (T-04), schedule (T-05), filters, match breakdown (T-10) |
-| C — CV library | T-09 private upload/library and short-lived download implementation in review; no hosted migration or web secret configured | Account-wide export/delete, malware scanning, preview, AI tailoring and version lineage (T-09 follow-ups, T-12) |
+| A — Onboarding | Sign-up/sign-in, profile, preferences and career facts | Guided flow, completeness checklist |
+| B — Daily discovery | Greenhouse/Lever connectors, shared storage, one-shot worker, Discover UI, source attribution/freshness and tracker save (PRs #16, #22) | Registry is empty; reviewed source/board activation and scheduled ingestion are not live. Explainable baseline matching is in draft PR #26. |
+| C — CV library | Private CV upload/library, owner-scoped access and short-lived downloads merged in PR #24; dev migration applied | Verify web service-role configuration; account-wide Storage cleanup, export, retention, malware scanning, preview and AI tailoring |
 | D — Assisted application | — | Everything (T-12) |
 | E — Optional auto-apply | — | Out of scope until much later |
-| F — Tracking | Manual tracker with 6 statuses, search, status filter | Status history (T-08), notes editing, reminders |
+| F — Tracking | Manual tracker with 6 statuses, search, filters and append-only status history (PR #25) | Notes editing, reminders and browser E2E verification |
 
-The tracker's database statuses are `saved, applied, interviewing, offer, rejected, withdrawn`. The richer pipeline in Journey F (Shortlisted, Drafting, Ready for review) arrives together with application materials. Extend the status check constraint in a new migration when you add them.
+The tracker's current database statuses are `saved, applied, interviewing, offer, rejected, withdrawn`. Status changes are recorded in an append-only event history (PR #25). The richer pipeline in Journey F (Shortlisted, Drafting, Ready for review) remains future work alongside application materials. Extend the status check constraint in a new migration when adding those states.
 
 ## 1. Product summary
 
