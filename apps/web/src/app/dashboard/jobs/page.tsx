@@ -160,7 +160,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                   <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
                   {history.length ? (
                     <ol className="tracked-job-history" aria-label="Application status history">
-                      {history.map((event) => (
+                      {history.slice(0, 5).map((event) => (
                         <li key={event.id}>
                           <span>{event.from_status ? STATUS_LABELS[event.from_status] + " → " + STATUS_LABELS[event.to_status] : "Added as " + STATUS_LABELS[event.to_status]}</span>
                           <time dateTime={event.created_at}>{dateLabel(event.created_at)}</time>
