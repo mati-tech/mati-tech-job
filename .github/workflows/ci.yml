@@ -50,7 +50,7 @@ jobs:
 
   e2e:
     name: Browser E2E (local Supabase)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
