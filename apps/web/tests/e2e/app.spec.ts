@@ -116,6 +116,9 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await jobCard.getByRole("button", { name: "Update" }).click();
   await expect(page.getByRole("status")).toContainText("Application status updated.");
   await expect(jobCard.getByText("Interviewing")).toBeVisible();
+  await page.getByLabel("Status", { exact: true }).selectOption("interviewing");
+  await page.getByRole("button", { name: "Filter" }).click();
+  await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toBeVisible();
 
   await jobCard.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByRole("status")).toContainText("Job removed from your tracker.");
@@ -136,6 +139,8 @@ test("one account cannot see another account's tracked jobs", async ({ browser }
   await expect(first.getByRole("heading", { name: privateTitle })).toBeVisible();
 
   await signIn(second, accounts[1].email);
+  await second.goto("/dashboard");
+  await expect(second.getByLabel("Display name")).not.toHaveValue("E2E Example User");
   await second.goto("/dashboard/jobs");
   await expect(second.getByRole("heading", { name: privateTitle })).toHaveCount(0);
 
