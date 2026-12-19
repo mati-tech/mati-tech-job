@@ -24,14 +24,14 @@
 
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
-| P3-SCHEMA-001 | High | DB / auth | pgTAP covers two-user isolation, verification-status protection, the signup trigger and anon denial. **Not covered:** Auth-user deletion cascade, backfill not overwriting existing profiles, public HTTP signup flow. | Cascade and backfill pgTAP cases pass in CI; HTTP signup covered by E2E | T-02, T-11 |
-| DEV-001 | Medium | Build | No `apps/web/package-lock.json`. CI and Render use `npm install`, so builds are not reproducible and dependency drift can break deploys. | Lockfile committed; CI and Render use `npm ci` | T-01 |
-| QA-001 | Medium | Quality | No linters or formatters (web or api), no frontend unit tests, no E2E tests. Only typecheck/build, pytest and pgTAP run. | ESLint and Ruff in CI (T-01); Vitest (T-10); Playwright (T-11) | T-01 |
+| P3-SCHEMA-001 | High | DB / auth | pgTAP covers two-user isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Cascade and backfill pgTAP cases pass in CI; HTTP signup covered by E2E | T-02, T-11 |
+| QA-001 | Medium | Quality | No frontend unit tests or E2E tests. ESLint and Ruff are now installed and enforced in CI; Vitest and Playwright remain absent. | Vitest (T-10); Playwright (T-11) | T-10, T-11 |
+
 | UX-001 | Medium | Trust | `/` (`apps/web/src/app/page.tsx`) shows sample vacancies with invented match scores ("94"). That contradicts the "no fabricated content" principle on a public page. | No fabricated jobs or scores on public pages | T-03 |
 | PROC-001 | Medium | Process | Parallel agents opened three competing ingestion implementations (#6, #11, #12–#16) with different migrations. PR #5 (CV storage) went stale. | #16 merged; #6 and #11 closed; agents check open PRs before starting (AGENT.md §7) | T-00 |
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
 | DATA-002 | Low | Tracker | There is no status history. Setting status `applied` again overwrites `applied_at`. | Event table plus "set once" `applied_at` | T-08 |
-| DATA-003 | Low | Discovery | The worker maps workplace values other than `remote`/`hybrid`/`onsite` to `unspecified`. Lever may return `on-site` (unverified; check Lever docs), which would lose onsite data. | Mapping verified against provider docs and tested | T-07 |
+| DATA-003 | Low | Discovery | Lever's public postings API documents `on-site`, while the database enum uses `onsite`; older code lost this value. Fix is implemented on T-07 branch; awaiting CI. | `on-site` and `onsite` normalize to `onsite`; `unspecified` remains unknown | T-07 |
 | DATA-004 | Low | Discovery | Greenhouse 404 returns `[]` silently, so a mistyped board token looks like "employer has no jobs". | 404 reported as a board error | T-07 |
 | SEC-001 | Medium | Discovery | Greenhouse `content` is HTML. `discovered_jobs.description` stores it raw. The T-04 page strips tags and renders the remaining text as React text, never HTML; a malicious-description browser fixture remains to be added. | Discover UI renders plain text or sanitised HTML; test with a `<script>` fixture | T-04 |
 | SEC-002 | Low | Auth | The Supabase security advisor reports that leaked-password protection is disabled on `mati-tech-job-dev`. | Enabled, or accepted by the owner (feature may require a paid plan) | owner |
@@ -44,7 +44,7 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
-| AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |
+| AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |\n| DEV-001 Reproducible web installs | 2026-12-19 | PR #21 commits `package-lock.json`; CI and Render build use `npm ci`; CI green. |\n| UX-001 Fabricated public vacancies | 2026-12-19 | PR #20 replaces sample jobs and invented match scores with an honest product landing page; CI green. |
 | P3 web build failure (PR #2) | 2026-12-18 | Fixed before merge; PR #2 CI run `50371337269` green. |
 | Public EXECUTE on signup trigger function | 2026-12-18 | Revoked in migration `20261218181143`; security advisor clean. |
 | Redundant `profile_facts_user_id_idx` | 2026-12-18 | Dropped in `20261218181219`. |
