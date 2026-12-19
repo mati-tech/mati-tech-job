@@ -86,7 +86,7 @@ Run these from the repo root unless noted. They are the exact commands CI runs.
 
 | Purpose | Command |
 |---|---|
-| Web install | `cd apps/web && npm install` (switch to `npm ci` once a lockfile is committed, T-01) |
+| Web install | `cd apps/web && npm ci` (lockfile required) |
 | Web typecheck | `cd apps/web && npm run typecheck` |
 | Web build | `cd apps/web && npm run build` |
 | Web dev | `cd apps/web && cp ../../.env.example .env.local && npm run dev` → http://localhost:3000 |
