@@ -115,7 +115,7 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await page.getByLabel("Company *").fill("Example Systems");
   await page.getByLabel("Original job URL *").fill("https://example.test/jobs/e2e-platform-engineer#details");
   await page.getByRole("button", { name: /save job/i }).click();
-  await expect(page.getByRole("alert")).toContainText("That job link is already in your tracker.");
+  await expect(page.locator(".profile-alert.error")).toContainText("That job link is already in your tracker.");
 
   await page.getByLabel("Search", { exact: true }).fill("E2E Platform");
   await page.getByRole("button", { name: "Filter" }).click();
