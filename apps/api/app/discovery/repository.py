@@ -128,6 +128,7 @@ class SupabaseDiscoveryRepository:
             rows.append(
                 {
                     "source_id": board.source_id,
+                    "source_name": board.config.provider.title(),
                     "employer_board_id": board.id,
                     "external_job_id": job.source_job_id,
                     "title": job.title[:180],
