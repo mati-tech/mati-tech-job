@@ -33,17 +33,17 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Scheduled discovery | ❌ none active | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted discovery migrations remain unapplied to hosted Supabase. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ❌ not built | — |
-| CV storage | ❌ not on `main` (stale draft PR #5) | — |
+| CV storage | 🟡 T-09 implementation on branch `feat/T-09-private-cv-library`; PR review pending. Private bucket, server-only validated writes, owner RLS, 60-second downloads. Hosted migration and web service secret are not configured. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21; web ESLint/typecheck/build, API Ruff/pytest, DB CI green). Vitest and Playwright remain absent. | `apps/web/package-lock.json`, `eslint.config.mjs`, `apps/api/pyproject.toml` |
-| Hosting | 🟡 Render **free** web services (web + API) as a dev preview. Supabase project `mati-tech-job-dev` (Frankfurt). No production. Whether the latest `main` is deployed is unverified; check Render before claiming it. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com |
+| Hosting | 🟡 Render **free** dev-preview web + API services; both have `autoDeploy=yes` on `main`. Verified live web commit is PR #22 (`3ce95ed`); verified live API commit is PR #23 (`992fe93`). Supabase project `mati-tech-job-dev` (Frankfurt); no separate production environment verified. A merge affecting `apps/web` or `apps/api` can deploy automatically. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, but only serves `/health` and `/api/v1`. The web app talks to Supabase directly. | `apps/api/app/main.py` |
 
 **Open PRs you must know about.** Run `gh api repos/mati-tech/mati-tech-job/pulls` before starting so you don't duplicate work.
 
 | PR | Status | Action |
 |---|---|---|
-| #5 Private CV storage (draft, 2026-12-18) | Stale, unmerged | Rebase or redo as T-09 |
+| #24 Private CV library (T-09) | Open; implementation and CI review in progress | Review privacy controls and tests; hosted migration/secret/deploy need separate owner approval |\n| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by #24; leave open until replacement PR is accepted |
 
 **Rough progress estimate:** about 35–40 % of the MVP in `product_spec.md` §10.
 - Real: foundation, auth, profile, tracking.
@@ -57,12 +57,15 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 ```
 apps/web/                      Next.js App Router (server components + server actions)
   proxy.ts                     session refresh on every request (Next 16 "proxy" = middleware)
-  src/lib/supabase/            server.ts (cookies), client.ts (browser), proxy.ts (updateSession)
-  src/app/page.tsx             honest product landing page (PR #20)\n  src/app/dashboard/discover/  approved shared listings and save-to-tracker (PR #22)
+  src/lib/supabase/            server.ts (cookies), client.ts (browser), admin.ts (server-only service role)
+  src/app/page.tsx             honest product landing page (PR #20)
+  src/app/dashboard/discover/  approved shared listings and save-to-tracker (PR #22)
   src/app/login/               sign-in / sign-up server actions
   src/app/auth/callback/       email-confirmation code exchange
   src/app/dashboard/           profile page + profile-actions.ts, actions.ts (sign-out)
   src/app/dashboard/jobs/      manual job tracker page + actions.ts
+  src/app/dashboard/cv/        private CV library page + validated upload/delete actions
+  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect
   src/app/globals.css          all styling (Tailwind v4 import + hand-written CSS variables/classes)
 apps/api/                      Python 3.12 FastAPI + discovery package
   app/main.py                  /health, /api/v1 only
@@ -105,7 +108,7 @@ If you cannot run a command (no Docker, no network), say so in the PR and rely o
 | `NEXT_PUBLIC_SITE_URL` | web, for auth redirects (must be the public URL on Render) | No |
 | `NEXT_PUBLIC_API_URL` | web (not used by code yet) | No |
 | `WEB_ORIGIN` | API CORS (comma-separated) | No |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | discovery worker **only** | **Yes.** Never in web code, never `NEXT_PUBLIC_*`, never committed. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | discovery worker and server-only CV operations in web | **Yes.** Never in browser code, never `NEXT_PUBLIC_*`, never committed. Web service requires the key to enable CV uploads/deletes. |
 | `DISCOVERY_STALE_AFTER_DAYS` (default 14), `LOG_LEVEL` | worker | No |
 
 ## 5. Architecture and data flow
@@ -261,11 +264,11 @@ Status values:
 - Approval (`enabled = true`) stays a manual owner action.
 - **Accept:** unit tests; the CLI cannot create an enabled record.
 
-### T-07 — Connector hardening · `In progress`
-- Lever `workplaceType` (DATA-003): confirm the real values in Lever's docs (for example `on-site` vs `onsite`) and map them correctly. Today anything other than `remote`/`hybrid`/`onsite` becomes `unspecified`.
-- Greenhouse 404 (DATA-004): it currently returns `[]` silently. Surface it as a board error so a mistyped token is visible.
-- Honour `job_sources.rate_limit_per_minute` between requests in the worker.
-- **Accept:** pytest cases with mocked HTTP for each.
+### T-07 — Connector hardening · `Done (PR #23)`
+- Lever `on-site` normalizes to the database `onsite` enum; `unspecified` stays unknown.
+- Greenhouse and Lever 404s are surfaced as board errors, not empty successful scans.
+- Every provider request, including Lever pagination, honours the approved registry's per-minute rate limit.
+- Mocked pytest coverage; PR #23 web/API CI and database workflows passed before merge.
 
 ### T-08 — Application status history · `Next`
 - New `tracked_job_events` table: append-only, owner `select` only, filled by a trigger when `tracked_jobs.status` changes.
@@ -273,14 +276,12 @@ Status values:
 - Show a compact timeline per job on `/dashboard/jobs`.
 - **Accept:** pgTAP covers the trigger, isolation, and the absence of client insert/update/delete on events.
 
-### T-09 — Private CV storage · `Next`
-- Rebase or redo stale PR #5:
-  - private Storage bucket, object path `{user_id}/{uuid}.{ext}`;
-  - storage policies keyed on the first path segment;
-  - a `cv_documents` metadata table;
-  - PDF/DOCX only, ≤ 5 MB, content sniffed (magic bytes);
-  - downloads via signed URLs valid ≤ 60 s.
-- **Accept:** pgTAP covers the table and storage policies (two users, anon); originals are never overwritten.
+### T-09 — Private CV storage · `In progress (replacement for stale PR #5)`
+- Private `cv-documents` bucket (5 MiB, PDF/DOC/DOCX allowlist), owner-scoped object paths and `cv_documents` metadata.
+- Server Actions validate extension, MIME declaration, size and magic bytes, then write through a server-only service-role client; browser roles have read-only metadata and no direct Storage write policies.
+- Unique UUID paths with upsert disabled; owner-checked downloads use 60-second signed URLs.
+- Added two-user/anon pgTAP tests and `docs/personal-data-threat-model.md`.
+- **Not ready to ship:** account deletion must clean up Storage objects; export/retention, malware scanning, browser E2E, hosted migration and Render secret configuration remain gated.
 
 ### T-10 — Explainable baseline matching · `Blocked (T-04)`
 - A pure function (no AI) that compares `user_preferences` to a job on role/title keywords, work mode, country and seniority.
