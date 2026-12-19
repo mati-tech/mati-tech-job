@@ -31,8 +31,11 @@ def test_greenhouse_jobs_are_normalized() -> None:
             },
         )
 
-    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-        jobs = asyncio.run(fetch_board_jobs(BoardConfig("greenhouse", "example"), client))
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("greenhouse", "example"), client)
+
+    jobs = asyncio.run(run())
 
     assert len(jobs) == 1
     assert jobs[0].source_job_id == "42"
@@ -60,8 +63,11 @@ def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
             ],
         )
 
-    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-        jobs = asyncio.run(fetch_board_jobs(BoardConfig("lever", "example"), client))
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("lever", "example"), client)
+
+    jobs = asyncio.run(run())
 
     assert len(jobs) == 1
     assert jobs[0].company == "example"
@@ -85,9 +91,12 @@ def test_rejects_untrusted_apply_urls() -> None:
             },
         )
 
-    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(SourceFetchError):
-            asyncio.run(fetch_board_jobs(BoardConfig("greenhouse", "example"), client))
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("greenhouse", "example"), client)
+
+    with pytest.raises(SourceFetchError):
+        asyncio.run(run())
 
 
 def test_board_identifier_is_validated() -> None:
