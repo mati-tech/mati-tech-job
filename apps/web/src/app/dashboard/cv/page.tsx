@@ -58,6 +58,7 @@ export default async function CvLibraryPage({
     save: "The file could not be saved. Please try again.",
     delete: "The CV could not be deleted. Please refresh and try again.",
     limit: "You have reached the 50-document limit. Delete an older file before uploading another.",
+    configuration: "Private CV storage is not configured for this environment. Contact the administrator.",
   };
 
   return (
