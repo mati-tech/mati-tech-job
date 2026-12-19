@@ -45,19 +45,23 @@ Example shape (replace placeholders with employer board identifiers after review
     "board": "employer-board-token",
     "company": "Employer name",
     "region": "GB",
-    "permission_basis": "public_board_api"
+    "permission_basis": "public_board_api",
+    "terms_url": "https://employer.example/terms",
+    "permission_reviewed_at": "2026-12-19"
   },
   {
     "provider": "lever",
     "board": "employer-site-token",
     "company": "Employer name",
     "region": "EU",
-    "permission_basis": "public_board_api"
+    "permission_basis": "public_board_api",
+    "terms_url": "https://employer.example/terms",
+    "permission_reviewed_at": "2026-12-19"
   }
 ]
 ```
 
-Supported adapters currently read published job listings from the Greenhouse Job Board API and Lever Postings API. Each source is a company-specific public board; this is not a global search API. The owner must verify that each employer board and intended reuse comply with its applicable terms before adding it. The worker makes read-only GET requests, does not submit applications, validates board identifiers, normalizes public fields, upserts by source/job ID, records run health, and marks jobs absent from a successfully fetched complete board response as expired. A failed board does not stop other boards.
+Supported adapters currently read published job listings from the Greenhouse Job Board API and Lever Postings API. Each source is a company-specific public board; this is not a global search API. Every configured source must include an HTTPS terms URL and the date the owner reviewed permission for the intended reuse. The worker makes read-only GET requests, does not submit applications, validates board identifiers, normalizes public fields, upserts by source/job ID, records run health, and marks jobs absent from a successfully fetched complete board response as expired. A failed board does not stop other boards.
 
 Run locally from `apps/api` after configuring the three environment values:
 
