@@ -62,7 +62,9 @@ apps/web/                      Next.js App Router (server components + server ac
   src/app/login/               sign-in / sign-up server actions
   src/app/auth/callback/       email-confirmation code exchange
   src/app/dashboard/           profile page + profile-actions.ts, actions.ts (sign-out)
-  src/app/dashboard/jobs/      manual job tracker page + actions.ts\n  src/app/dashboard/cv/        private CV library page + validated upload/delete actions\n  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect
+  src/app/dashboard/jobs/      manual job tracker page + actions.ts
+  src/app/dashboard/cv/        private CV library page + validated upload/delete actions
+  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect\n  src/app/dashboard/cv/        private CV library page + validated upload/delete actions\n  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect
   src/app/globals.css          all styling (Tailwind v4 import + hand-written CSS variables/classes)
 apps/api/                      Python 3.12 FastAPI + discovery package
   app/main.py                  /health, /api/v1 only
@@ -262,10 +264,10 @@ Status values:
 - **Accept:** unit tests; the CLI cannot create an enabled record.
 
 ### T-07 — Connector hardening · `Done (PR #23)`
-- Lever `workplaceType` (DATA-003): confirm the real values in Lever's docs (for example `on-site` vs `onsite`) and map them correctly. Today anything other than `remote`/`hybrid`/`onsite` becomes `unspecified`.
-- Greenhouse 404 (DATA-004): it currently returns `[]` silently. Surface it as a board error so a mistyped token is visible.
-- Honour `job_sources.rate_limit_per_minute` between requests in the worker.
-- Normalizes Lever `on-site` to the DB enum `onsite`, surfaces provider 404s and paces every request using the approved registry rate limit.\n- Mocked pytest coverage; PR #23 CI and DB workflows passed before merge.
+- Lever `on-site` normalizes to the database `onsite` enum; `unspecified` stays unknown.
+- Greenhouse and Lever 404s are surfaced as board errors, not empty successful scans.
+- Every provider request, including Lever pagination, honours the approved registry's per-minute rate limit.
+- Mocked pytest coverage; PR #23 web/API CI and database workflows passed before merge.
 
 ### T-08 — Application status history · `Next`
 - New `tracked_job_events` table: append-only, owner `select` only, filled by a trigger when `tracked_jobs.status` changes.
@@ -273,14 +275,12 @@ Status values:
 - Show a compact timeline per job on `/dashboard/jobs`.
 - **Accept:** pgTAP covers the trigger, isolation, and the absence of client insert/update/delete on events.
 
-### T-09 — Private CV storage · `Next`
-- Rebase or redo stale PR #5:
-  - private Storage bucket, object path `{user_id}/{uuid}.{ext}`;
-  - storage policies keyed on the first path segment;
-  - a `cv_documents` metadata table;
-  - PDF/DOCX only, ≤ 5 MB, content sniffed (magic bytes);
-  - downloads via signed URLs valid ≤ 60 s.
-- **Accept:** pgTAP covers the table and storage policies (two users, anon); originals are never overwritten.
+### T-09 — Private CV storage · `In progress (replacement for stale PR #5)`
+- Private `cv-documents` bucket (5 MiB, PDF/DOC/DOCX allowlist), owner-scoped object paths and `cv_documents` metadata.
+- Server Actions validate extension, MIME declaration, size and magic bytes, then write through a server-only service-role client; browser roles have read-only metadata and no direct Storage write policies.
+- Unique UUID paths with upsert disabled; owner-checked downloads use 60-second signed URLs.
+- Added two-user/anon pgTAP tests and `docs/personal-data-threat-model.md`.
+- **Not ready to ship:** account deletion must clean up Storage objects; export/retention, malware scanning, browser E2E, hosted migration and Render secret configuration remain gated.
 
 ### T-10 — Explainable baseline matching · `Blocked (T-04)`
 - A pure function (no AI) that compares `user_preferences` to a job on role/title keywords, work mode, country and seniority.
