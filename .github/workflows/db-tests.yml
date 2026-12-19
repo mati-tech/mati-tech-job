@@ -2,9 +2,13 @@ name: Database tests
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "test/**"]
   pull_request:
     branches: [main, "feat/**"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   database:

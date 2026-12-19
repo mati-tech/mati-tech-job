@@ -6,13 +6,13 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 ## Status (2026-12-19)
 
-| Works on `main` | In review (open draft PRs) | Remaining work |
+| Works on `main` | In progress | Remaining work |
 |---|---|---|
-| Email/password auth; private profile, career facts and preferences | Explainable baseline matching (PR #26) | Guided onboarding and completeness checklist |
-| Discover UI, Greenhouse/Lever connectors, shared storage and one-shot worker | Safe registry CLI (PR #27) | Reviewed/approved employer boards and scheduled ingestion |
-| Private CV library implementation (PR #24); private bucket, owner RLS and short-lived downloads | | Storage cleanup on account deletion, export, retention and malware scanning |
-| Manual job tracker, search, filters and append-only status history (PR #25) | | AI-assisted application materials and application workflow |
-| ESLint, Ruff, typecheck, web build and database CI | | Browser end-to-end tests and broader frontend coverage |
+| Email/password auth; private profile, career facts and preferences | Playwright browser smoke suite (T-11) | Guided onboarding and completeness checklist |
+| Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | Verify local signup confirmation and account-isolation E2E in CI | Reviewed/approved employer boards and scheduled ingestion |
+| Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Storage cleanup on account deletion, export, retention and malware scanning |
+| Private CV library implementation (PR #24); private bucket, owner RLS and short-lived downloads | | AI-assisted application materials and application workflow |
+| Manual job tracker, search, filters and append-only status history (PR #25) | | Broader frontend coverage and accessibility checks |
 
 The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. There is no production deployment.
 
@@ -24,7 +24,7 @@ The development preview runs on Render's free tier at https://mati-tech-jobs-web
 | API / worker | Python 3.12, FastAPI, httpx |
 | Data / auth | Supabase PostgreSQL + Auth, Row Level Security, pgTAP tests |
 | Hosting | Render (web + API, free plan), Supabase project `mati-tech-job-dev` |
-| CI | GitHub Actions: web typecheck/build, API pytest, local-Supabase migrations + pgTAP |
+| CI | GitHub Actions: web lint/unit/typecheck/build, API lint/pytest, local-Supabase migrations + pgTAP, and Playwright browser smoke tests (T-11 in progress) |
 
 ## Repository layout
 
@@ -72,9 +72,10 @@ These use an isolated local stack and never touch the hosted project.
 ## Checks (same as CI)
 
 ```bash
-cd apps/web && npm ci && npm run lint && npm run typecheck && npm run build
+cd apps/web && npm ci && npm run lint && npm run test:unit && npm run typecheck && npm run build
 cd apps/api && python -m pip install -e ".[dev]" && ruff check . && ruff format --check . && python -m pytest
 supabase db reset && supabase test db
+cd apps/web && npm install --no-save @playwright/test@1.55.0 && npx playwright install chromium && npm run test:e2e
 ```
 
 ## Environment

@@ -5,6 +5,8 @@ Detailed agent activity logs from 2026-12-18/19 were removed from `AGENT.md`, `i
 
 | Date | PR | Commit | Summary | Verification |
 |---|---|---|---|---|
+| 2026-12-19 | #27 | `00ec14f` | Safe registry CLI: register sources and boards disabled and review-required; no activation path | CI `50492519208`, DB `50492519182` green |
+| 2026-12-19 | #26 | `eabe705` | Explainable job matching with unknown-aware weighted reasons and Best match sorting | CI `50491760227`, DB `50491760198` green |
 | 2026-12-19 | #22 | `3ce95ed` | Approved shared-job Discover page, source freshness and permission-aware tracker save | CI `50480928090`, DB `50480928099` green |
 | 2026-12-19 | #20 | `e29e1e3` | Honest public landing page; removed fabricated vacancies and scores | CI `50474270489`, DB `50474270342` green |
 | 2026-12-19 | #21 | `7732bf0` | Reproducible npm installs, ESLint and Ruff checks | CI `50480863925`, DB `50480863876` green |

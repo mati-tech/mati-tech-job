@@ -32,10 +32,10 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
-| Matching / scoring | 🟡 baseline implementation in draft PR #26; deterministic scoring, unknown-aware breakdown and Best match sort. Web/API and DB checks passed on the recorded PR head; later location-accuracy fixes are included. | `apps/web/src/lib/matching.ts`, Discover page |
+| Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
 | CV storage | ✅ implementation merged to `main` (PR #24); dev migration applied. Private bucket, validated server-only writes, owner RLS and 60-second downloads. Account-wide Storage cleanup, export, retention and malware scanning remain production blockers; service-role env configuration needs verification. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
 | AI drafting, application materials, submission | ❌ not built | — |
-| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21; web ESLint/typecheck/build, API Ruff/pytest, DB CI green). Node unit tests are in PR #26; Playwright E2E remains absent. | `apps/web/package-lock.json`, `eslint.config.mjs`, `apps/api/pyproject.toml` |
+| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21); web ESLint, Node unit tests, typecheck/build, API Ruff/pytest and DB CI are enforced. Playwright E2E is in progress in PR #28; its first end-to-end CI run is still pending. | `apps/web/package-lock.json`, `apps/web/src/lib/matching.test.mjs`, `apps/api/pyproject.toml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
@@ -43,9 +43,8 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #26 Explainable matching (T-10) | Open draft; deterministic baseline and tests implemented; CI passed on recorded head before the final small accuracy edits | Review baseline ranking and unknown handling |
-| #27 Registry CLI (T-06) | Open draft; API lint, Ruff formatting and pytest passed; final web/database CI still running on latest docs-updated head | Review disabled-by-default registry registration and tests |
 | #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; close after confirming no unique work remains |
+| #28 Playwright E2E (T-11) | Open; browser and CI suite in progress; initial typecheck issue fixed, latest workflows pending | Review final web/API/DB and browser workflow results before merge |
 
 **Rough progress estimate:** not re-estimated; avoid relying on the previous 35–40% estimate. Foundation, profile, tracker, discovery UI and CV library implementation are on `main`; live discovery, browser E2E, remaining CV privacy controls and application assistance are incomplete.
 
@@ -129,7 +128,7 @@ Tables (all in `public`):
 | `job_sources`, `employer_boards` (PR #16) | service | none |
 | `discovered_jobs` (PR #16) | service | `select` for authenticated users, only on rows that are published, redistributable, active and unexpired |
 
-Target stack additions **not yet installed** (add them only when a task needs them): Vitest, Playwright, shadcn/ui, TanStack Query, Zod. ESLint and Ruff are installed. Do not add a paid service, Redis, or a new hosting resource without owner approval.
+Target stack additions **not yet installed** (add them only when a task needs them): Vitest, shadcn/ui, TanStack Query, Zod. Playwright is installed only during CI with `npm install --no-save`; ESLint and Ruff are installed. Do not add a paid service, Redis, or a new hosting resource without owner approval.
 
 ## 6. Hard rules
 
@@ -179,7 +178,7 @@ Target stack additions **not yet installed** (add them only when a task needs th
 1. **Pick a task** from §8: the first `Next` item that no open PR already covers. One task per PR.
 2. **Branch** from an up-to-date `main`: `feat/T-XX-short-slug`, `fix/…`, `docs/…`. Avoid stacked PRs unless the owner asks for them.
 3. **Commits:** Conventional Commits (`feat(web): …`, `fix(db): …`, `test(api): …`, `docs: …`).
-4. **Tests:** add or update tests for every behaviour change (pytest / pgTAP, plus Vitest/Playwright once T-01/T-11 add them). Run what you can locally.
+4. **Tests:** add or update tests for every behaviour change (pytest / pgTAP, plus Playwright once T-11 is merged). Run what you can locally.
 5. **PR description** (this replaces the old activity log):
    ```md
    ## Task
@@ -258,7 +257,7 @@ Status values:
 - GitHub Actions is the free option. Render Cron Jobs are not on Render's free tier. The owner chooses.
 - **Accept:** the workflow stays inert until the owner sets the variable and secrets; documented in the README.
 
-### T-06 — Registry tooling · `In progress (PR #27)`
+### T-06 — Registry tooling · `Done (PR #27 merged)`
 - Added `python -m app.discovery.registry_cli add-source` and `add-board`; both create disabled, review-required records only.
 - HTTPS terms, documentation, careers and evidence URLs are validated. Source commercial reuse defaults to false.
 - The CLI has no enable or approval command; activation remains a manual owner action after documented review.
@@ -283,18 +282,17 @@ Status values:
 - Added two-user/anon pgTAP tests and `docs/personal-data-threat-model.md`.
 - **Not ready to ship:** account deletion must clean up Storage objects; export/retention, malware scanning, browser E2E, hosted migration and Render secret configuration remain gated.
 
-### T-10 — Explainable baseline matching · `In progress (PR #26)`
-- A pure function (no AI) that compares `user_preferences` to a job on role/title keywords, work mode, country and seniority.
-- Each component returns `match | mismatch | unknown` with a reason. The total is shown with its breakdown.
-- Missing data is `unknown`, never a pass or a fail.
-- Add Vitest for this module, and a "Best match" sort option on the discover page.
-- **Accept:** unit tests, including all-unknown and partial-data cases.
+### T-10 — Explainable baseline matching · `Done (PR #26 merged)`
+- Deterministic weighted role, work-mode, country and seniority factors; unknown or ambiguous factors are excluded from the denominator.
+- Discover shows a qualified score, reason-by-reason breakdown and Best match sort.
+- Node's native test runner covers all-unknown, partial-data, mismatch, ambiguous-location and conservative-seniority cases.
+- **Accept:** unit tests cover unknown and known evidence without inventing a positive match.
 
-### T-11 — End-to-end smoke tests · `Next`
-- Playwright in CI, against local Supabase and `next start`, covering:
-  - sign-up (local email confirmation) and profile save;
-  - tracker add, duplicate, filter, status change and delete;
-  - two-user isolation.
+### T-11 — End-to-end smoke tests · `In progress (PR #28)`
+- Playwright CI job uses local Supabase and `next start`; no hosted project or data is touched.
+- Browser coverage includes unauthenticated redirect, email-confirmed signup, profile save, sign-out/session protection, tracker add/duplicate/search/status/delete, and two-account profile/tracker isolation.
+- The app typecheck excludes the Playwright config; a separate E2E TypeScript config checks the browser suite after installing Playwright in CI.
+- **Accept:** web/API/DB workflows and browser tests are green on the final PR head; resolve all browser failures before merge.
 
 ### T-12 — AI drafting and application materials · `Later (owner approval: provider, cost, privacy)`
 - A provider adapter interface with typed outputs. Every generated claim links to a profile fact, and the user reviews before saving.

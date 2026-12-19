@@ -50,17 +50,18 @@ export async function saveProfile(formData: FormData) {
     redirect("/dashboard?error=profile");
   }
 
-  const { error } = await supabase.from("user_profiles").upsert(
-    {
-      id: userId,
+  // The signup trigger creates the profile row. Update only editable
+  // columns: the RLS grant intentionally does not permit updating the id.
+  const { error } = await supabase
+    .from("user_profiles")
+    .update({
       display_name: displayName || null,
       headline: headline || null,
       summary: summary || null,
       country_code: countryCode || null,
       timezone: timezone || null,
-    },
-    { onConflict: "id" },
-  );
+    })
+    .eq("id", userId);
 
   if (error) redirect("/dashboard?error=profile");
   revalidatePath("/dashboard");

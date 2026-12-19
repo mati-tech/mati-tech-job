@@ -7,11 +7,11 @@
 | Journey | Built | Missing / in progress |
 |---|---|---|
 | A — Onboarding | Sign-up/sign-in, profile, preferences and career facts | Guided flow, completeness checklist |
-| B — Daily discovery | Greenhouse/Lever connectors, shared storage, one-shot worker, Discover UI, source attribution/freshness and tracker save (PRs #16, #22) | Registry is empty; reviewed source/board activation and scheduled ingestion are not live. Explainable baseline matching is in draft PR #26. |
+| B — Daily discovery | Greenhouse/Lever connectors, shared storage, one-shot worker, Discover UI, source attribution/freshness, tracker save and explainable baseline matching with unknown-aware reasons (PRs #16, #22, #26) | Registry is empty; reviewed source/board activation and scheduled ingestion are not live. |
 | C — CV library | Private CV upload/library, owner-scoped access and short-lived downloads merged in PR #24; dev migration applied | Verify web service-role configuration; account-wide Storage cleanup, export, retention, malware scanning, preview and AI tailoring |
 | D — Assisted application | — | Everything (T-12) |
 | E — Optional auto-apply | — | Out of scope until much later |
-| F — Tracking | Manual tracker with 6 statuses, search, filters and append-only status history (PR #25) | Notes editing, reminders and browser E2E verification |
+| F — Tracking | Manual tracker with 6 statuses, search, filters and append-only status history (PR #25) | Notes editing, reminders and browser E2E verification (T-11 in progress) |
 
 The tracker's current database statuses are `saved, applied, interviewing, offer, rejected, withdrawn`. Status changes are recorded in an append-only event history (PR #25). The richer pipeline in Journey F (Shortlisted, Drafting, Ready for review) remains future work alongside application materials. Extend the status check constraint in a new migration when adding those states.
 
