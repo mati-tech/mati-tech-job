@@ -5,6 +5,9 @@ Detailed agent activity logs from 2026-12-18/19 were removed from `AGENT.md`, `i
 
 | Date | PR | Commit | Summary | Verification |
 |---|---|---|---|---|
+| 2026-12-19 | #22 | `3ce95ed` | Approved shared-job Discover page, source freshness and permission-aware tracker save | CI `50480928090`, DB `50480928099` green |
+| 2026-12-19 | #20 | `e29e1e3` | Honest public landing page; removed fabricated vacancies and scores | CI `50474270489`, DB `50474270342` green |
+| 2026-12-19 | #21 | `7732bf0` | Reproducible npm installs, ESLint and Ruff checks | CI `50480863925`, DB `50480863876` green |
 | 2026-12-19 | #17 | `6d00158` | Agent-ready repository docs, current-state guide, findings register and contributor entry points | CI `50453057012`, DB `50453057015` green on identical tree |
 | 2026-12-19 | #16 | `bc154db` | Integrates #13 board registry, #14 `discovered_jobs` storage and #15 one-shot ingestion worker into `main` | CI `50452201363`, DB `50452201367` green |
 | 2026-12-19 | #12 | `f9fd08c` | Greenhouse + Lever read connectors, source capability catalogue | PR CI green |
