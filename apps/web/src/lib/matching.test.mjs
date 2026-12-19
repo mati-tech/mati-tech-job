@@ -17,6 +17,26 @@ test("scores matching role and work mode while excluding unknown location", () =
   assert.equal(result.components.find((item) => item.key === "country")?.status, "unknown");
 });
 
+test("does not label an ambiguous city-only location as a country mismatch", () => {
+  const result = scoreJobMatch(
+    { preferred_countries: ["United Kingdom"] },
+    { title: "Software Engineer", location: "London" },
+  );
+  assert.equal(result.components.find((item) => item.key === "country")?.status, "unknown");
+  assert.match(
+    result.components.find((item) => item.key === "country")?.reason ?? "",
+    /does not identify a preferred country clearly enough/,
+  );
+});
+
+test("a location containing the preferred country is a match", () => {
+  const result = scoreJobMatch(
+    { preferred_countries: ["United Kingdom"] },
+    { title: "Software Engineer", location: "London, United Kingdom" },
+  );
+  assert.equal(result.components.find((item) => item.key === "country")?.status, "match");
+});
+
 test("a known mismatch lowers the score and exposes its reason", () => {
   const result = scoreJobMatch(
     { target_roles: ["Backend Engineer"], work_modes: ["remote"] },
