@@ -144,11 +144,11 @@ export default async function CvLibraryPage({
               <h2>Saved CVs</h2>
               <p>Download links are created only after an owner check and expire after 60 seconds.</p>
             </div>
-            <span className="cv-count">{documents?.length ?? 0} / 50</span>
+            <span className="cv-count">{documentsError ? "Unavailable" : `${documents?.length ?? 0} / 50`}</span>
           </div>
 
           <div className="profile-facts-list">
-            {documents?.length ? documents.map((document) => (
+            {documentsError ? null : documents?.length ? documents.map((document) => (
               <article className="profile-fact-row cv-document-row" key={document.id}>
                 <div className="profile-fact-copy">
                   <strong>{document.file_name}</strong>
