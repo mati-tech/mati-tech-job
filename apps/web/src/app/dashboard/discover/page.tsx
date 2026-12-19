@@ -175,9 +175,10 @@ export default async function DiscoverPage({
                       </span>
                     </div>
                     <p className="tracked-job-company">
-                      {job.company_name}
-                      {" · Source: " + job.source_name}
-                      {job.location ? " · " + job.location : ""}
+                      {job.company_name} · Source: {job.source_name}
+                    </p>
+                    <p className="tracked-job-meta">
+                      Location: {job.location || "Unknown"} · Salary: Unknown · Work authorization: Unknown
                       {job.employment_type ? " · " + job.employment_type : ""}
                     </p>
                     {job.description ? (
