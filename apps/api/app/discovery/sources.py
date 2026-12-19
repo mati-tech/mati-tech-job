@@ -138,9 +138,7 @@ async def fetch_board_jobs(
                 "https://boards-api.greenhouse.io/v1/boards/"
                 f"{quote(board.identifier, safe='')}/jobs"
             )
-            response = await _get(
-                http, endpoint, params={"content": "true"}, board=board
-            )
+            response = await _get(http, endpoint, params={"content": "true"}, board=board)
             if response.status_code == 404:
                 raise SourceFetchError(
                     "Greenhouse board not found; check the employer board identifier"
