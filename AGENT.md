@@ -29,7 +29,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Profile, career facts, preferences (DB + UI) | ✅ on `main` | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
 | Manual job tracker (`/dashboard/jobs`) | ✅ on `main`; migration applied to the hosted dev database | `src/app/dashboard/jobs/*`, migration `20261219025707` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12) | `apps/api/app/discovery/sources.py`, `catalog.py` |
-| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | 🟡 **PR #16 open, CI green, not merged**. Migration **not** applied to the hosted DB. Registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migration `20261219040000` |
+| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migration **not** applied to the hosted DB. Registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migration `20261219040000` |
 | Scheduled discovery | ❌ none active | — |
 | Discover UI for shared listings | ❌ not built (an old draft exists in PR #11) | — |
 | Matching / scoring | ❌ not built | — |
@@ -43,7 +43,6 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #16 Merge vetted job discovery pipeline | Ready, CI green | Owner reviews and merges (T-00) |
 | #11 Scheduled public job discovery (draft) | **Superseded** by #16 (different migration and worker) | Close. Reuse ideas only: its GitHub Actions schedule and `/dashboard/discover` page. |
 | #6 Policy-gated P4 job ingestion (draft) | **Superseded** by #12–#16 | Close |
 | #5 Private CV storage (draft, 2026-12-18) | Stale, unmerged | Rebase or redo as T-09 |
@@ -70,7 +69,7 @@ apps/web/                      Next.js App Router (server components + server ac
 apps/api/                      Python 3.12 FastAPI + discovery package
   app/main.py                  /health, /api/v1 only
   app/discovery/               sources.py (connectors), catalog.py (provider capability list)
-                               [PR #16] registry.py, repository.py (Supabase REST), worker.py (one-shot run)
+                               registry.py, repository.py (Supabase REST), worker.py (one-shot run)
   tests/                       pytest; HTTP mocked with httpx.MockTransport, no network in tests
 supabase/
   migrations/                  timestamped SQL; filenames match the versions recorded in hosted Supabase
@@ -96,7 +95,7 @@ Run these from the repo root unless noted. They are the exact commands CI runs.
 | API dev | `cd apps/api && uvicorn app.main:app --reload` → http://localhost:8000/docs |
 | DB tests | `supabase start && supabase db reset && supabase test db` (needs Docker and Supabase CLI 2.122.1) |
 | New migration | `supabase migration new <snake_case_name>` |
-| Discovery worker (after PR #16) | `cd apps/api && SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… python -m app.discovery.worker` (exits non-zero if any board fails) |
+| Discovery worker | `cd apps/api && SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… python -m app.discovery.worker` (exits non-zero if any board fails) |
 
 If you cannot run a command (no Docker, no network), say so in the PR and rely on CI. Never claim a pass you did not see.
 
@@ -214,9 +213,10 @@ Status values:
 - `Blocked`: needs the owner or another task.
 - `Later`: do not start yet.
 
-### T-00 — Land the discovery pipeline and clean up PRs · `Blocked (owner)`
-- The owner reviews and merges PR #16, then closes #6 and #11 as superseded.
-- Agent role: review only. After the merge, mark the §2 rows for registry, storage and worker as ✅.
+### T-00 — Close superseded ingestion PRs · `Next (owner cleanup)`
+- PR #16 is merged to `main`; its registry, storage and worker are now the active implementation.
+- Close draft PRs #6 and #11 as superseded. Reuse useful ideas from #11 only when implementing T-04/T-05.
+- The hosted discovery migration remains unapplied; that is a separate owner-approved operation.
 
 ### T-01 — Reproducible builds and linting · `Next`
 - Generate and commit `apps/web/package-lock.json`. Use `npm ci` in `ci.yml` and in the `render.yaml` `buildCommand`.
@@ -302,7 +302,7 @@ Status values:
 - A provider adapter interface with typed outputs. Every generated claim links to a profile fact, and the user reviews before saving.
 
 ### Open owner decisions
-- Merge #16; close #6 and #11.
+- Close superseded draft PRs #6 and #11.
 - Scheduler: GitHub Actions (free) or Render Cron (paid).
 - Keep, repurpose or suspend the FastAPI web service (it serves only health checks).
 - Enable Supabase leaked-password protection (may need a paid plan).
