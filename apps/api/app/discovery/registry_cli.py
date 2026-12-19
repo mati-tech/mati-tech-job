@@ -235,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
             record = registry.add_board(payload)
             print(
                 f"Registered board {record.get('company_name')} "
-                               "(disabled; review required)."
+                "(disabled; review required)."
             )
     except (ValueError, httpx.HTTPError, RuntimeError) as exc:
         print(f"Registry operation failed: {exc}", file=sys.stderr)
