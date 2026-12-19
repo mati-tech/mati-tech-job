@@ -82,8 +82,10 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [ ] Required vs preferred requirements weighted differently.
 
 ### CVs and generated documents (T-09, T-12)
-- [ ] Files private; paths scoped by user ID; signed URLs expire; uploads type- and size-checked.
+- [ ] Private bucket, owner-scoped paths and read policies; no browser write policies (T-09 CI pending).
+- [ ] Upload extension/MIME/size/signature checks and 60-second owner-checked signed downloads (T-09 CI pending).
 - [ ] Originals never overwritten; every generated claim traceable to a user fact.
+- [ ] Account deletion cleans up Storage objects; export and retention workflow tested.
 
 ### Applications (T-12 and later)
 - [ ] Nothing is submitted without explicit per-application approval.
