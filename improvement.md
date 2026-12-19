@@ -401,3 +401,13 @@ Append a dated entry for every review. Do not erase previous results.
 - **Verification:** table exists; RLS enabled; four owner-only policies; anon SELECT denied; authenticated SELECT allowed; authenticated cannot update `user_id`; three indexes present.
 - **Outstanding:** browser-level acceptance for add, duplicate rejection, filters, status update, delete and cross-account isolation. No Render deployment performed.
 - **Security observation:** Supabase reports leaked-password protection disabled as a project-level warning; unchanged by this migration.
+
+
+### 2026-12-19 — P6 scheduled discovery implementation
+- Added a daily GitHub Actions schedule (06:15 UTC), gated until the owner configures `JOB_DISCOVERY_ENABLED=true`.
+- Added read-only Greenhouse and Lever public-board adapters. The worker normalizes, deduplicates, tracks sightings, expires removed listings after successful full-board fetches, isolates source failures, and records ingestion runs.
+- Added `job_sources`, `job_ingestion_runs`, and shared `discovered_jobs` schema with RLS. Authenticated users can read public listings but cannot write them; private user saves remain in `tracked_jobs`.
+- Added authenticated discovery page and save-to-tracker server action.
+- **Not yet enabled:** no source boards are preconfigured. Owner must review terms and add each board to `JOB_DISCOVERY_SOURCES_JSON`. GitHub secrets/variables are not configured by this change.
+- **Not yet applied:** hosted development migration is pending explicit approval. No Render deployment.
+- **Next:** run CI/pgTAP, review migration, apply to development after approval, configure GitHub Actions secrets and source variable, then manually test one controlled board before enabling daily scheduling.
