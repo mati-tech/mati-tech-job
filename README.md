@@ -97,3 +97,14 @@ The personal job tracker in [PR #10](https://github.com/mati-tech/mati-tech-job/
 ## PR #10 verification update — 2026-12-19
 
 The final PR #10 head `bc244e4b48d0841a353d9778113071164c3f23d8` passed frontend/API CI and both isolated Supabase migration/pgTAP workflows. PR #10 was squash-merged as `b052351ee9ddc9e23be72fb658d1c3224252cb44`. The hosted development migration was applied and catalog-verified; browser acceptance remains outstanding and the feature is not deployed.
+
+
+## P6 — Scheduled public job discovery (implementation PR)
+
+Branch `feat/scheduled-job-discovery` adds a daily GitHub Actions workflow (06:15 UTC), a trusted Python ingestion worker, Greenhouse and Lever public-board adapters, a shared discovered-job catalogue, run/source observability, and an authenticated discovery page with save-to-private-tracker actions.
+
+The schedule is gated by repository variable `JOB_DISCOVERY_ENABLED=true`. It also requires repository secret `SUPABASE_URL`, secret `SUPABASE_SERVICE_ROLE_KEY`, and variable `JOB_DISCOVERY_SOURCES_JSON`. No board sources are configured by default. Source-specific terms and permitted reuse must be reviewed before adding each employer board. The worker only performs read-only GET requests; it does not submit applications.
+
+The new migration is `supabase/migrations/20261219120000_scheduled_job_discovery.sql`. It creates `job_sources`, `job_ingestion_runs`, and `discovered_jobs`. Authenticated users can read the shared public listing catalogue; only trusted server-side service-role automation can write it. Private user tracking continues to use `tracked_jobs`.
+
+The worker is scheduled through GitHub Actions rather than a Render Cron service to avoid adding a separate Render cron-service charge. The migration has not been applied to hosted Supabase, the workflow has not been enabled, and no Render deployment has been performed.
