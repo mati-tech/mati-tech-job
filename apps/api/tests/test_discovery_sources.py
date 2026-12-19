@@ -11,7 +11,6 @@ from app.discovery.sources import (
 )
 
 
-@pytest.mark.asyncio
 def test_greenhouse_jobs_are_normalized() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "boards-api.greenhouse.io"
