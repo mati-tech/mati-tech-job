@@ -1,68 +1,64 @@
 # Mati-Tech Jobs
 
-A public, multi-user job-search workspace for discovering worldwide IT opportunities, understanding role fit, preparing truthful applications, and tracking progress.
+A multi-user job-search workspace for IT/software roles: discover jobs from permitted sources, understand fit, keep truthful profile facts and CVs, and track applications. It is a personal assistant, not a mass-application bot.
 
-## Product direction
+> **AI agents and contributors:** start with [`AGENT.md`](AGENT.md). It has the current state, rules, commands and the prioritised task backlog.
 
-- Worldwide IT/software job discovery with explainable matching.
-- Multiple role-specific CVs and immutable document versions.
-- Assisted applications with user review and approval.
-- Optional automated submission only where a source explicitly permits it.
-- Provider-agnostic AI integrations.
-- Mobile-first PWA with dark and light themes.
+## Status (2026-12-19)
 
-## Architecture
+| Works today | In review | Not built yet |
+|---|---|---|
+| Email/password sign-up and sign-in | Vetted employer-board registry, shared job storage, one-shot ingestion worker (PR #16) | Scheduled discovery, Discover page, matching |
+| Private profile, career facts, job preferences | | CV storage, AI drafting, application materials |
+| Manual job tracker with statuses, search and filters | | Lint, frontend tests, E2E tests |
+| Greenhouse and Lever read connectors | | |
+
+The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). There is no production deployment.
+
+## Stack
 
 | Layer | Technology |
 |---|---|
-| Web | Next.js App Router, React, TypeScript, Tailwind CSS |
-| API | Python 3.12, FastAPI |
-| Data/auth/files | Supabase PostgreSQL, Auth, Storage |
-| Hosting | Render |
-| Quality | GitHub Actions, TypeScript checks, Pytest, pgTAP |
+| Web | Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind CSS 4 |
+| API / worker | Python 3.12, FastAPI, httpx |
+| Data / auth | Supabase PostgreSQL + Auth, Row Level Security, pgTAP tests |
+| Hosting | Render (web + API, free plan), Supabase project `mati-tech-job-dev` |
+| CI | GitHub Actions: web typecheck/build, API pytest, local-Supabase migrations + pgTAP |
 
 ## Repository layout
 
-- `apps/web` — Next.js frontend.
-- `apps/api` — FastAPI backend.
-- `supabase/migrations` — versioned PostgreSQL migrations.
-- `supabase/tests` — pgTAP database tests.
-- `AGENT.md` — project architecture, phases and agent handoff rules.
-- `product_spec.md` — product requirements and UX specification.
-- `improvement.md` — QA, security and improvement register.
-- `render.yaml` — Render Blueprint.
+| Path | What |
+|---|---|
+| `apps/web` | Next.js frontend |
+| `apps/api` | FastAPI service and `app/discovery` (connectors, registry, worker) |
+| `supabase/migrations`, `supabase/tests` | SQL migrations and pgTAP tests |
+| `AGENT.md` | State, rules, backlog: **read first** |
+| `improvement.md` | Findings and test checklists |
+| `product_spec.md` | Product and UX specification |
+| `docs/CHANGELOG.md` | One line per merged PR |
+| `render.yaml` | Render Blueprint |
 
 ## Run locally
 
-### Web
-
-Requires Node.js 22 or newer.
+**Web** (Node.js 22+):
 
 ```bash
 cd apps/web
 npm install
-cp ../../.env.example .env.local
-npm run dev
+cp ../../.env.example .env.local   # fill in Supabase URL + publishable key
+npm run dev                         # http://localhost:3000
 ```
 
-Open http://localhost:3000.
-
-### API
-
-Requires Python 3.12.
+**API** (Python 3.12):
 
 ```bash
 cd apps/api
-python -m venv .venv
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload       # http://localhost:8000/docs
 ```
 
-Open http://localhost:8000/docs. API health check: http://localhost:8000/health.
-
-### Supabase database tests
-
-Requires the Supabase CLI and Docker.
+**Database tests** (Docker + Supabase CLI):
 
 ```bash
 supabase start
@@ -70,30 +66,16 @@ supabase db reset
 supabase test db
 ```
 
-The database workflow uses an isolated local Supabase stack and does not connect to the hosted development or production project.
+These use an isolated local stack and never touch the hosted project.
 
-## Environment setup
+## Checks (same as CI)
 
-Copy the values from `.env.example` into the appropriate local environment files and Render service settings. Supabase URL and publishable key are required for Supabase integration. Never expose a Supabase service-role/secret key in browser code or a `NEXT_PUBLIC_*` variable.
+```bash
+cd apps/web && npm run typecheck && npm run build
+cd apps/api && python -m pytest
+supabase db reset && supabase test db
+```
 
-## Current implementation status — 2026-12-19
+## Environment
 
-- **Foundation and authentication:** merged into `main`. Email/password authentication, confirmation callback handling, session refresh and protected dashboard access are implemented. The deployed callback redirect fix uses the configured public site URL rather than an internal proxy origin.
-- **Profile data and management:** profile, career facts and preferences are persisted in Supabase with owner-scoped RLS. The profile management UI is merged.
-- **Development deployment:** Render frontend and API services are provisioned on the free tier. The frontend is available at https://mati-tech-jobs-web-4brd.onrender.com. The authentication callback fix is deployed. Free-tier sleeping and resource limits apply.
-- **Personal job tracker:** [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) is merged. Its `tracked_jobs` migration is applied to the hosted development Supabase project; the feature has not been deployed.
-- **Still outstanding:** private CV storage, Auth lifecycle edge-case tests, automatic job-source ingestion, explainable matching, application-material generation and full application workflows.
-- **Deployment boundary:** the current Render deployment is a development/staging environment, not a claim of production readiness. Do not apply pending migrations or deploy release changes without explicit approval.
-
-See `AGENT.md` for architecture and handoff rules, and `improvement.md` for QA, security and improvement tracking.
-
-## Latest implementation update — 2026-12-19
-
-The current main branch includes working authentication, the P4 profile-management UI, and the deployed authentication callback redirect fix. The development frontend is https://mati-tech-jobs-web-4brd.onrender.com.
-
-The personal job tracker in [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) is merged to `main`. Its migration is applied to hosted development Supabase (project `mati-tech-job-dev`); the feature is not deployed. It adds a private manual job inbox and application-status tracker, backed by a user-scoped `tracked_jobs` table and RLS. Automatic job-source ingestion, matching, CV storage and application-material generation remain future work.
-
-
-## PR #10 verification update — 2026-12-19
-
-The final PR #10 head `bc244e4b48d0841a353d9778113071164c3f23d8` passed frontend/API CI and both isolated Supabase migration/pgTAP workflows. PR #10 was squash-merged as `b052351ee9ddc9e23be72fb658d1c3224252cb44`. The hosted development migration was applied and catalog-verified; browser acceptance remains outstanding and the feature is not deployed.
+See `.env.example` and the table in `AGENT.md` §4. Supabase URL and publishable key are public by design. The **service-role key** is only for the discovery worker. Never put it in web code, in a `NEXT_PUBLIC_*` variable, or in Git.
