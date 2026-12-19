@@ -1,0 +1,228 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "../actions";
+import { saveDiscoveredJob } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+type SearchParams = Promise<{
+  q?: string;
+  work_mode?: string;
+  saved?: string;
+  error?: string;
+}>;
+
+const WORK_MODES = ["remote", "hybrid", "onsite", "unspecified"] as const;
+const WORK_MODE_LABELS: Record<string, string> = {
+  remote: "Remote",
+  hybrid: "Hybrid",
+  onsite: "On-site",
+  unspecified: "Not specified",
+};
+
+function dateLabel(value: string | null) {
+  if (!value) return "Date not provided";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date not provided";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function plainText(value: string | null, maxLength = 420) {
+  if (!value) return "";
+  // Listing text is untrusted. React renders this as text, never as HTML.
+  const clean = value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return clean.length > maxLength ? clean.slice(0, maxLength).trimEnd() + "…" : clean;
+}
+
+export default async function DiscoverPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const supabase = await createClient();
+  const [{ data: authData, error: authError }, params] = await Promise.all([
+    supabase.auth.getClaims(),
+    searchParams,
+  ]);
+  const userId = authData?.claims?.sub;
+  if (authError || typeof userId !== "string" || !userId) redirect("/login");
+
+  const { data, error } = await supabase
+    .from("discovered_jobs")
+    .select(
+      "id, title, company_name, location, workplace_type, employment_type, description, canonical_url, published_at, retrieved_at",
+    )
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("retrieved_at", { ascending: false })
+    .limit(100);
+
+  const migrationMissing =
+    error?.code === "42P01" ||
+    error?.code === "PGRST205" ||
+    error?.message?.toLowerCase().includes("could not find the table");
+
+  const jobs = data ?? [];
+  const q = (params.q ?? "").trim().toLocaleLowerCase();
+  const selectedMode = WORK_MODES.includes(params.work_mode as (typeof WORK_MODES)[number])
+    ? params.work_mode
+    : "";
+  const filteredJobs = jobs.filter((job) => {
+    const searchable = [job.title, job.company_name, job.location ?? "", job.description ?? ""]
+      .join(" ")
+      .toLocaleLowerCase();
+    const matchesQuery = !q || searchable.includes(q);
+    const mode = job.workplace_type ?? "unspecified";
+    return matchesQuery && (!selectedMode || mode === selectedMode);
+  });
+
+  const errorMessages: Record<string, string> = {
+    invalid: "That listing could not be saved because its details were invalid.",
+    unavailable: "That listing is no longer available for sharing.",
+    duplicate: "This listing is already in your tracker.",
+    save: "The listing could not be saved. Please try again.",
+  };
+
+  return (
+    <main className="account-page profile-page jobs-page">
+      <header className="account-header">
+        <Link className="brand" href="/">
+          <span className="brand-mark">M</span>
+          <span>Mati-Tech <b>Jobs</b></span>
+        </Link>
+        <div className="profile-header-actions">
+          <Link className="secondary-button" href="/dashboard">Profile</Link>
+          <Link className="secondary-button" href="/dashboard/jobs">My tracker</Link>
+          <form action={signOut}>
+            <button className="secondary-button signout-button" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+
+      <div className="profile-content jobs-content">
+        <div className="profile-intro">
+          <div className="eyebrow">APPROVED SHARED LISTINGS</div>
+          <h1>Discover <span>opportunities.</span></h1>
+          <p>
+            Browse job listings from reviewed sources where sharing is explicitly permitted.
+            Save an opportunity to your private tracker when you want to follow up.
+          </p>
+        </div>
+
+        {params.saved === "added" ? (
+          <p className="profile-alert success" role="status">
+            Job saved to your tracker. <Link href="/dashboard/jobs">View your tracker</Link>
+          </p>
+        ) : null}
+        {params.error && errorMessages[params.error] ? (
+          <p className="profile-alert error" role="alert">{errorMessages[params.error]}</p>
+        ) : null}
+        {error && !migrationMissing ? (
+          <p className="profile-alert error" role="alert">
+            Job listings could not be loaded right now. Please try again later.
+          </p>
+        ) : null}
+
+        <section className="jobs-list-section">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">01 / SHARED OPPORTUNITIES</div>
+              <h2>Available listings</h2>
+              <p>Only active, published and redistributable listings are visible here.</p>
+            </div>
+          </div>
+
+          {!error && jobs.length ? (
+            <form className="jobs-filter-form" method="get">
+              <label className="profile-field">
+                <span>Search roles</span>
+                <input name="q" defaultValue={params.q ?? ""} placeholder="Role, company, skills or location" />
+              </label>
+              <label className="profile-field">
+                <span>Work mode</span>
+                <select name="work_mode" defaultValue={selectedMode}>
+                  <option value="">All work modes</option>
+                  {WORK_MODES.map((mode) => (
+                    <option key={mode} value={mode}>{WORK_MODE_LABELS[mode]}</option>
+                  ))}
+                </select>
+              </label>
+              <button className="secondary-button" type="submit">Filter</button>
+              {(q || selectedMode) ? (
+                <Link className="secondary-button" href="/dashboard/discover">Clear</Link>
+              ) : null}
+            </form>
+          ) : null}
+
+          <div className="tracked-job-list">
+            {migrationMissing ? (
+              <div className="profile-empty-state">
+                <strong>Discovery is not configured yet</strong>
+                <span>
+                  The shared listings database migration has not been applied to this environment.
+                  Your private tracker is still available.
+                </span>
+                <Link className="tracked-job-link" href="/dashboard/jobs">Open my tracker</Link>
+              </div>
+            ) : error ? null : filteredJobs.length ? (
+              filteredJobs.map((job) => (
+                <article className="tracked-job-card" key={job.id}>
+                  <div className="tracked-job-main">
+                    <div className="tracked-job-title-row">
+                      <h3>{job.title}</h3>
+                      <span className="tracked-job-status">
+                        {WORK_MODE_LABELS[job.workplace_type ?? "unspecified"] ?? "Not specified"}
+                      </span>
+                    </div>
+                    <p className="tracked-job-company">
+                      {job.company_name}
+                      {job.location ? " · " + job.location : ""}
+                      {job.employment_type ? " · " + job.employment_type : ""}
+                    </p>
+                    {job.description ? (
+                      <p className="tracked-job-notes">{plainText(job.description)}</p>
+                    ) : null}
+                    <div className="tracked-job-meta">
+                      {job.published_at
+                        ? "Published " + dateLabel(job.published_at)
+                        : "Listing date not provided"}
+                    </div>
+                    <a
+                      className="tracked-job-link"
+                      href={job.canonical_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open employer listing ↗
+                    </a>
+                  </div>
+                  <div className="tracked-job-actions">
+                    <form action={saveDiscoveredJob}>
+                      <input type="hidden" name="job_id" value={job.id} />
+                      <button className="primary-button" type="submit">＋ Save to tracker</button>
+                    </form>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <div className="profile-empty-state">
+                <strong>{jobs.length ? "No listings match these filters" : "No approved listings available yet"}</strong>
+                <span>
+                  {jobs.length
+                    ? "Try a different search or clear the filters."
+                    : "When approved employer sources are enabled and fresh listings are available, they will appear here. No sample vacancies are shown."}
+                </span>
+                {jobs.length ? <Link className="tracked-job-link" href="/dashboard/discover">Clear filters</Link> : null}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <footer className="profile-footer">
+          <span>Listing visibility is controlled by source permissions and database access policies.</span>
+          <Link href="/dashboard/jobs">Back to my tracker</Link>
+        </footer>
+      </div>
+    </main>
+  );
+}
