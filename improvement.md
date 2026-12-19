@@ -72,7 +72,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
 - [x] Only enabled + approved sources/boards are fetched; listings visible only when published, redistributable, active and unexpired; browser roles cannot write (pytest + pgTAP, PR #16).
 - [x] A failing board does not stop other boards, and its listings are left untouched (pytest, PR #16).
-- [ ] Provider-specific rate limits honoured (T-07).
+- [x] Provider-specific rate limits honoured (PR #23; mocked pytest and CI passed).
 - [ ] Listing HTML cannot execute in the UI (T-04).
 - [x] Every listing shows source name, original link and freshness (PR #22; CI + DB workflows green).
 - [x] Missing salary/visa/location shown as Unknown (PR #22; CI + DB workflows green).
