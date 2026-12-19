@@ -33,16 +33,11 @@ create policy "Users can read their own CV metadata"
   on public.cv_documents for select to authenticated
   using ((select auth.uid()) = user_id);
 
-create policy "Users can add their own CV metadata"
-  on public.cv_documents for insert to authenticated
-  with check ((select auth.uid()) = user_id);
-
-create policy "Users can delete their own CV metadata"
-  on public.cv_documents for delete to authenticated
-  using ((select auth.uid()) = user_id);
-
+-- Metadata writes are performed by authenticated server actions through a
+-- server-only service-role client after verifying the user's signed claims.
+-- Browser roles receive read-only access so they cannot bypass file sniffing.
 revoke all on public.cv_documents from anon, authenticated;
-grant select, insert, delete on public.cv_documents to authenticated;
+grant select on public.cv_documents to authenticated;
 
 insert into storage.buckets (
   id, name, public, file_size_limit, allowed_mime_types
@@ -70,16 +65,5 @@ create policy "Users can read their own CV objects"
     and (storage.foldername(name))[1] = (select auth.uid()::text)
   );
 
-create policy "Users can upload their own CV objects"
-  on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'cv-documents'
-    and (storage.foldername(name))[1] = (select auth.uid()::text)
-  );
-
-create policy "Users can delete their own CV objects"
-  on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'cv-documents'
-    and (storage.foldername(name))[1] = (select auth.uid()::text)
-  );
+-- No authenticated INSERT/DELETE policies: uploads and removals go through
+-- server actions that validate the signed-in owner and the file bytes.
