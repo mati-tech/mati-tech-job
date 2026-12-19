@@ -39,8 +39,8 @@ set search_path = ''
 as $$
 begin
   if new.status = 'applied'
-     and old.status is distinct from new.status
-     and new.applied_at is null then
+     and new.applied_at is null
+     and (tg_op = 'INSERT' or old.status is distinct from new.status) then
     new.applied_at := clock_timestamp();
   end if;
   return new;
@@ -50,7 +50,7 @@ $$;
 revoke all on function public.set_tracked_job_applied_at_once() from public, anon, authenticated;
 
 create trigger tracked_jobs_set_applied_at_once
-before update of status on public.tracked_jobs
+before insert or update of status on public.tracked_jobs
 for each row
 execute function public.set_tracked_job_applied_at_once();
 
