@@ -25,7 +25,7 @@
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
 | P3-SCHEMA-001 | High | DB / auth | pgTAP covers two-user isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Cascade and backfill pgTAP cases pass in CI; HTTP signup covered by E2E | T-02, T-11 |
-| QA-001 | Medium | Quality | No frontend unit tests or E2E tests. ESLint and Ruff are now installed and enforced in CI; Vitest and Playwright remain absent. | Vitest (T-10); Playwright (T-11) | T-10, T-11 |
+| QA-001 | Medium | Quality | Node's native test runner now covers matching logic (PR #26). Playwright browser tests for signup, profile, tracker and tenant isolation are being added; the first CI run is not yet verified. | Playwright suite passes against local Supabase and `next start`; retain failure traces and screenshots | T-11 |
 | PROC-001 | Medium | Process | Parallel agents opened three competing ingestion implementations (#6, #11, #12–#16) with different migrations. PR #5 (CV storage) went stale. | #16 merged; #6 and #11 closed; agents check open PRs before starting (AGENT.md §7) | T-00 |
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
 
@@ -67,7 +67,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 
 ### Tracker
 - [x] Owner-only CRUD; `user_id` not updatable; invalid status rejected; duplicate URL rejected (pgTAP).
-- [ ] Add / duplicate / filter / status / delete verified in a browser (T-11).
+- [ ] Add / duplicate / filter / status / delete verified in a browser (T-11; Playwright implementation in progress).
 - [x] Status history retained (append-only events; PR #25, pgTAP and CI passed).
 
 ### Discovery
@@ -79,9 +79,9 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Every listing shows source name, original link and freshness (PR #22; CI + DB workflows green).
 - [x] Missing salary/visa/location shown as Unknown (PR #22; CI + DB workflows green).
 
-### Matching (T-10; draft PR #26)
-- [ ] Deterministic baseline score and visible reason breakdown; missing/ambiguous data remains `unknown`.
-- [ ] Required vs preferred requirements weighted differently; current baseline is a first-pass role/work-mode/country/seniority heuristic.
+### Matching (T-10; PR #26 merged)
+- [x] Deterministic baseline score and visible reason breakdown; missing/ambiguous data remains `unknown` (Node native tests, CI green).
+- [x] Weighted role/work-mode/country/seniority baseline; required vs preferred distinction remains future work.
 
 ### CVs and generated documents (T-09, T-12)
 - [ ] Private bucket, owner-scoped paths and read policies; no browser write policies (T-09 CI pending).
