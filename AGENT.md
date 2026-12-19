@@ -87,7 +87,7 @@ Run these from the repo root unless noted. They are the exact commands CI runs.
 | Purpose | Command |
 |---|---|
 | Web install | `cd apps/web && npm ci` (lockfile required) |
-| Web typecheck | `cd apps/web && npm run typecheck` |
+| Web lint / typecheck | `cd apps/web && npm run lint && npm run typecheck` |
 | Web build | `cd apps/web && npm run build` |
 | Web dev | `cd apps/web && cp ../../.env.example .env.local && npm run dev` → http://localhost:3000 |
 | API install | `cd apps/api && python -m pip install -e ".[dev]"` (Python **3.12** only, see `pyproject.toml`) |
