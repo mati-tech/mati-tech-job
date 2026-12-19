@@ -32,7 +32,7 @@
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
 | DATA-002 | Low | Tracker | There is no status history. Setting status `applied` again overwrites `applied_at`. | Event table plus "set once" `applied_at` | T-08 |
 | DATA-003 | Low | Discovery | Lever's public postings API documents `on-site`, while the database enum uses `onsite`; older code lost this value. Fix is implemented on T-07 branch; awaiting CI. | `on-site` and `onsite` normalize to `onsite`; `unspecified` remains unknown | T-07 |
-| DATA-004 | Low | Discovery | Greenhouse 404 returns `[]` silently, so a mistyped board token looks like "employer has no jobs". | 404 reported as a board error | T-07 |
+| DATA-004 | Low | Discovery | Greenhouse 404 previously returned `[]`, making a mistyped board token look like an empty employer board. Fix is implemented on T-07 branch; awaiting CI. | 404 reported as a board error and covered by mocked pytest | T-07 |
 | SEC-001 | Medium | Discovery | Greenhouse `content` is HTML. `discovered_jobs.description` stores it raw. The T-04 page strips tags and renders the remaining text as React text, never HTML; a malicious-description browser fixture remains to be added. | Discover UI renders plain text or sanitised HTML; test with a `<script>` fixture | T-04 |
 | SEC-002 | Low | Auth | The Supabase security advisor reports that leaked-password protection is disabled on `mati-tech-job-dev`. | Enabled, or accepted by the owner (feature may require a paid plan) | owner |
 | OPS-001 | Low | Hosting | The FastAPI Render service serves only `/health`, while the discovery worker runs as a CLI. A free-tier service sleeps and consumes free hours for no product value. | Owner decides: keep, repurpose or suspend | owner |
@@ -44,7 +44,9 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
-| AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |\n| DEV-001 Reproducible web installs | 2026-12-19 | PR #21 commits `package-lock.json`; CI and Render build use `npm ci`; CI green. |\n| UX-001 Fabricated public vacancies | 2026-12-19 | PR #20 replaces sample jobs and invented match scores with an honest product landing page; CI green. |
+| AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |
+| DEV-001 Reproducible web installs | 2026-12-19 | PR #21 commits `package-lock.json`; CI and Render build use `npm ci`; CI green. |
+| UX-001 Fabricated public vacancies | 2026-12-19 | PR #20 replaces sample jobs and invented match scores with an honest product landing page; CI green. |
 | P3 web build failure (PR #2) | 2026-12-18 | Fixed before merge; PR #2 CI run `50371337269` green. |
 | Public EXECUTE on signup trigger function | 2026-12-18 | Revoked in migration `20261218181143`; security advisor clean. |
 | Redundant `profile_facts_user_id_idx` | 2026-12-18 | Dropped in `20261218181219`. |
@@ -59,7 +61,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Unauthenticated users are redirected away from `/dashboard*` (server-side `getClaims` check).
 - [x] Users cannot read or write another user's profile, facts or preferences (pgTAP).
 - [x] Clients cannot set `profile_facts.verification_status` (pgTAP).
-- [ ] Deleting an account removes all owned rows (T-02).
+- [x] Deleting an account removes all owned rows (pgTAP; DB CI `50480863876`).
 - [ ] Session expiry and sign-out behave safely in a browser (T-11).
 - [ ] Export and delete of personal data (later).
 
@@ -74,8 +76,8 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] A failing board does not stop other boards, and its listings are left untouched (pytest, PR #16).
 - [ ] Provider-specific rate limits honoured (T-07).
 - [ ] Listing HTML cannot execute in the UI (T-04).
-- [ ] Every listing shows source name, original link and freshness (T-04).
-- [ ] Missing salary/visa/location shown as Unknown (T-04).
+- [x] Every listing shows source name, original link and freshness (PR #22; CI + DB workflows green).
+- [x] Missing salary/visa/location shown as Unknown (PR #22; CI + DB workflows green).
 
 ### Matching (T-10)
 - [ ] Each score has a visible breakdown; missing data is `unknown`, never pass/fail.
