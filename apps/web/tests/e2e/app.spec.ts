@@ -126,7 +126,7 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await jobCard.getByRole("button", { name: "Update" }).click();
   await expect(page.getByRole("status")).toContainText("Application status updated.");
   await expect(jobCard.locator(".tracked-job-status")).toHaveText("Interviewing");
-  await page.getByLabel("Status", { exact: true }).selectOption("interviewing");
+  await page.getByRole("combobox", { name: "Status" }).selectOption("interviewing");
   await page.getByRole("button", { name: "Filter" }).click();
   await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toBeVisible();
 
