@@ -72,8 +72,8 @@ These use an isolated local stack and never touch the hosted project.
 ## Checks (same as CI)
 
 ```bash
-cd apps/web && npm run typecheck && npm run build
-cd apps/api && python -m pytest
+cd apps/web && npm ci && npm run lint && npm run typecheck && npm run build
+cd apps/api && python -m pip install -e ".[dev]" && ruff check . && ruff format --check . && python -m pytest
 supabase db reset && supabase test db
 ```
 
