@@ -137,8 +137,16 @@ def test_registry_client_posts_disabled_source_and_board() -> None:
 
     assert source["id"] == "source-123"
     assert board["id"] == "board-123"
-    source_post = next(request for request in requests if request.method == "POST" and request.url.path.endswith("/job_sources"))
-    board_post = next(request for request in requests if request.method == "POST" and request.url.path.endswith("/employer_boards"))
+    source_post = next(
+        request
+        for request in requests
+        if request.method == "POST" and request.url.path.endswith("/job_sources")
+    )
+    board_post = next(
+        request
+        for request in requests
+        if request.method == "POST" and request.url.path.endswith("/employer_boards")
+    )
     assert json.loads(source_post.content)["enabled"] is False
     assert json.loads(board_post.content)["enabled"] is False
     assert json.loads(board_post.content)["access_review"] == "review_required"
