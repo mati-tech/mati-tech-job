@@ -181,7 +181,7 @@ test("CV library uploads, downloads, deletes and isolates private documents", as
   const owner = await browser.newPage();
   const other = await browser.newPage();
   const fileName = "E2E-Private-CV.pdf";
-  const pdfBytes = Buffer.from("%PDF-1.4\\n% E2E-only test document\\n%%EOF\\n");
+  const pdfBytes = Buffer.from("%PDF-1.4\n% E2E-only test document\n%%EOF\n");
 
   await signIn(owner, accounts[0].email);
   await owner.goto("/dashboard/cv");
