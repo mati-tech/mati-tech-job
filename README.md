@@ -10,7 +10,8 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 |---|---|---|
 | Email/password sign-up and sign-in | | Scheduled discovery, matching |
 | Vetted employer-board registry, shared job storage, one-shot ingestion worker | Discover page merged; hosted migrations and source approvals remain pending | |
-| Private profile, career facts, job preferences | | CV storage, AI drafting, application materials |\n| Reproducible npm installs, ESLint and Ruff CI | | |
+| Private profile, career facts, job preferences | | CV storage, AI drafting, application materials |
+| Reproducible npm installs, ESLint and Ruff CI | | |
 | Manual job tracker with statuses, search and filters | | Frontend unit tests and E2E tests |
 | Greenhouse and Lever read connectors | Connector hardening in review | |
 
