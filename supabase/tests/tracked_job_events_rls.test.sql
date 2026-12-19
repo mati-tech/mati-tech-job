@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(18);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -86,10 +86,10 @@ select is((select count(*) from public.tracked_job_events where user_id = '50000
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($select * from public.tracked_job_events$, '42501', null, 'Anonymous users cannot read status events');
+select throws_ok($q$select * from public.tracked_job_events$q$, '42501', null, 'Anonymous users cannot read status events');
 select throws_ok(
-  $insert into public.tracked_job_events (tracked_job_id, user_id, to_status)
-    values ('50000000-0000-4000-8000-000000000015', '50000000-0000-4000-8000-000000000005', 'offer')$,
+  $q$insert into public.tracked_job_events (tracked_job_id, user_id, to_status)
+    values ('50000000-0000-4000-8000-000000000015', '50000000-0000-4000-8000-000000000005', 'offer')$q$,
   '42501', null, 'Anonymous users cannot insert status events'
 );
 
