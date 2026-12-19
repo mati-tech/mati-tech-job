@@ -31,7 +31,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12) | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migration **not** applied to the hosted DB. Registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migration `20261219040000` |
 | Scheduled discovery | ❌ none active | — |
-| Discover UI for shared listings | ❌ not built (an old draft exists in PR #11) | — |
+| Discover UI for shared listings | 🟡 implemented on branch `feat/T-04-discover-page`; CI and browser verification pending. Hosted discovery migration remains unapplied. | `src/app/dashboard/discover/*`, migration `20261219050000` |
 | Matching / scoring | ❌ not built | — |
 | CV storage | ❌ not on `main` (stale draft PR #5) | — |
 | AI drafting, application materials, submission | ❌ not built | — |
@@ -236,18 +236,19 @@ Status values:
 - Keep `/` returning 200 (Render health check). No horizontal overflow at 360 px.
 - **Accept:** closes UX-001.
 
-### T-04 — Discover page for shared listings · `Blocked (T-00)`
-- New `/dashboard/discover` page, server-rendered from `discovered_jobs` (RLS already filters the rows). It includes:
+### T-04 — Discover page for shared listings · `In progress`
+- Implemented `/dashboard/discover` page, server-rendered from `discovered_jobs` (RLS already filters the rows). It includes:
   - search by title, company or location, plus a workplace filter;
   - "posted / last seen" freshness;
-  - the source name and original link on every card;
-  - an empty state explaining that no approved sources are active yet.
+  - a safe source label, published date, last-seen freshness and original employer link on every card;
+  - empty and migration-not-applied states with no sample vacancies.
 - "Save to tracker":
-  - A new migration adds a nullable `tracked_jobs.discovered_job_id uuid references discovered_jobs(id) on delete set null`, plus an insert grant on that column.
-  - A server action copies the title, company and URL. The existing URL uniqueness handles duplicates.
+  - Migration `20261219050000_discovery_tracker_link.sql` adds a nullable `tracked_jobs.discovered_job_id` reference and a safe `discovered_jobs.source_name` label.
+  - The ingestion worker writes the provider label. A server action re-reads the listing through RLS and copies its title, company, URL and location into the current user’s tracker. Existing URL uniqueness handles duplicates.
 - Render descriptions as plain text (strip tags), per rule 4.
 - Add nav links from the profile and jobs pages. Old PR #11 has a draft page to borrow from.
-- **Accept:** pgTAP covers the new column and grant; the page works with zero rows; no HTML injection is possible.
+- pgTAP now covers source-label visibility and saving an allowed listing with its discovery reference. CI and browser checks remain pending.
+- **Accept:** pgTAP passes; the page works with zero rows and when the migration is absent; no HTML injection is possible.
 
 ### T-05 — Scheduled discovery (prepared, disabled) · `Blocked (T-00, owner)`
 - Add `.github/workflows/job-discovery.yml` with:
