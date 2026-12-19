@@ -27,3 +27,7 @@ coverage/
 .mypy_cache/
 .ruff_cache/
 *.tsbuildinfo
+
+# Browser E2E artifacts
+test-results/
+playwright-report/
