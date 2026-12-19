@@ -61,13 +61,15 @@ The `Database tests` workflow starts an isolated local Supabase stack, reapplies
 The current suite exercises the signup database trigger by inserting test Auth users directly into the local `auth.users` table. It does not yet perform a public Auth HTTP signup, nor does it cover backfill preservation or Auth-user deletion cascade. The database workflow passed for the merged profile-schema PR. Keep the remaining Auth lifecycle cases as explicit follow-up release gates until covered.
 
 
-## P5 — Personal job tracker (pending PR #10)
+## P5 — Personal job tracker (merged and applied to development)
 
-The proposed 20261219090000_tracked_jobs.sql migration adds tracked_jobs with per-user ownership, validated statuses, safe URL uniqueness per user, and RLS policies for owner-only CRUD. Authenticated users cannot set another user's user_id; anonymous access is denied. The pgTAP suite is extended to exercise two-user isolation, status updates, duplicate URL rejection, invalid status rejection and anonymous denial.
+The `20261219025707_tracked_jobs.sql` migration adds `tracked_jobs` with per-user ownership, validated statuses, per-user URL uniqueness, and RLS policies for owner-only CRUD. Authenticated users cannot change `user_id`; anonymous access is denied. The pgTAP suite exercises two-user isolation, status updates, duplicate URL rejection, invalid status rejection and anonymous denial.
 
-This migration is committed on the feature branch only. It has not been applied to the hosted Supabase project. Apply it to an isolated local database through the CI migration workflow first; do not manually apply it to the hosted project without explicit approval.
+PR #10 is merged to `main` as `b052351ee9ddc9e23be72fb658d1c3224252cb44`. The migration is applied to hosted development Supabase project `mati-tech-job-dev`; the recorded migration version is `20261219025707`. Production was not modified.
 
+### P5 verification update — 2026-12-19
 
-### P5 CI verification update — 2026-12-19
-
-The latest PR #10 head `fdccc44009a6173b2a48a829c3fea30821a4ccc7` passed the GitHub Actions Database tests workflow (`50433891380`). The workflow successfully started an isolated local Supabase stack, applied all repository migrations, and ran the pgTAP/RLS suite with 36 assertions. This is CI evidence only: the `tracked_jobs` migration has not been applied to the hosted Supabase project. Browser-level acceptance and explicit release approval remain outstanding.
+- PR head `bc244e4b48d0841a353d9778113071164c3f23d8`: frontend/API CI runs `50434300639` and `50434302105` passed; database runs `50434300641` and `50434302079` passed.
+- Hosted development catalog verification: `tracked_jobs` exists, RLS enabled, four owner-scoped policies, anon SELECT denied, authenticated SELECT allowed, authenticated UPDATE of `user_id` denied, and three indexes present.
+- Browser-level acceptance remains outstanding. The feature has not been deployed to Render. No production migration was applied.
+- Supabase security checks show a project-level warning that leaked-password protection is disabled; this was not changed by the P5 migration.
