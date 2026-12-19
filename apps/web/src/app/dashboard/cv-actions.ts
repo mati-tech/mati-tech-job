@@ -152,7 +152,7 @@ export async function deleteCv(formData: FormData) {
   const { supabase, userId } = await getUserContext();
   const documentId = field(formData, "document_id");
 
-  if (!documentId || !/^[0-9a-f-]{36}$/i.test(documentId)) {
+  if (!documentId || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(documentId)) {
     redirect("/dashboard/cv?error=delete");
   }
 
