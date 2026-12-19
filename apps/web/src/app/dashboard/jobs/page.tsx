@@ -146,7 +146,9 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
           </form>
 
           <div className="tracked-job-list">
-            {filteredJobs.length ? filteredJobs.map((job) => (
+            {filteredJobs.length ? filteredJobs.map((job) => {
+              const history = eventsByJob.get(job.id) ?? [];
+              return (
               <article className="tracked-job-card" key={job.id}>
                 <div className="tracked-job-main">
                   <div className="tracked-job-title-row">
@@ -180,7 +182,8 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                   </form>
                 </div>
               </article>
-            )) : (
+              );
+            }) : (
               <div className="profile-empty-state">
                 <strong>{jobs.length ? "No jobs match these filters" : "Your tracker is ready"}</strong>
                 <span>{jobs.length ? "Try another search or clear the filters." : "Add the first opportunity above. Your saved roles and application progress will appear here."}</span>
