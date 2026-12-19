@@ -176,7 +176,7 @@ export default async function DiscoverPage({
                 </select>
               </label>
               <button className="secondary-button" type="submit">Filter</button>
-              {(q || selectedMode) ? (
+              {(q || selectedMode || params.sort) ? (
                 <Link className="secondary-button" href="/dashboard/discover">Clear</Link>
               ) : null}
             </form>
