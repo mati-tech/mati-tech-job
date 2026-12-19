@@ -24,7 +24,7 @@ The development preview runs on Render's free tier at https://mati-tech-jobs-web
 | API / worker | Python 3.12, FastAPI, httpx |
 | Data / auth | Supabase PostgreSQL + Auth, Row Level Security, pgTAP tests |
 | Hosting | Render (web + API, free plan), Supabase project `mati-tech-job-dev` |
-| CI | GitHub Actions: web typecheck/build, API pytest, local-Supabase migrations + pgTAP |
+| CI | GitHub Actions: web lint/unit/typecheck/build, API lint/pytest, local-Supabase migrations + pgTAP, and Playwright browser smoke tests (T-11 in progress) |
 
 ## Repository layout
 
