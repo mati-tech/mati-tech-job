@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+import asyncio
+from datetime import datetime, timezone
+
+import httpx
+
+from app.discovery.repository import FetchableBoard, SupabaseDiscoveryRepository
+from app.discovery.sources import BoardConfig, DiscoveredJob
+
+
+NOW = datetime(2026, 12, 19, 8, 0, tzinfo=timezone.utc)
+
+
+def job(job_id: str) -> DiscoveredJob:
+    return DiscoveredJob(
+        source="greenhouse", source_job_id=job_id, title="Engineer", company="Acme",
+        location="Frankfurt", workplace_type=None, description="Build systems",
+        canonical_url=f"https://boards.greenhouse.io/acme/jobs/{job_id}",
+        published_at=None, retrieved_at=NOW,
+    )
+
+
+def test_registry_query_only_returns_approved_supported_boards() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=[{
+            "id": "board-1", "source_id": "source-1", "identifier": "acme",
+            "company_name": "Acme", "region": "global",
+            "job_sources": {"provider": "greenhouse", "enabled": True,
+                "access_status": "approved", "commercial_use_allowed": True,
+                "retention_days": 30},
+        }])
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            repository = SupabaseDiscoveryRepository(
+                supabase_url="https://project.supabase.co", service_role_key="secret", client=client
+            )
+            return await repository.list_fetchable_boards()
+
+    boards = asyncio.run(run())
+    assert len(boards) == 1
+    assert boards[0].config == BoardConfig("greenhouse", "acme", "Acme")
+    params = dict(seen[0].url.params)
+    assert params["enabled"] == "eq.true"
+    assert params["access_review"] == "eq.approved"
+    assert params["job_sources.enabled"] == "eq.true"
+    assert params["job_sources.commercial_use_allowed"] == "eq.true"
+
+
+def test_upsert_is_source_idempotent_and_sets_approved_publication_fields() -> None:
+    captured: list[tuple[httpx.Request, bytes]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append((request, request.read()))
+        return httpx.Response(201)
+
+    board = FetchableBoard(
+        id="board-1", source_id="source-1",
+        config=BoardConfig("greenhouse", "acme", "Acme"), retention_days=30,
+    )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            repository = SupabaseDiscoveryRepository(
+                supabase_url="https://project.supabase.co", service_role_key="secret", client=client
+            )
+            return await repository.upsert_jobs(
+                board=board, jobs=[job("same-id"), job("same-id"), job("second-id")], now=NOW
+            )
+
+    count = asyncio.run(run())
+    assert count == 2
+    request, body = captured[0]
+    assert request.method == "POST"
+    assert dict(request.url.params)["on_conflict"] == "source_id,external_job_id"
+    assert request.headers["Prefer"] == "resolution=merge-duplicates,return=minimal"
+    assert b'"redistribution_allowed":true' in body
+    assert b'"is_published":true' in body
+    assert b'"listing_status":"active"' in body
+    assert b'"expires_at":"2027-01-18T08:00:00+00:00"' in body
