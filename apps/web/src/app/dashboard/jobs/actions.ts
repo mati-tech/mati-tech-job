@@ -80,10 +80,7 @@ export async function updateTrackedJobStatus(formData: FormData) {
 
   const { error } = await supabase
     .from("tracked_jobs")
-    .update({
-      status,
-      ...(status === "applied" ? { applied_at: new Date().toISOString() } : {}),
-    })
+    .update({ status })
     .eq("id", id)
     .eq("user_id", userId);
 

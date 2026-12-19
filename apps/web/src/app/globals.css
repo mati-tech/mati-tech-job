@@ -306,6 +306,13 @@ h3 { margin: 0; font-size: 13px; font-weight: 650; }
 .tracked-job-company { margin: 7px 0 0; color: #9ba8c0; font-size: 12px; }
 .tracked-job-notes { color: #c0c9d9; font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
 .tracked-job-meta { margin-top: 11px; color: #7786a1; font-size: 10px; }
+.tracked-job-history { display: grid; gap: 6px; margin: 12px 0 0; padding: 10px 12px; list-style: none; border-left: 2px solid rgba(159,177,211,.2); background: rgba(255,255,255,.02); }
+.tracked-job-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; color: #aab7ce; font-size: 10px; }
+.tracked-job-history time { color: #7786a1; font-variant-numeric: tabular-nums; }
+.light .tracked-job-history { background: #f7f8fc; border-left-color: #d9d5e8; }
+.light .tracked-job-history li { color: #45516a; }
+.light .tracked-job-history time { color: #78839a; }
+
 .tracked-job-link { display: inline-block; margin-top: 10px; color: #b7a3ff; font-size: 11px; text-decoration: none; }
 .tracked-job-link:hover { text-decoration: underline; }
 .tracked-job-status { border-radius: 20px; padding: 4px 9px; color: #c4b5fd; background: #282044; font-size: 10px; }
