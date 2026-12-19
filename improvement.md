@@ -401,3 +401,14 @@ Append a dated entry for every review. Do not erase previous results.
 - **Verification:** table exists; RLS enabled; four owner-only policies; anon SELECT denied; authenticated SELECT allowed; authenticated cannot update `user_id`; three indexes present.
 - **Outstanding:** browser-level acceptance for add, duplicate rejection, filters, status update, delete and cross-account isolation. No Render deployment performed.
 - **Security observation:** Supabase reports leaked-password protection disabled as a project-level warning; unchanged by this migration.
+
+
+### 2026-12-19 — Global job discovery connector foundation
+
+- Added provider-neutral async connectors for Greenhouse and Lever public employer job boards.
+- Normalizes job IDs, title, company, location, workplace type, description, canonical URL, publication timestamp, and retrieval timestamp.
+- Validates employer board identifiers and returned listing URLs; uses bounded timeouts and does not follow redirects.
+- Added a source capability catalogue covering ATS career pages, aggregators, specialist/remote boards, and government services. Providers with unresolved commercial reuse terms are explicitly marked for permission review; aggregators require credentials and provider-specific licensing/attribution review.
+- Added connector and catalogue tests. CI result is pending.
+- **Not included:** scheduled discovery, board-directory population, durable database ingestion, migration, paid API access, or Render Cron deployment. No production or hosted development resources changed.
+- **Next review:** Verify CI; then design the durable source/job ingestion schema and daily worker. Do not activate Render Cron without separate explicit approval.
