@@ -495,3 +495,17 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Post-migration verification:** `tracked_jobs` exists; RLS is enabled; four owner-scoped policies exist; anon has no SELECT privilege; authenticated has SELECT; authenticated cannot UPDATE `user_id`; three indexes are present.
 - **Security note:** Supabase security checks still report the project-level warning that leaked-password protection is disabled. This was not changed as part of this migration.
 - **Not done:** no Render deployment; browser acceptance remains outstanding. Manual job capture only; automatic discovery and matching remain future work.
+
+
+## 14. P6 — Scheduled job discovery implementation handoff (2026-12-19)
+
+- **Branch:** `feat/scheduled-job-discovery`; implementation is proposed in a PR and not yet merged.
+- **Files:** `apps/api/app/discovery/worker.py`, `apps/api/app/discovery/run.py`, `apps/api/tests/test_discovery.py`, `.github/workflows/job-discovery.yml`, `supabase/migrations/20261219120000_scheduled_job_discovery.sql`, `supabase/tests/profile_rls.test.sql`, `apps/web/src/app/dashboard/discover/`, dashboard navigation, and documentation.
+- **Schedule:** GitHub Actions daily at 06:15 UTC, gated by `JOB_DISCOVERY_ENABLED=true`. Chosen instead of Render Cron to avoid an additional Render cron service charge.
+- **Sources:** Read-only Greenhouse Job Board API and Lever Postings API adapters. The APIs are per-employer board, not global job search. No boards are preconfigured. Each board requires an owner-reviewed permission basis before being placed in `JOB_DISCOVERY_SOURCES_JSON`.
+- **Secrets/config:** GitHub Actions secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; variables `JOB_DISCOVERY_ENABLED` and `JOB_DISCOVERY_SOURCES_JSON`. The service-role key is used only by the trusted worker, never by the browser.
+- **Data model:** Shared public `discovered_jobs` catalogue; restricted `job_sources` and `job_ingestion_runs`; RLS allows authenticated read-only access to public listings and no client writes. Personal saved jobs remain in owner-scoped `tracked_jobs`.
+- **Reliability:** Idempotent upsert by source/external job ID, isolated per-source failures, run/source status, last-seen refresh and expiry for listings missing from a successful full-board fetch.
+- **UI:** Authenticated `/dashboard/discover` search page; save-to-tracker action derives owner ID from verified Supabase claims.
+- **Verification:** CI and isolated pgTAP checks pending. No hosted migration, workflow enablement, source configuration or deployment has been performed.
+- **Release gates:** pass CI and pgTAP; review migration and apply to hosted development only with explicit approval; configure secrets/approved board list; enable scheduled workflow; execute a manual workflow run and verify counts/source health; browser-test discovery and save flow.
