@@ -81,7 +81,7 @@ Copy the values from `.env.example` into the appropriate local environment files
 - **Foundation and authentication:** merged into `main`. Email/password authentication, confirmation callback handling, session refresh and protected dashboard access are implemented. The deployed callback redirect fix uses the configured public site URL rather than an internal proxy origin.
 - **Profile data and management:** profile, career facts and preferences are persisted in Supabase with owner-scoped RLS. The profile management UI is merged.
 - **Development deployment:** Render frontend and API services are provisioned on the free tier. The frontend is available at https://mati-tech-jobs-web-4brd.onrender.com. The authentication callback fix is deployed. Free-tier sleeping and resource limits apply.
-- **Current feature under review:** [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) adds a private manual job inbox and application tracker. It remains a draft and is not merged. Its database migration has not been applied to the hosted Supabase project.
+- **Personal job tracker:** [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) is merged. Its `tracked_jobs` migration is applied to the hosted development Supabase project; the feature has not been deployed.
 - **Still outstanding:** private CV storage, Auth lifecycle edge-case tests, automatic job-source ingestion, explainable matching, application-material generation and full application workflows.
 - **Deployment boundary:** the current Render deployment is a development/staging environment, not a claim of production readiness. Do not apply pending migrations or deploy release changes without explicit approval.
 
@@ -91,9 +91,9 @@ See `AGENT.md` for architecture and handoff rules, and `improvement.md` for QA, 
 
 The current main branch includes working authentication, the P4 profile-management UI, and the deployed authentication callback redirect fix. The development frontend is https://mati-tech-jobs-web-4brd.onrender.com.
 
-A personal job-tracker implementation is under review in [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10). It is still a draft, not merged or deployed, and its migration has not been applied to hosted Supabase. It adds a private manual job inbox and application-status tracker, backed by a user-scoped tracked_jobs table and RLS. Automatic job-source ingestion, matching, CV storage and application-material generation remain future work.
+The personal job tracker in [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) is merged to `main`. Its migration is applied to hosted development Supabase (project `mati-tech-job-dev`); the feature is not deployed. It adds a private manual job inbox and application-status tracker, backed by a user-scoped `tracked_jobs` table and RLS. Automatic job-source ingestion, matching, CV storage and application-material generation remain future work.
 
 
 ## PR #10 verification update — 2026-12-19
 
-The latest PR head `fdccc44009a6173b2a48a829c3fea30821a4ccc7` has passing GitHub Actions checks: frontend typecheck/build, backend API tests, and isolated local Supabase migration plus pgTAP/RLS tests (36 assertions). PR #10 remains open and draft. Browser acceptance testing remains outstanding, and the feature migration has not been applied to hosted Supabase or deployed.
+The final PR #10 head `bc244e4b48d0841a353d9778113071164c3f23d8` passed frontend/API CI and both isolated Supabase migration/pgTAP workflows. PR #10 was squash-merged as `b052351ee9ddc9e23be72fb658d1c3224252cb44`. The hosted development migration was applied and catalog-verified; browser acceptance remains outstanding and the feature is not deployed.
