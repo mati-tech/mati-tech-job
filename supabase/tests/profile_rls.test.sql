@@ -31,18 +31,18 @@ select is((select count(*) from public.user_profiles), 1::bigint, 'User A reads 
 select is((select count(*) from public.profile_facts), 1::bigint, 'User A reads only their facts');
 select is((select count(*) from public.user_preferences), 1::bigint, 'User A reads only their preferences');
 
-select lives_ok($$$update public.user_profiles set headline = 'Backend developer' where id = auth.uid()$$$, 'User A can update their own profile');
+select lives_ok($update public.user_profiles set headline = 'Backend developer' where id = auth.uid()$, 'User A can update their own profile');
 select is((select headline from public.user_profiles where id = auth.uid()), 'Backend developer', 'User A profile update is persisted');
 select is((select count(*) from public.user_profiles where id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'User A cannot see User B profile');
 
-select lives_ok($$$insert into public.profile_facts (user_id, fact_key, fact_value) values (auth.uid(), 'experience', '{"years":3}')$$$, 'User A can insert own fact');
-select throws_ok($$$insert into public.profile_facts (user_id, fact_key, fact_value) values ('20000000-0000-4000-8000-000000000002', 'secret', '{"x":1}')$$$, '42501', null, 'User A cannot insert a fact for User B');
+select lives_ok($insert into public.profile_facts (user_id, fact_key, fact_value) values (auth.uid(), 'experience', '{"years":3}')$, 'User A can insert own fact');
+select throws_ok($insert into public.profile_facts (user_id, fact_key, fact_value) values ('20000000-0000-4000-8000-000000000002', 'secret', '{"x":1}')$, '42501', null, 'User A cannot insert a fact for User B');
 select is((select count(*) from public.profile_facts where user_id = '20000000-0000-4000-8000-000000000002' and fact_key = 'skill'), 0::bigint, 'User A cannot read User B facts');
 select is((select count(*) from public.profile_facts where user_id = '20000000-0000-4000-8000-000000000002' and fact_key = 'skill'), 0::bigint, 'User A cannot delete User B facts');
-select throws_ok($$$insert into public.profile_facts (user_id, fact_key, fact_value, verification_status) values (auth.uid(), 'claim', '{}', 'verified')$$$, '42501', null, 'Client cannot insert a self-verified fact');
-select throws_ok($$$update public.profile_facts set verification_status = 'verified' where user_id = auth.uid()$$$, '42501', null, 'Client cannot update verification status');
+select throws_ok($insert into public.profile_facts (user_id, fact_key, fact_value, verification_status) values (auth.uid(), 'claim', '{}', 'verified')$, '42501', null, 'Client cannot insert a self-verified fact');
+select throws_ok($update public.profile_facts set verification_status = 'verified' where user_id = auth.uid()$, '42501', null, 'Client cannot update verification status');
 
-select lives_ok($$$update public.user_preferences set target_roles = array['Platform Engineer'] where user_id = auth.uid()$$$, 'User A can update own preferences');
+select lives_ok($update public.user_preferences set target_roles = array['Platform Engineer'] where user_id = auth.uid()$, 'User A can update own preferences');
 select is((select target_roles[1] from public.user_preferences where user_id = auth.uid()), 'Platform Engineer', 'User A preference update is persisted');
 select is((select count(*) from public.user_preferences where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'User A cannot see User B preferences');
 
@@ -55,7 +55,7 @@ select is((select status from public.tracked_jobs where original_url = 'https://
 select throws_ok($$insert into public.tracked_jobs (user_id, title, company, original_url) values (auth.uid(), 'Duplicate role', 'Example A', 'https://jobs.example.test/a')$$, '23505', null, 'Duplicate job URL is rejected per user');
 select throws_ok($$insert into public.tracked_jobs (user_id, title, company, original_url, status) values (auth.uid(), 'Invalid role', 'Example', 'https://jobs.example.test/invalid', 'auto_submitted')$$, '23514', null, 'Unsupported job status is rejected');
 
-select throws_ok($$$update public.user_preferences set work_modes = array['anywhere'] where user_id = auth.uid()$$$, '23514', null, 'Invalid work mode is rejected');
+select throws_ok($update public.user_preferences set work_modes = array['anywhere'] where user_id = auth.uid()$, '23514', null, 'Invalid work mode is rejected');
 
 select set_config('request.jwt.claim.sub', '20000000-0000-4000-8000-000000000002', true);
 select set_config('request.jwt.claims', '{"sub":"20000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
@@ -72,7 +72,7 @@ select throws_ok($$select * from public.user_profiles$$, '42501', null, 'Anonymo
 select throws_ok('select * from public.profile_facts', '42501', null, 'Anonymous role cannot read profile facts');
 select throws_ok('select * from public.tracked_jobs', '42501', null, 'Anonymous role cannot read tracked jobs');
 select throws_ok('insert into public.tracked_jobs (user_id, title, company, original_url) values (''10000000-0000-4000-8000-000000000001'', ''Anon role'', ''Example'', ''https://jobs.example.test/anon'')', '42501', null, 'Anonymous role cannot add tracked jobs');
-select throws_ok($$$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$$$, '42501', null, 'Anonymous role cannot write preferences');
+select throws_ok($insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$, '42501', null, 'Anonymous role cannot write preferences');
 
 reset role;
 select * from finish();
