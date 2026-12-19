@@ -1,23 +1,28 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 
 from app.discovery.repository import FetchableBoard, SupabaseDiscoveryRepository
 from app.discovery.sources import BoardConfig, DiscoveredJob
 
-
-NOW = datetime(2026, 12, 19, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 19, 8, 0, tzinfo=UTC)
 
 
 def job(job_id: str) -> DiscoveredJob:
     return DiscoveredJob(
-        source="greenhouse", source_job_id=job_id, title="Engineer", company="Acme",
-        location="Frankfurt", workplace_type=None, description="Build systems",
+        source="greenhouse",
+        source_job_id=job_id,
+        title="Engineer",
+        company="Acme",
+        location="Frankfurt",
+        workplace_type=None,
+        description="Build systems",
         canonical_url=f"https://boards.greenhouse.io/acme/jobs/{job_id}",
-        published_at=None, retrieved_at=NOW,
+        published_at=None,
+        retrieved_at=NOW,
     )
 
 
@@ -26,13 +31,25 @@ def test_registry_query_only_returns_approved_supported_boards() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(200, json=[{
-            "id": "board-1", "source_id": "source-1", "identifier": "acme",
-            "company_name": "Acme", "region": "global",
-            "job_sources": {"provider": "greenhouse", "enabled": True,
-                "access_status": "approved", "commercial_use_allowed": True,
-                "retention_days": 30},
-        }])
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "id": "board-1",
+                    "source_id": "source-1",
+                    "identifier": "acme",
+                    "company_name": "Acme",
+                    "region": "global",
+                    "job_sources": {
+                        "provider": "greenhouse",
+                        "enabled": True,
+                        "access_status": "approved",
+                        "commercial_use_allowed": True,
+                        "retention_days": 30,
+                    },
+                }
+            ],
+        )
 
     async def run():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
@@ -59,8 +76,10 @@ def test_upsert_is_source_idempotent_and_sets_approved_publication_fields() -> N
         return httpx.Response(201)
 
     board = FetchableBoard(
-        id="board-1", source_id="source-1",
-        config=BoardConfig("greenhouse", "acme", "Acme"), retention_days=30,
+        id="board-1",
+        source_id="source-1",
+        config=BoardConfig("greenhouse", "acme", "Acme"),
+        retention_days=30,
     )
 
     async def run():

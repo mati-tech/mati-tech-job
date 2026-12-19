@@ -7,7 +7,6 @@ whose access and commercial reuse terms have been reviewed may be activated.
 from dataclasses import dataclass
 from typing import Literal
 
-
 AccessStatus = Literal["implemented", "permission_review", "credentials_required", "planned"]
 
 
@@ -26,21 +25,30 @@ SOURCE_CATALOG = (
         access_method="official public job-board JSON API",
         status="implemented",
         board_identifier_required=True,
-        notes="Per-employer board token; public read endpoint. Review redistribution terms before public republication.",
+        notes=(
+            "Per-employer board token; public read endpoint. "
+            "Review redistribution terms before public republication."
+        ),
     ),
     SourceCapability(
         provider="lever",
         access_method="official public postings API",
         status="implemented",
         board_identifier_required=True,
-        notes="Per-employer site identifier; supports global and EU API hosts. Review redistribution terms before public republication.",
+        notes=(
+            "Per-employer site identifier; supports global and EU API hosts. "
+            "Review redistribution terms before public republication."
+        ),
     ),
     SourceCapability(
         provider="ashby",
         access_method="public job-posting API / partner feed",
         status="permission_review",
         board_identifier_required=True,
-        notes="Do not activate aggregation until provider permission or partner-feed terms are confirmed.",
+        notes=(
+            "Do not activate aggregation until provider permission or "
+            "partner-feed terms are confirmed."
+        ),
     ),
     SourceCapability(
         provider="smartrecruiters",
@@ -75,14 +83,20 @@ SOURCE_CATALOG = (
         access_method="licensed provider APIs",
         status="credentials_required",
         board_identifier_required=False,
-        notes="Adzuna, Jooble, Careerjet, Talent.com and others require provider-specific credentials, contracts, attribution and reuse review.",
+        notes=(
+            "Adzuna, Jooble, Careerjet, Talent.com and others require "
+            "provider-specific credentials, contracts, attribution and reuse review."
+        ),
     ),
     SourceCapability(
         provider="specialist_and_remote_boards",
         access_method="official APIs, feeds or partner integrations",
         status="permission_review",
         board_identifier_required=False,
-        notes="Remote, technology, regional and specialist boards are onboarded individually after access and licence review.",
+        notes=(
+            "Remote, technology, regional and specialist boards are onboarded "
+            "individually after access and licence review."
+        ),
     ),
     SourceCapability(
         provider="government_services",

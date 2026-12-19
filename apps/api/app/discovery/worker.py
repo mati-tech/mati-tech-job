@@ -3,14 +3,16 @@
 Run with: python -m app.discovery.worker
 The process is intentionally one-shot so a scheduler can invoke it safely.
 """
+
 from __future__ import annotations
 
 import asyncio
 import logging
 import os
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Awaitable, Callable, Protocol
+from datetime import UTC, datetime, timedelta
+from typing import Protocol
 
 from app.discovery.repository import FetchableBoard, SupabaseDiscoveryRepository
 from app.discovery.sources import DiscoveredJob, fetch_board_jobs
@@ -26,9 +28,7 @@ class DiscoveryRepository(Protocol):
         self, *, board: FetchableBoard, jobs: list[DiscoveredJob], now: datetime
     ) -> int: ...
 
-    async def mark_aged_listings_stale(
-        self, *, board_id: str, older_than: datetime
-    ) -> None: ...
+    async def mark_aged_listings_stale(self, *, board_id: str, older_than: datetime) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -59,7 +59,7 @@ async def run_discovery_once(
 ) -> DiscoveryRunResult:
     if stale_after_days < 1:
         raise ValueError("stale_after_days must be at least one")
-    run_time = now or datetime.now(timezone.utc)
+    run_time = now or datetime.now(UTC)
     if run_time.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
 

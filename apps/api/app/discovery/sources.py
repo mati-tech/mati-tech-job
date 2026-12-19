@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
 from urllib.parse import quote
 
 import httpx
-
 
 Provider = Literal["greenhouse", "lever"]
 
@@ -59,9 +58,9 @@ def _date(value: Any, *, milliseconds: bool = False) -> datetime | None:
     try:
         if isinstance(value, (int, float)):
             stamp = float(value) / (1000 if milliseconds else 1)
-            return datetime.fromtimestamp(stamp, tz=timezone.utc)
+            return datetime.fromtimestamp(stamp, tz=UTC)
         parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
+        return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed
     except (ValueError, TypeError, OverflowError):
         return None
 
@@ -155,7 +154,7 @@ def _greenhouse_job(item: dict[str, Any], board: BoardConfig) -> DiscoveredJob:
             {"boards.greenhouse.io", "job-boards.greenhouse.io"},
         ),
         published_at=_date(item.get("first_published") or item.get("updated_at")),
-        retrieved_at=datetime.now(timezone.utc),
+        retrieved_at=datetime.now(UTC),
     )
 
 
@@ -176,5 +175,5 @@ def _lever_job(item: dict[str, Any], board: BoardConfig, api_host: str) -> Disco
             {"jobs.lever.co", "jobs.eu.lever.co"},
         ),
         published_at=_date(item.get("createdAt"), milliseconds=True),
-        retrieved_at=datetime.now(timezone.utc),
+        retrieved_at=datetime.now(UTC),
     )

@@ -35,7 +35,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Matching / scoring | ❌ not built | — |
 | CV storage | ❌ not on `main` (stale draft PR #5) | — |
 | AI drafting, application materials, submission | ❌ not built | — |
-| Lint / formatting / frontend tests / E2E | ❌ none; **no `package-lock.json`** | see `improvement.md` DEV-001, QA-001 |
+| Lint / formatting / frontend tests / E2E | 🟡 T-01 in progress: npm lockfile, ESLint and Ruff added on branch; CI verification pending | `apps/web/package-lock.json`, `eslint.config.mjs`, `pyproject.toml` |
 | Hosting | 🟡 Render **free** web services (web + API) as a dev preview. Supabase project `mati-tech-job-dev` (Frankfurt). No production. Whether the latest `main` is deployed is unverified; check Render before claiming it. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, but only serves `/health` and `/api/v1`. The web app talks to Supabase directly. | `apps/api/app/main.py` |
 
@@ -86,8 +86,8 @@ Run these from the repo root unless noted. They are the exact commands CI runs.
 
 | Purpose | Command |
 |---|---|
-| Web install | `cd apps/web && npm install` (switch to `npm ci` once a lockfile is committed, T-01) |
-| Web typecheck | `cd apps/web && npm run typecheck` |
+| Web install | `cd apps/web && npm ci` (lockfile required) |
+| Web lint / typecheck | `cd apps/web && npm run lint && npm run typecheck` |
 | Web build | `cd apps/web && npm run build` |
 | Web dev | `cd apps/web && cp ../../.env.example .env.local && npm run dev` → http://localhost:3000 |
 | API install | `cd apps/api && python -m pip install -e ".[dev]"` (Python **3.12** only, see `pyproject.toml`) |
@@ -219,10 +219,10 @@ Status values:
 - The hosted discovery migration remains unapplied; that is a separate owner-approved operation.
 
 ### T-01 — Reproducible builds and linting · `Next`
-- Generate and commit `apps/web/package-lock.json`. Use `npm ci` in `ci.yml` and in the `render.yaml` `buildCommand`.
-- Add ESLint (flat config with `eslint-config-next`) and an `npm run lint` script.
-- Add `ruff` to the API dev deps, with `ruff check .` and `ruff format --check .`.
-- Add both lint steps to `ci.yml`. Fix what they report without changing behaviour.
+- [x] Generated `apps/web/package-lock.json` on a GitHub Actions runner. `ci.yml` and Render build use `npm ci`.
+- [x] Added ESLint flat config with `eslint-config-next` and an `npm run lint` script.
+- [x] Added Ruff to API dev dependencies and configured `ruff check .` / `ruff format --check .`.
+- [x] Added web and API lint steps to `ci.yml`; CI will identify any formatting or lint fixes still needed.
 - **Accept:** lockfile committed; CI runs lint for web and api and is green; README commands updated.
 
 ### T-02 — Auth lifecycle database tests · `Next`

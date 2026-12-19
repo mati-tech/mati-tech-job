@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 import pytest
@@ -43,7 +43,7 @@ def test_greenhouse_jobs_are_normalized() -> None:
     assert jobs[0].company == "Example Ltd"
     assert jobs[0].location == "Remote - Europe"
     assert jobs[0].canonical_url.endswith("/42")
-    assert jobs[0].published_at == datetime(2026, 12, 18, 10, tzinfo=timezone.utc)
+    assert jobs[0].published_at == datetime(2026, 12, 18, 10, tzinfo=UTC)
 
 
 def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
