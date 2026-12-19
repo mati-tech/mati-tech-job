@@ -10,10 +10,15 @@ commercial redistribution rights.
 - **Greenhouse** — public Job Board API; one configured employer board token per request.
 - **Lever** — public Postings API; supports global and EU API hosts and paged reads.
 
-Board identifiers must be entered into a vetted registry from an employer's official
-careers page. The connectors validate identifiers and returned job URLs, refuse
-cross-host redirects, use bounded timeouts, and normalize results with source IDs,
-canonical URLs and retrieval timestamps.
+Board identifiers must be entered into the vetted employer registry from an employer's
+official careers page. Each registry record stores the employer careers URL, evidence
+URL, discovery method, discovery/verification timestamps, reviewer and access/reuse
+decision. A board is fetchable only after both its identity and access/reuse approval
+are recorded. The registry starts empty; no employer is silently treated as approved.
+
+The connectors validate identifiers and returned job URLs, refuse cross-host redirects,
+use bounded timeouts, and normalize results with source IDs, canonical URLs and
+retrieval timestamps.
 
 Example:
 
@@ -41,8 +46,9 @@ aggregator feeds. A connector alone cannot discover every employer's board.
 
 ## Scheduling and persistence boundary
 
-This milestone is connector groundwork only. It does not yet run a scheduled scan,
-write listings to shared storage, or add a Render Cron service. Those require:
+This milestone adds the registry model and validation, not a hosted directory or a
+running discovery service. It does not yet run a scheduled scan, write listings to
+shared storage, or add a Render Cron service. Those require:
 1. A reviewed source/board registry and provider permission metadata.
 2. A durable ingestion schema with idempotency and source provenance.
 3. A worker that persists normalized listings and marks stale listings safely.
