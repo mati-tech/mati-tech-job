@@ -506,3 +506,13 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Boundaries:** No scheduled execution, board seed registry, database persistence, hosted migration, paid subscription, Render Cron service or deployment has been added. These remain separate steps after registry/licence review and durable ingestion design.
 - **Verification:** Tests were added for normalized Greenhouse/Lever results, unsafe job URL rejection, identifier validation and source-catalogue permission states. CI is required to execute them; do not claim tests passed until the branch workflow reports success.
 - **Next:** Validate branch CI, then extend source adapters only where access and commercial reuse are sufficiently documented. Follow with durable ingestion schema/worker and seek explicit approval before activating a scheduled Render service.
+
+## 14. P6 job discovery persistence handoff — 2026-12-19
+
+- **PR #12:** Greenhouse/Lever connector groundwork; PR checks passed, PR remains open pending owner merge approval.
+- **PR #13:** Vetted employer-board registry; web typecheck/build, API tests and isolated Supabase migration/RLS workflow passed on head `ac872bab5b65eab371f3d5d1b7a7cca62f9cdb88`. PR remains open and is stacked on PR #12.
+- **PR #14:** Permission-aware shared job storage migration and pgTAP suite; CI pending at handoff. It is stacked on PR #13.
+- **Storage design:** `job_sources` and `employer_boards` are trusted-service-only operational metadata. `discovered_jobs` is read-only to authenticated users, with RLS limited to published, redistributable, active and unexpired rows. Anonymous access and browser writes are denied. Source-level identity is unique on `(source_id, external_job_id)`; canonical URLs are indexed but cross-source merging is deferred to preserve provenance.
+- **Release boundary:** No hosted database migration, worker activation, Render Cron, paid source subscription, or deployment has been performed for P6. Apply to a hosted project only after review and explicit owner approval.
+- **Next handoff:** Confirm PR #14 CI; implement an idempotent worker ingestion/upsert and stale-listing reconciliation with tests. Do not start scheduled scans until explicitly approved.
+
