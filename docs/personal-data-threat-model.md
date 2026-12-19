@@ -27,7 +27,7 @@
 - The bucket is explicitly private, with a 5 MiB object limit and PDF, DOC and DOCX MIME allowlist.
 - storage.objects SELECT policy checks the first path segment against auth.uid(). No anon or authenticated INSERT/DELETE policies are created for this bucket.
 - cv_documents has RLS, owner-only SELECT, a user_id foreign key with ON DELETE CASCADE, a path ownership check, MIME and size constraints, and no browser UPDATE/INSERT/DELETE grants.
-- Upload and delete use the service-role key only in apps/web/src/lib/supabase/admin.ts, which imports server-only. The key is not a NEXT_PUBLIC_* variable and must never enter client bundles, logs or Git.
+- Upload and delete use the service-role key only in apps/web/src/lib/supabase/admin.ts, which imports the Next.js server-only marker. The key is not a NEXT_PUBLIC_* variable and must never enter client bundles, logs or Git.
 - The upload action checks file signatures and uses a new UUID path for each upload. Existing originals are never overwritten.
 - The application does not parse CV contents, execute them, OCR them, or send them to an AI provider in T-09.
 
