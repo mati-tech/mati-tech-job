@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(46);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -23,6 +23,23 @@ values ('10000000-0000-4000-8000-000000000001', array['Backend Engineer'], array
 insert into public.tracked_jobs (user_id, title, company, original_url)
 values ('10000000-0000-4000-8000-000000000001', 'Backend Engineer', 'Example A', 'https://jobs.example.test/a'),
        ('20000000-0000-4000-8000-000000000002', 'Frontend Engineer', 'Example B', 'https://jobs.example.test/b');
+
+insert into public.job_sources (
+  source_key, provider, board_token, company_name, source_url, permission_basis
+) values (
+  'greenhouse:example', 'greenhouse', 'example', 'Example Careers',
+  'https://boards.greenhouse.io/example', 'public_board_api'
+);
+insert into public.discovered_jobs (
+  source_key, external_id, title, company, original_url, location, work_mode
+) values (
+  'greenhouse:example', 'job-1', 'Platform Engineer', 'Example Careers',
+  'https://boards.greenhouse.io/example/jobs/1', 'Remote', 'remote'
+);
+
+select ok((select relrowsecurity from pg_class where oid = 'public.discovered_jobs'::regclass), 'RLS is enabled on discovered jobs');
+select ok((select relrowsecurity from pg_class where oid = 'public.job_sources'::regclass), 'RLS is enabled on job sources');
+select ok((select relrowsecurity from pg_class where oid = 'public.job_ingestion_runs'::regclass), 'RLS is enabled on ingestion runs');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
@@ -47,6 +64,11 @@ select is((select target_roles[1] from public.user_preferences where user_id = a
 select is((select count(*) from public.user_preferences where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'User A cannot see User B preferences');
 
 select is((select count(*) from public.tracked_jobs), 1::bigint, 'User A reads only their tracked jobs');
+select is((select count(*) from public.discovered_jobs), 1::bigint, 'Authenticated users can read shared public job listings');
+select throws_ok($insert into public.discovered_jobs (source_key, external_id, title, company, original_url) values ('greenhouse:example', 'client-job', 'Client job', 'Example', 'https://example.test/client')$, '42501', null, 'Authenticated users cannot write discovered listings');
+select throws_ok($update public.discovered_jobs set title = 'Tampered' where external_id = 'job-1'$, '42501', null, 'Authenticated users cannot modify discovered listings');
+select throws_ok('select * from public.job_sources', '42501', null, 'Authenticated users cannot read ingestion source configuration');
+select throws_ok('select * from public.job_ingestion_runs', '42501', null, 'Authenticated users cannot read ingestion run records');
 select lives_ok($$insert into public.tracked_jobs (user_id, title, company, original_url) values (auth.uid(), 'Platform Engineer', 'Example C', 'https://jobs.example.test/c')$$, 'User A can add a tracked job');
 select throws_ok($$insert into public.tracked_jobs (user_id, title, company, original_url) values ('20000000-0000-4000-8000-000000000002', 'Private role', 'Example B', 'https://jobs.example.test/private')$$, '42501', null, 'User A cannot add a job for User B');
 select is((select count(*) from public.tracked_jobs where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'User A cannot read User B tracked jobs');
@@ -71,6 +93,8 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select throws_ok($$select * from public.user_profiles$$, '42501', null, 'Anonymous role cannot read profiles');
 select throws_ok('select * from public.profile_facts', '42501', null, 'Anonymous role cannot read profile facts');
 select throws_ok('select * from public.tracked_jobs', '42501', null, 'Anonymous role cannot read tracked jobs');
+select throws_ok('select * from public.discovered_jobs', '42501', null, 'Anonymous role cannot read discovered jobs');
+select throws_ok($insert into public.discovered_jobs (source_key, external_id, title, company, original_url) values ('greenhouse:example', 'anon-job', 'Anon job', 'Example', 'https://example.test/anon')$, '42501', null, 'Anonymous role cannot write discovered jobs');
 select throws_ok('insert into public.tracked_jobs (user_id, title, company, original_url) values (''10000000-0000-4000-8000-000000000001'', ''Anon role'', ''Example'', ''https://jobs.example.test/anon'')', '42501', null, 'Anonymous role cannot add tracked jobs');
 select throws_ok($q$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$q$, '42501', null, 'Anonymous role cannot write preferences');
 
