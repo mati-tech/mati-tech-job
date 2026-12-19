@@ -289,13 +289,10 @@ Status values:
 - **Accept:** unit tests cover unknown and known evidence without inventing a positive match.
 
 ### T-11 — End-to-end smoke tests · `In progress (PR #28)`
-- Playwright in CI, against local Supabase and `next start`, covering:
-  - unauthenticated dashboard redirect;
-  - sign-up through local email confirmation;
-  - profile save;
-  - tracker add, duplicate, filter, status change and delete;
-  - two-user tracker isolation.
-- The test suite is being wired to a local Supabase/Inbucket stack; verify the first CI run before marking this task done.
+- Playwright CI job uses local Supabase and `next start`; no hosted project or data is touched.
+- Browser coverage includes unauthenticated redirect, email-confirmed signup, profile save, sign-out/session protection, tracker add/duplicate/search/status/delete, and two-account profile/tracker isolation.
+- The app typecheck excludes the Playwright config; a separate E2E TypeScript config checks the browser suite after installing Playwright in CI.
+- **Accept:** web/API/DB workflows and browser tests are green on the final PR head; resolve all browser failures before merge.
 
 ### T-12 — AI drafting and application materials · `Later (owner approval: provider, cost, privacy)`
 - A provider adapter interface with typed outputs. Every generated claim links to a profile fact, and the user reviews before saving.
