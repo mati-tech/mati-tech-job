@@ -68,7 +68,7 @@ async def run_discovery_once(
     for board in boards:
         try:
             jobs = await fetcher(board.config)
-        except (SourceFetchError, TimeoutError) as exc:
+        except Exception as exc:
             logger.warning(
                 "Discovery source failed; existing listings left unchanged",
                 extra={"board_id": board.id, "provider": board.config.provider},
