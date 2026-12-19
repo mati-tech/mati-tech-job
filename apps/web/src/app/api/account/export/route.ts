@@ -9,7 +9,7 @@ type PageResult<T> = {
 };
 
 async function collectPages<T>(
-  loadPage: (from: number, to: number) => Promise<PageResult<T>>,
+  loadPage: (from: number, to: number) => PromiseLike<PageResult<T>>,
 ): Promise<T[]> {
   const pageSize = 500;
   const rows: T[] = [];
