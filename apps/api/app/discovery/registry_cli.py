@@ -1,8 +1,12 @@
 """Safe, disabled-by-default tooling for the employer discovery registry.
 
 Examples:
-  python -m app.discovery.registry_cli add-source greenhouse --official-docs-url https://developers.greenhouse.io/job-board.html --terms-url https://www.greenhouse.com/terms
-  python -m app.discovery.registry_cli add-board greenhouse acme --company-name "Acme Ltd" --careers-url https://acme.example/careers --evidence-url https://acme.example/careers
+  python -m app.discovery.registry_cli add-source greenhouse \
+    --official-docs-url https://developers.greenhouse.io/job-board.html \
+    --terms-url https://www.greenhouse.com/terms
+  python -m app.discovery.registry_cli add-board greenhouse acme \
+    --company-name "Acme Ltd" --careers-url https://acme.example/careers \
+    --evidence-url https://acme.example/careers
 
 This CLI can register candidates only. It cannot approve or enable sources or boards.
 """
