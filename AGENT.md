@@ -43,8 +43,6 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #11 Scheduled public job discovery (draft) | **Superseded** by #16 (different migration and worker) | Close. Reuse ideas only: its GitHub Actions schedule and `/dashboard/discover` page. |
-| #6 Policy-gated P4 job ingestion (draft) | **Superseded** by #12–#16 | Close |
 | #5 Private CV storage (draft, 2026-12-18) | Stale, unmerged | Rebase or redo as T-09 |
 
 **Rough progress estimate:** about 35–40 % of the MVP in `product_spec.md` §10.
