@@ -412,3 +412,13 @@ Append a dated entry for every review. Do not erase previous results.
 - Added connector and catalogue tests. CI result is pending.
 - **Not included:** scheduled discovery, board-directory population, durable database ingestion, migration, paid API access, or Render Cron deployment. No production or hosted development resources changed.
 - **Next review:** Verify CI; then design the durable source/job ingestion schema and daily worker. Do not activate Render Cron without separate explicit approval.
+
+## P6 — Permission-aware job ingestion storage (2026-12-19)
+
+- **Status:** Implemented in PR #14; CI pending at time of handoff.
+- **Scope:** Add `job_sources`, `employer_boards`, and `discovered_jobs` storage with source permission metadata, employer-board provenance, normalized listing fields, source-level idempotency, freshness/expiry fields, and lifecycle status.
+- **Security:** Registry and board evidence are service-role-only. Authenticated users can read only active, unexpired listings explicitly marked published and redistributable. Browser roles cannot write shared listings; anonymous users cannot read them.
+- **Tests:** Added pgTAP coverage for duplicate source IDs, allowed listing visibility, hidden restricted/draft/stale listings, registry privacy, browser write denial, and anonymous denial.
+- **Limitations:** Canonical URLs are indexed but cross-source reconciliation is not yet implemented. No worker, hosted migration, scheduled scan, Render Cron, paid provider, or deployment is included.
+- **Next:** Verify CI; then implement idempotent ingestion/upsert and stale-job reconciliation in a separately reviewed worker module.
+

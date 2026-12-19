@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+import asyncio
+from datetime import datetime, timedelta, timezone
+
+from app.discovery.repository import FetchableBoard
+from app.discovery.sources import BoardConfig, DiscoveredJob, SourceFetchError
+from app.discovery.worker import run_discovery_once
+
+
+NOW = datetime(2026, 12, 19, 8, 0, tzinfo=timezone.utc)
+BOARD = FetchableBoard(
+    id="board-1",
+    source_id="source-1",
+    config=BoardConfig("greenhouse", "acme", "Acme"),
+    retention_days=30,
+)
+JOB = DiscoveredJob(
+    source="greenhouse",
+    source_job_id="job-1",
+    title="Engineer",
+    company="Acme",
+    location="Frankfurt",
+    workplace_type=None,
+    description="Role description",
+    canonical_url="https://boards.greenhouse.io/acme/jobs/1",
+    published_at=NOW - timedelta(days=1),
+    retrieved_at=NOW,
+)
+
+
+class FakeRepository:
+    def __init__(self) -> None:
+        self.upserts: list[tuple[str, list[DiscoveredJob], datetime]] = []
+        self.stale_calls: list[tuple[str, datetime]] = []
+
+    async def list_fetchable_boards(self) -> list[FetchableBoard]:
+        return [BOARD]
+
+    async def upsert_jobs(self, *, board, jobs, now) -> int:
+        self.upserts.append((board.id, jobs, now))
+        return len({job.source_job_id for job in jobs})
+
+    async def mark_aged_listings_stale(self, *, board_id, older_than) -> None:
+        self.stale_calls.append((board_id, older_than))
+
+
+def test_success_upserts_and_reconciles_aged_listings() -> None:
+    repository = FakeRepository()
+
+    async def fetcher(config):
+        return [JOB, JOB]
+
+    result = asyncio.run(
+        run_discovery_once(repository, fetcher=fetcher, now=NOW, stale_after_days=10)
+    )
+
+    assert result.boards_seen == 1
+    assert result.boards_succeeded == 1
+    assert result.boards_failed == 0
+    assert result.jobs_upserted == 1
+    assert repository.upserts == [("board-1", [JOB, JOB], NOW)]
+    assert repository.stale_calls == [("board-1", NOW - timedelta(days=10))]
+
+
+def test_failed_fetch_does_not_upsert_or_mark_existing_jobs_stale() -> None:
+    repository = FakeRepository()
+
+    async def fetcher(config):
+        raise SourceFetchError("provider unavailable")
+
+    result = asyncio.run(
+        run_discovery_once(repository, fetcher=fetcher, now=NOW)
+    )
+
+    assert result.boards_failed == 1
+    assert result.jobs_upserted == 0
+    assert result.scans[0].error == "SourceFetchError"
+    assert repository.upserts == []
+    assert repository.stale_calls == []
+
+
+def test_stale_cutoff_must_be_positive() -> None:
+    repository = FakeRepository()
+
+    try:
+        asyncio.run(run_discovery_once(repository, now=NOW, stale_after_days=0))
+    except ValueError as exc:
+        assert "at least one" in str(exc)
+    else:
+        raise AssertionError("Expected invalid stale threshold to fail")
