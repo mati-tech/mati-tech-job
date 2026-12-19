@@ -25,10 +25,12 @@ values ('10000000-0000-4000-8000-000000000001', 'Backend Engineer', 'Example A',
        ('20000000-0000-4000-8000-000000000002', 'Frontend Engineer', 'Example B', 'https://jobs.example.test/b');
 
 insert into public.job_sources (
-  source_key, provider, board_token, company_name, source_url, permission_basis
+  source_key, provider, board_token, company_name, source_url, permission_basis,
+  terms_url, permission_reviewed_at
 ) values (
   'greenhouse:example', 'greenhouse', 'example', 'Example Careers',
-  'https://boards.greenhouse.io/example', 'public_board_api'
+  'https://boards.greenhouse.io/example', 'public_board_api',
+  'https://example.test/terms', '2026-12-19'
 );
 insert into public.discovered_jobs (
   source_key, external_id, title, company, original_url, location, work_mode
