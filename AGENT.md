@@ -35,7 +35,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
 | CV storage | ✅ implementation merged to `main` (PR #24); dev migration applied. Private bucket, validated server-only writes, owner RLS and 60-second downloads. Account-wide Storage cleanup, export, retention and malware scanning remain production blockers; service-role env configuration needs verification. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
 | AI drafting, application materials, submission | ❌ not built | — |
-| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21); web ESLint, Node unit tests, typecheck/build, API Ruff/pytest and DB CI are enforced. Playwright E2E is being added in T-11. | `apps/web/package-lock.json`, `apps/web/src/lib/matching.test.mjs`, `apps/api/pyproject.toml` |
+| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21); web ESLint, Node unit tests, typecheck/build, API Ruff/pytest and DB CI are enforced. Playwright E2E is in progress in PR #28; its first end-to-end CI run is still pending. | `apps/web/package-lock.json`, `apps/web/src/lib/matching.test.mjs`, `apps/api/pyproject.toml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
@@ -44,6 +44,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | PR | Status | Action |
 |---|---|---|
 | #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; close after confirming no unique work remains |
+| #28 Playwright E2E (T-11) | Open; browser and CI suite in progress; initial typecheck issue fixed, latest workflows pending | Review final web/API/DB and browser workflow results before merge |
 
 **Rough progress estimate:** not re-estimated; avoid relying on the previous 35–40% estimate. Foundation, profile, tracker, discovery UI and CV library implementation are on `main`; live discovery, browser E2E, remaining CV privacy controls and application assistance are incomplete.
 
