@@ -43,7 +43,6 @@ def test_greenhouse_jobs_are_normalized() -> None:
     assert jobs[0].published_at == datetime(2026, 12, 18, 10, tzinfo=timezone.utc)
 
 
-@pytest.mark.asyncio
 def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
@@ -71,7 +70,6 @@ def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
     assert jobs[0].published_at is not None
 
 
-@pytest.mark.asyncio
 def test_rejects_untrusted_apply_urls() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
