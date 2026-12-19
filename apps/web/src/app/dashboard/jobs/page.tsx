@@ -44,7 +44,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         .select("id, tracked_job_id, from_status, to_status, created_at")
         .eq("user_id", userId)
         .in("tracked_job_id", jobs.map((job) => job.id))
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(1000)
     : { data: [], error: null };
   const eventsByJob = new Map<string, NonNullable<typeof eventData>>();
