@@ -1,0 +1,62 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(8);
+
+insert into public.job_sources (
+  provider, access_method, access_status, commercial_use_allowed, enabled
+) values
+  ('registry-test-approved', 'official_api', 'approved', true, true),
+  ('registry-test-review', 'review_required', 'review_required', false, false);
+
+insert into public.discovered_jobs (
+  source_id, external_job_id, title, company_name, canonical_url,
+  redistribution_allowed, is_published, listing_status
+)
+select id, 'public-1', 'Public Engineer', 'Example Co', 'https://jobs.example.test/public',
+       true, true, 'active'
+from public.job_sources where provider = 'registry-test-approved';
+
+insert into public.discovered_jobs (
+  source_id, external_job_id, title, company_name, canonical_url,
+  redistribution_allowed, is_published, listing_status
+)
+select id, 'private-1', 'Restricted Engineer', 'Example Co', 'https://jobs.example.test/private',
+       false, true, 'active'
+from public.job_sources where provider = 'registry-test-approved';
+
+insert into public.discovered_jobs (
+  source_id, external_job_id, title, company_name, canonical_url,
+  redistribution_allowed, is_published, listing_status
+)
+select id, 'draft-1', 'Draft Engineer', 'Example Co', 'https://jobs.example.test/draft',
+       true, false, 'active'
+from public.job_sources where provider = 'registry-test-approved';
+
+insert into public.discovered_jobs (
+  source_id, external_job_id, title, company_name, canonical_url,
+  redistribution_allowed, is_published, listing_status
+)
+select id, 'stale-1', 'Stale Engineer', 'Example Co', 'https://jobs.example.test/stale',
+       true, true, 'stale'
+from public.job_sources where provider = 'registry-test-approved';
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+
+select is((select count(*) from public.discovered_jobs), 1::bigint, 'Authenticated users see only published, redistributable active listings');
+select is((select title from public.discovered_jobs), 'Public Engineer', 'Permitted listing fields are readable');
+select throws_ok('select * from public.job_sources', '42501', null, 'Authenticated users cannot inspect source registry metadata');
+select throws_ok('insert into public.discovered_jobs (source_id, external_job_id, title, company_name, canonical_url) select id, ''browser-write'', ''Injected'', ''Example'', ''https://jobs.example.test/injected'' from public.job_sources where provider = ''registry-test-approved''', '42501', null, 'Authenticated users cannot write discovered listings');
+select throws_ok('delete from public.discovered_jobs', '42501', null, 'Authenticated users cannot delete shared listings');
+
+reset role;
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select throws_ok('select * from public.discovered_jobs', '42501', null, 'Anonymous users cannot read discovered listings');
+select throws_ok('select * from public.employer_boards', '42501', null, 'Anonymous users cannot inspect employer board registry');
+
+reset role;
+select * from finish();
+rollback;
