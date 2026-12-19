@@ -144,6 +144,8 @@ def validate_sources(raw: str) -> list[dict[str, str]]:
         board = str(entry.get("board", "")).strip()
         company = str(entry.get("company", "")).strip()
         permission = str(entry.get("permission_basis", ""))
+        terms_url = str(entry.get("terms_url", "")).strip()
+        reviewed_at = str(entry.get("permission_reviewed_at", "")).strip()
         region = str(entry.get("region", "")).strip()
         if provider not in {"greenhouse", "lever"}:
             raise ValueError("Supported providers are greenhouse and lever")
@@ -153,6 +155,12 @@ def validate_sources(raw: str) -> list[dict[str, str]]:
             raise ValueError("Every source needs a company name (max 180 characters)")
         if permission != "public_board_api":
             raise ValueError("Every source requires permission_basis=public_board_api")
+        if not terms_url.startswith("https://") or len(terms_url) > 2048:
+            raise ValueError("Every source requires an HTTPS terms_url")
+        try:
+            datetime.strptime(reviewed_at, "%Y-%m-%d")
+        except ValueError as exc:
+            raise ValueError("Every source requires permission_reviewed_at in YYYY-MM-DD format") from exc
         if len(region) > 80:
             raise ValueError("Region must be at most 80 characters")
         key = f"{provider}:{board}"
@@ -165,6 +173,8 @@ def validate_sources(raw: str) -> list[dict[str, str]]:
             "company": company,
             "region": region,
             "permission_basis": permission,
+            "terms_url": terms_url,
+            "permission_reviewed_at": reviewed_at,
         })
     return sources
 
@@ -271,6 +281,8 @@ def run_ingestion() -> dict[str, int | str]:
             "region": source["region"] or None,
             "source_url": source_url,
             "permission_basis": source["permission_basis"],
+            "terms_url": source["terms_url"],
+            "permission_reviewed_at": source["permission_reviewed_at"],
             "enabled": True,
         }
         try:
