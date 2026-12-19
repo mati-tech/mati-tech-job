@@ -127,7 +127,7 @@ Tables (all in `public`):
 | `job_sources`, `employer_boards` (PR #16) | service | none |
 | `discovered_jobs` (PR #16) | service | `select` for authenticated users, only on rows that are published, redistributable, active and unexpired |
 
-Target stack additions **not yet installed** (add them only when a task needs them): Vitest, Playwright, shadcn/ui, TanStack Query, Zod. ESLint and Ruff are installed. Do not add a paid service, Redis, or a new hosting resource without owner approval.
+Target stack additions **not yet installed** (add them only when a task needs them): Vitest, shadcn/ui, TanStack Query, Zod. Playwright is installed only during CI with `npm install --no-save`; ESLint and Ruff are installed. Do not add a paid service, Redis, or a new hosting resource without owner approval.
 
 ## 6. Hard rules
 
@@ -177,7 +177,7 @@ Target stack additions **not yet installed** (add them only when a task needs th
 1. **Pick a task** from §8: the first `Next` item that no open PR already covers. One task per PR.
 2. **Branch** from an up-to-date `main`: `feat/T-XX-short-slug`, `fix/…`, `docs/…`. Avoid stacked PRs unless the owner asks for them.
 3. **Commits:** Conventional Commits (`feat(web): …`, `fix(db): …`, `test(api): …`, `docs: …`).
-4. **Tests:** add or update tests for every behaviour change (pytest / pgTAP, plus Vitest/Playwright once T-01/T-11 add them). Run what you can locally.
+4. **Tests:** add or update tests for every behaviour change (pytest / pgTAP, plus Playwright once T-11 is merged). Run what you can locally.
 5. **PR description** (this replaces the old activity log):
    ```md
    ## Task
@@ -256,7 +256,7 @@ Status values:
 - GitHub Actions is the free option. Render Cron Jobs are not on Render's free tier. The owner chooses.
 - **Accept:** the workflow stays inert until the owner sets the variable and secrets; documented in the README.
 
-### T-06 — Registry tooling · `Done (PR #27)`
+### T-06 — Registry tooling · `Done (PR #27 merged)`
 - Added `python -m app.discovery.registry_cli add-source` and `add-board`; both create disabled, review-required records only.
 - HTTPS terms, documentation, careers and evidence URLs are validated. Source commercial reuse defaults to false.
 - The CLI has no enable or approval command; activation remains a manual owner action after documented review.
@@ -281,7 +281,7 @@ Status values:
 - Added two-user/anon pgTAP tests and `docs/personal-data-threat-model.md`.
 - **Not ready to ship:** account deletion must clean up Storage objects; export/retention, malware scanning, browser E2E, hosted migration and Render secret configuration remain gated.
 
-### T-10 — Explainable baseline matching · `Done (PR #26)`
+### T-10 — Explainable baseline matching · `Done (PR #26 merged)`
 - Deterministic weighted role, work-mode, country and seniority factors; unknown or ambiguous factors are excluded from the denominator.
 - Discover shows a qualified score, reason-by-reason breakdown and Best match sort.
 - Node's native test runner covers all-unknown, partial-data, mismatch, ambiguous-location and conservative-seniority cases.
