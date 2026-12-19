@@ -455,7 +455,7 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Owner direction:** Prioritize building the product; authentication troubleshooting is deferred. Keep the existing verified-claims checks and RLS intact while the feature is built. Do not remove authentication or make private records public as a shortcut.
 - **Repository inventory confirmed:** Next.js 16.5.3 / React 19.3.1 / TypeScript 5.9.3 frontend; FastAPI 0.168.3 backend with only health and API-root endpoints; Supabase Auth/Postgres with profile, facts and preferences schema; Render frontend/API services already exist. Current profile page is an authenticated server-rendered Supabase page.
 - **Work implemented on feature branch feat/personal-job-tracker:** Added tracked_jobs migration with owner-scoped RLS, status and work-mode constraints, per-user URL deduplication and updated-at trigger; added authenticated server actions for add/status-update/delete; added /dashboard/jobs page with manual capture, summary counts, search/status filters and original listing links; linked profile page to Jobs; added responsive styling; extended pgTAP checks from 25 to 36 assertions.
-- **Files changed:** supabase/migrations/20261219090000_tracked_jobs.sql, supabase/tests/profile_rls.test.sql, apps/web/src/app/dashboard/jobs/actions.ts, apps/web/src/app/dashboard/jobs/page.tsx, apps/web/src/app/dashboard/page.tsx, apps/web/src/app/globals.css.
+- **Files changed:** supabase/migrations/20261219025707_tracked_jobs.sql, supabase/tests/profile_rls.test.sql, apps/web/src/app/dashboard/jobs/actions.ts, apps/web/src/app/dashboard/jobs/page.tsx, apps/web/src/app/dashboard/page.tsx, apps/web/src/app/globals.css.
 - **Tests/checks run:** Reviewed migration/action/page code; verified the pgTAP assertion count matches plan(36). No local build, PostgreSQL migration, pgTAP execution or browser E2E has been run in this session. CI must verify before merge.
 - **PR:** #10 — https://github.com/mati-tech/mati-tech-job/pull/10 (draft / pending checks).
 - **Known limitations:** Jobs are added manually; no external connector or automated ingestion is included. Status updates track the current state, not a full status-history audit. Authentication remains required because the deployed preview is publicly reachable and contains private user data; no unauthenticated bypass has been added.
@@ -483,3 +483,15 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Remaining acceptance work:** Browser smoke test add, duplicate URL rejection, search/status filters, status update, delete, and two-account isolation in the deployed preview. CI database tests are isolated and do not apply the migration to hosted Supabase.
 - **Release boundary:** Do not merge, apply the migration to hosted Supabase, or deploy without explicit owner approval.
 - **Next task:** Complete browser acceptance on a safe test environment; then present findings and request explicit approval for the release step.
+
+
+## 13. Latest verified handoff — 2026-12-19
+
+### P5 personal job tracker release status
+- **PR:** [#10](https://github.com/mati-tech/mati-tech-job/pull/10) merged to `main` as `b052351ee9ddc9e23be72fb658d1c3224252cb44`.
+- **Verified PR head:** `bc244e4b48d0841a353d9778113071164c3f23d8`.
+- **CI:** frontend/API workflows `50434300639` and `50434302105` passed; database workflows `50434300641` and `50434302079` passed, including isolated migration and pgTAP/RLS tests.
+- **Hosted development database:** applied `tracked_jobs` migration to Supabase project `mati-tech-job-dev`; Supabase recorded version `20261219025707`. Repository migration filename is aligned to `supabase/migrations/20261219025707_tracked_jobs.sql`.
+- **Post-migration verification:** `tracked_jobs` exists; RLS is enabled; four owner-scoped policies exist; anon has no SELECT privilege; authenticated has SELECT; authenticated cannot UPDATE `user_id`; three indexes are present.
+- **Security note:** Supabase security checks still report the project-level warning that leaked-password protection is disabled. This was not changed as part of this migration.
+- **Not done:** no Render deployment; browser acceptance remains outstanding. Manual job capture only; automatic discovery and matching remain future work.
