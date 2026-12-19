@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { saveDiscoveredJob } from "./actions";
+import { scoreJobMatch } from "@/lib/matching";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ type SearchParams = Promise<{
   work_mode?: string;
   saved?: string;
   error?: string;
+  sort?: string;
 }>;
 
 const WORK_MODES = ["remote", "hybrid", "onsite", "unspecified"] as const;
@@ -57,6 +59,12 @@ export default async function DiscoverPage({
     .order("retrieved_at", { ascending: false })
     .limit(100);
 
+  const { data: preferences } = await supabase
+    .from("user_preferences")
+    .select("target_roles, preferred_countries, work_modes, seniority_levels")
+    .eq("user_id", userId)
+    .maybeSingle();
+
   const migrationMissing =
     error?.code === "42P01" ||
     error?.code === "PGRST205" ||
@@ -75,6 +83,19 @@ export default async function DiscoverPage({
     const mode = job.workplace_type ?? "unspecified";
     return matchesQuery && (!selectedMode || mode === selectedMode);
   });
+  const rankedJobs = filteredJobs.map((job) => ({
+    job,
+    match: scoreJobMatch(preferences ?? {}, job),
+  }));
+  if (params.sort === "match") {
+    rankedJobs.sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1));
+  } else {
+    rankedJobs.sort((a, b) => {
+      const aDate = a.job.published_at ? new Date(a.job.published_at).getTime() : 0;
+      const bDate = b.job.published_at ? new Date(b.job.published_at).getTime() : 0;
+      return bDate - aDate;
+    });
+  }
 
   const errorMessages: Record<string, string> = {
     invalid: "That listing could not be saved because its details were invalid.",
@@ -139,6 +160,13 @@ export default async function DiscoverPage({
                 <input name="q" defaultValue={params.q ?? ""} placeholder="Role, company, skills or location" />
               </label>
               <label className="profile-field">
+                <span>Sort by</span>
+                <select name="sort" defaultValue={params.sort === "match" ? "match" : "newest"}>
+                  <option value="newest">Newest</option>
+                  <option value="match">Best match</option>
+                </select>
+              </label>
+              <label className="profile-field">
                 <span>Work mode</span>
                 <select name="work_mode" defaultValue={selectedMode}>
                   <option value="">All work modes</option>
@@ -177,6 +205,20 @@ export default async function DiscoverPage({
                     <p className="tracked-job-company">
                       {job.company_name} · Source: {job.source_name}
                     </p>
+                    <p className="tracked-job-meta">
+                      Match: {match.score === null ? "Not enough information" : `${match.score}%`}
+                      {match.score === null ? " · Add preferences to improve matching" : ""}
+                    </p>
+                    <details className="tracked-job-meta">
+                      <summary>Why this match?</summary>
+                      <ul>
+                        {match.components.map((item) => (
+                          <li key={item.key}>
+                            {item.label}: {item.status} — {item.reason}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                     <p className="tracked-job-meta">
                       Location: {job.location || "Unknown"} · Salary: Unknown · Work authorization: Unknown
                       {job.employment_type ? " · " + job.employment_type : ""}
