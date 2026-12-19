@@ -345,14 +345,14 @@ Append a dated entry for every review. Do not erase previous results.
 - **Evidence:** [PR #4](https://github.com/mati-tech/mati-tech-job/pull/4); files include `apps/web/src/app/dashboard/page.tsx`, `apps/web/src/app/dashboard/profile-actions.ts` and `apps/web/src/app/globals.css`.
 - **Verification limitation:** Workflow lookup for merge commit returned no runs. No hosted browser test was executed. Verify profile save, preferences save, fact create/delete, validation, sign-out and cross-account isolation using disposable staging accounts.
 
-### DEP-001 — Hosted development preview not provisioned
+### DEP-001 — Hosted development preview
 - **Type:** Deployment / Operations
 - **Severity:** Medium
-- **Status:** Open — awaiting cost approval and deployment configuration
-- **Observed state:** Render workspace contains no service for `mati-tech-job`; repository Blueprint describes Next.js and FastAPI services.
-- **Risk:** No public hosted URL until services are provisioned, environment variables configured and health checks pass.
-- **Cost note:** Blueprint specifies paid Starter plans. Do not apply resources or incur recurring costs until the owner explicitly approves after reviewing the plan.
-- **Next action:** Produce a Render plan, disclose resources/costs and missing manual variables, then apply only after approval.
+- **Status:** Provisioned on Render free tier; monitor availability and free-tier limits
+- **Observed state:** Frontend and API services are provisioned. Frontend URL: https://mati-tech-jobs-web-4brd.onrender.com. The authentication callback redirect fix is deployed.
+- **Risk:** Free-tier services may sleep or have resource/availability limits; this is a development preview, not a production-readiness claim.
+- **Cost note:** Both services were configured on the free tier; usage and plan changes should be reviewed before any upgrade.
+- **Next action:** Keep deployment documentation current, verify service health during feature releases, and obtain explicit approval before paid upgrades or production changes.
 
 ### Review entry — 2026-12-18
 - **Commit / deployment tested:** PR #4 merge commit `669f2d834e9bb45a8a18cb0c55cf88abab145dd1`; no hosted deployment.
@@ -375,3 +375,11 @@ Append a dated entry for every review. Do not erase previous results.
 - **PR:** https://github.com/mati-tech/mati-tech-job/pull/10
 - **Verification outstanding:** GitHub Actions typecheck/build/API/database tests; local migration reset and pgTAP; browser smoke test for add/filter/status/delete.
 - **Limitations:** Manual job capture only; automatic discovery, source compliance review, matching and status history are not part of this increment.
+
+
+### Review entry — 2026-12-19 (PR #10 database test correction)
+- **Commit reviewed:** `cfbbc783c15f051fb9ead25ac11a2f0165c2b3fd` failed the pgTAP workflow because eight SQL test arguments had malformed dollar-quote delimiters; the migration itself applied successfully in the isolated CI Supabase stack.
+- **Correction:** Replaced the malformed delimiters with explicit `$q$...$q$` tags in all eight affected test arguments. The assertion count remains 36 and matches `plan(36)`.
+- **Current commit:** `504739566cabafe2b475b6e522d24c852982ac5c`.
+- **Verification status:** Fresh push and pull-request workflows have been queued/running; no pass is claimed yet. Frontend typecheck/build and API tests passed on the immediately preceding commit, but must be rerun on the latest commit.
+- **Release boundary:** PR #10 remains a draft and is not merged. The tracked_jobs migration has not been applied to hosted Supabase.
