@@ -360,3 +360,18 @@ Append a dated entry for every review. Do not erase previous results.
 - **Tests:** Workflow lookup returned no runs for the merge commit; no local execution or browser test was performed.
 - **Summary:** P4 implementation merged; runtime acceptance and deployment remain unverified.
 - **Next actions:** Fresh CI, browser smoke tests, private CV Storage, then cost-reviewed staging deployment.
+
+
+## 11. P5 — Personal job tracker implementation review (2026-12-19)
+
+### P5-001 — Manual job capture and application pipeline
+- **Type:** Enhancement
+- **Severity:** High
+- **Status:** Implemented in pending PR #10 — needs CI and runtime verification
+- **Phase / area:** P5 — Job discovery and application tracking
+- **Scope:** Add private job records with title, company, original URL, location, work mode, notes and status; provide owner-only CRUD, URL deduplication, filters and summary counts.
+- **Security design:** user_id is derived from verified Supabase claims in server actions; RLS enforces row ownership; client grants do not permit changing user_id; anonymous access is denied.
+- **Files:** apps/web/src/app/dashboard/jobs/page.tsx, apps/web/src/app/dashboard/jobs/actions.ts, supabase/migrations/20261219090000_tracked_jobs.sql, supabase/tests/profile_rls.test.sql, apps/web/src/app/globals.css.
+- **PR:** https://github.com/mati-tech/mati-tech-job/pull/10
+- **Verification outstanding:** GitHub Actions typecheck/build/API/database tests; local migration reset and pgTAP; browser smoke test for add/filter/status/delete.
+- **Limitations:** Manual job capture only; automatic discovery, source compliance review, matching and status history are not part of this increment.
