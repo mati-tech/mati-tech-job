@@ -10,6 +10,8 @@ create table if not exists public.job_sources (
   region text,
   source_url text not null,
   permission_basis text not null check (permission_basis = 'public_board_api'),
+  terms_url text not null check (terms_url like 'https://%'),
+  permission_reviewed_at date not null,
   enabled boolean not null default true,
   last_success_at timestamptz,
   last_error_at timestamptz,
