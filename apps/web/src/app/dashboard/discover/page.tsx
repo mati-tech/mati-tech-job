@@ -206,8 +206,7 @@ export default async function DiscoverPage({
                       {job.company_name} · Source: {job.source_name}
                     </p>
                     <p className="tracked-job-meta">
-                      Match: {match.score === null ? "Not enough information" : `${match.score}%`}
-                      {match.score === null ? " · Add preferences to improve matching" : ""}
+                      Match: {match.score === null ? "Not enough information to score this listing" : `${match.score}% (known factors only)`}
                     </p>
                     <details className="tracked-job-meta">
                       <summary>Why this match?</summary>
