@@ -91,7 +91,12 @@ def validate_registry(entries: Iterable[EmployerBoard]) -> tuple[EmployerBoard, 
         seen.add(key)
     return tuple(
         sorted(
-            result, key=lambda item: (item.company_name.casefold(), item.provider, item.identifier)
+            result,
+            key=lambda item: (
+                item.company_name.casefold(),
+                item.provider,
+                item.identifier,
+            ),
         )
     )
 
