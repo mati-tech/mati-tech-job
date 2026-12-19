@@ -8,7 +8,8 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 | Works today | In review | Not built yet |
 |---|---|---|
-| Email/password sign-up and sign-in | Vetted employer-board registry, shared job storage, one-shot ingestion worker (PR #16) | Scheduled discovery, Discover page, matching |
+| Email/password sign-up and sign-in | | Scheduled discovery, Discover page, matching |
+| Vetted employer-board registry, shared job storage, one-shot ingestion worker | | |
 | Private profile, career facts, job preferences | | CV storage, AI drafting, application materials |
 | Manual job tracker with statuses, search and filters | | Lint, frontend tests, E2E tests |
 | Greenhouse and Lever read connectors | | |
