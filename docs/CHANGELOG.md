@@ -5,7 +5,8 @@ Detailed agent activity logs from 2026-12-18/19 were removed from `AGENT.md`, `i
 
 | Date | PR | Commit | Summary | Verification |
 |---|---|---|---|---|
-| 2026-12-19 | #16 *(open)* | — | Integrates #13 board registry, #14 `discovered_jobs` storage and #15 one-shot ingestion worker into `main` | CI `50452201363`, DB `50452201367` green |
+| 2026-12-19 | #17 | `6d00158` | Agent-ready repository docs, current-state guide, findings register and contributor entry points | CI `50453057012`, DB `50453057015` green on identical tree |
+| 2026-12-19 | #16 | `bc154db` | Integrates #13 board registry, #14 `discovered_jobs` storage and #15 one-shot ingestion worker into `main` | CI `50452201363`, DB `50452201367` green |
 | 2026-12-19 | #12 | `f9fd08c` | Greenhouse + Lever read connectors, source capability catalogue | PR CI green |
 | 2026-12-19 | #10 | `b052351` | Manual job tracker (`tracked_jobs` + `/dashboard/jobs`); migration applied to hosted dev | CI `50434300639`/`50434302105`, DB `50434300641`/`50434302079` green |
 | 2026-12-19 | #9 | `c89be43` | Auth callback redirects use `NEXT_PUBLIC_SITE_URL` behind the Render proxy | Owner confirmed login works |
