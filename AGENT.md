@@ -460,3 +460,14 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **PR:** #10 — https://github.com/mati-tech/mati-tech-job/pull/10 (draft / pending checks).
 - **Known limitations:** Jobs are added manually; no external connector or automated ingestion is included. Status updates track the current state, not a full status-history audit. Authentication remains required because the deployed preview is publicly reachable and contains private user data; no unauthenticated bypass has been added.
 - **Next task:** Run CI and fix all failures; verify local Supabase migration/pgTAP. After PR review/merge, deploy only with explicit owner approval. Then implement permitted job-source discovery and explainable matching.
+
+
+## 16. Current verified handoff — 2026-12-19 (authoritative over older deployment notes)
+
+- **Authentication:** Owner confirmed login works. The callback redirect fix from commit `c89be43ea0987a626238bd051dae7152070971f5` is deployed to the Render development frontend.
+- **Deployment:** Render frontend and API services are provisioned on the free tier. Frontend URL: https://mati-tech-jobs-web-4brd.onrender.com. Treat this as a development preview; free-tier sleep/resource limits apply. Older notes above saying no Render services exist are historical and superseded.
+- **PR #10:** https://github.com/mati-tech/mati-tech-job/pull/10 remains open and draft. Latest feature commit before this documentation update: `504739566cabafe2b475b6e522d24c852982ac5c`. It contains the private manual job tracker and its migration; no automatic job ingestion is implemented.
+- **Database test correction:** The pgTAP test file now uses explicit `$q$...$q$` tags for the eight affected SQL arguments. The suite has 36 assertions and `plan(36)`. An earlier CI run failed due to malformed delimiters; the migration itself applied in the isolated CI Supabase stack. Fresh CI/database workflows must pass on the final PR head before merge.
+- **Current verification:** CI and database tests were triggered after the SQL correction. Do not describe the latest checks as passed until their exact head SHA has successful conclusions. Browser smoke tests for add, duplicate rejection, filters, status update, delete and cross-user isolation remain outstanding.
+- **Release boundary:** Do not merge PR #10, apply its migration to hosted Supabase, deploy it, or change production resources without explicit owner approval. Continue to keep README.md, supabase/README.md and improvement.md aligned with verified state.
+- **Next task:** Verify fresh workflows on the latest PR head; diagnose and fix any remaining failures; then request owner approval before merge/deployment. After the tracker is released, proceed to permitted job-source discovery and explainable matching as a separate reviewed increment.
