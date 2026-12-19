@@ -35,7 +35,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Matching / scoring | ❌ not built | — |
 | CV storage | ❌ not on `main` (stale draft PR #5) | — |
 | AI drafting, application materials, submission | ❌ not built | — |
-| Lint / formatting / frontend tests / E2E | ❌ none; **no `package-lock.json`** | see `improvement.md` DEV-001, QA-001 |
+| Lint / formatting / frontend tests / E2E | 🟡 T-01 in progress: npm lockfile, ESLint and Ruff added on branch; CI verification pending | `apps/web/package-lock.json`, `eslint.config.mjs`, `pyproject.toml` |
 | Hosting | 🟡 Render **free** web services (web + API) as a dev preview. Supabase project `mati-tech-job-dev` (Frankfurt). No production. Whether the latest `main` is deployed is unverified; check Render before claiming it. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, but only serves `/health` and `/api/v1`. The web app talks to Supabase directly. | `apps/api/app/main.py` |
 
