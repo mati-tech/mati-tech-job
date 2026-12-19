@@ -67,6 +67,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         </Link>
         <div className="profile-header-actions">
           <Link className="secondary-button" href="/dashboard">Profile</Link>
+          <Link className="secondary-button" href="/dashboard/discover">Discover jobs</Link>
           <form action={signOut}>
             <button className="secondary-button signout-button" type="submit">Sign out</button>
           </form>
