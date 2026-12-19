@@ -36,7 +36,7 @@
 | OPS-001 | Low | Hosting | The FastAPI Render service serves only `/health`, while the discovery worker runs as a CLI. A free-tier service sleeps and consumes free hours for no product value. | Owner decides: keep, repurpose or suspend | owner |
 | OPS-002 | Medium | Discovery | Discovery migrations are applied to the hosted dev database, but the employer-board registry is empty and no scheduler is active, so no live listings are ingested. | First boards are reviewed and explicitly approved; scheduled ingestion is implemented and remains disabled until activation is authorized | T-05, T-06 |
 | AUD-002 | High | Compliance | Each job source needs documented terms, permitted use, attribution, retention and rate limits before it is enabled. `catalog.py` records candidates only. | Every enabled `job_sources` row has `terms_url`, a review decision and a reviewer | T-06 |
-| AUD-003 | High | Privacy | Threat model and export/delete plan drafted in `docs/personal-data-threat-model.md`. CV library implementation is merged in PR #24, but account deletion does not yet clean Storage objects; export, retention policy and backup window remain unimplemented/unverified. | Implement and test account-wide Storage cleanup/export, confirm retention and backup settings before production CV release | T-09 follow-ups |
+| AUD-003 | High | Privacy | CV library implementation is merged, but account deletion does not clean Storage objects; export, retention, malware scanning and backup window remain unimplemented/unverified. Render service details do not expose whether the service-role secret is configured. Follow-up branch tightens document ID validation; broader release gates remain open. | Implement and test account-wide Storage cleanup/export, verify secret configuration without exposing values, confirm retention/backup settings and browser isolation before production CV release | T-09 follow-ups |
 
 ## 3. Closed findings
 
@@ -84,8 +84,8 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Weighted role/work-mode/country/seniority baseline; required vs preferred distinction remains future work.
 
 ### CVs and generated documents (T-09, T-12)
-- [ ] Private bucket, owner-scoped paths and read policies; no browser write policies (T-09 CI pending).
-- [ ] Upload extension/MIME/size/signature checks and 60-second owner-checked signed downloads (T-09 CI pending).
+- [x] Private bucket, owner-scoped paths and read policies; no browser write policies (PR #24 migration + pgTAP).
+- [x] Upload extension/MIME/size/signature checks and 60-second owner-checked signed downloads (PR #24 implementation; follow-up validates canonical UUIDv4 IDs).
 - [ ] Originals never overwritten; every generated claim traceable to a user fact.
 - [ ] Account deletion cleans up Storage objects; export and retention workflow tested.
 
