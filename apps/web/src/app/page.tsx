@@ -1,197 +1,95 @@
-"use client";
-
-import { useMemo, useState } from "react";
 import Link from "next/link";
 
-const sampleJobs = [
+const features = [
   {
-    id: "sample-1",
-    role: "Python Backend Engineer",
-    company: "Example company",
-    location: "Germany · Remote",
-    type: "Full-time",
-    match: 94,
-    skills: ["Python", "FastAPI", "PostgreSQL"],
-    note: "Strong overlap with your backend stack",
+    title: "Keep your profile truthful",
+    description:
+      "Organise your skills, experience and preferences in one private profile. Missing details stay unknown until you add them.",
   },
   {
-    id: "sample-2",
-    role: "Junior Kotlin Developer",
-    company: "Example company",
-    location: "Netherlands · Hybrid",
-    type: "Full-time",
-    match: 89,
-    skills: ["Kotlin", "Android", "REST APIs"],
-    note: "Relevant mobile development experience",
+    title: "Discover permitted opportunities",
+    description:
+      "Browse listings from reviewed employer sources when discovery is available. No invented vacancies or match scores.",
   },
   {
-    id: "sample-3",
-    role: "Full-Stack Software Engineer",
-    company: "Example company",
-    location: "Europe · Remote",
-    type: "Full-time",
-    match: 86,
-    skills: ["TypeScript", "Python", "SQL"],
-    note: "Good match across frontend and backend",
+    title: "Stay on top of applications",
+    description:
+      "Save roles, track application statuses and keep your job search organised in one workspace.",
   },
-];
-
-const navigation = [
-  { label: "Overview", icon: "◫", active: true },
-  { label: "Find jobs", icon: "⌕", active: false },
-  { label: "CV library", icon: "▤", active: false },
-  { label: "Applications", icon: "▣", active: false },
 ];
 
 export default function HomePage() {
-  const [query, setQuery] = useState("");
-  const [activeNav, setActiveNav] = useState("Overview");
-  const [darkMode, setDarkMode] = useState(true);
-  const filteredJobs = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return sampleJobs;
-    return sampleJobs.filter((job) =>
-      [job.role, job.company, job.location, ...job.skills]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalized),
-    );
-  }, [query]);
-
   return (
-    <main className={darkMode ? "app-shell dark" : "app-shell light"}>
-      <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Mati-Tech Jobs home">
-          <span className="brand-mark">M</span>
-          <span>Mati-Tech <b>Jobs</b></span>
-        </a>
-
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="side-nav" aria-label="Main navigation">
-          {navigation.map((item) => (
-            <button
-              className={activeNav === item.label ? "nav-item active" : "nav-item"}
-              key={item.label}
-              onClick={() => setActiveNav(item.label)}
-              type="button"
-            >
-              <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-              {item.label}
-              {item.label === "Applications" && <span className="nav-count">0</span>}
-            </button>
-          ))}
+    <main className="min-h-screen bg-slate-950 text-slate-100">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-6 sm:px-8">
+        <Link href="/" className="text-lg font-semibold tracking-tight" aria-label="Mati-Tech Jobs home">
+          Mati-Tech <span className="text-cyan-400">Jobs</span>
+        </Link>
+        <nav aria-label="Account" className="flex items-center gap-3">
+          <Link
+            href="/login"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          >
+            Create account
+          </Link>
         </nav>
+      </header>
 
-        <div className="sidebar-bottom">
-          <div className="profile-card">
-            <div className="avatar">M</div>
-            <div className="profile-copy">
-              <strong>Your profile</strong>
-              <span>Set up your career profile</span>
-            </div>
-            <span className="profile-arrow">↗</span>
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 pb-16 pt-14 sm:px-8 sm:pt-20">
+        <div className="max-w-3xl">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-cyan-300">
+            A clearer way to manage your job search
+          </p>
+          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">
+            Find your next role.
+            <span className="block text-cyan-300">Keep every step in view.</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+            Mati-Tech Jobs brings your career profile, permitted job discovery and application tracking
+            together. You stay in control: your information is yours, and applications are never
+            submitted without your approval.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/login"
+              className="rounded-lg bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            >
+              Get started
+            </Link>
+            <Link
+              href="/login"
+              className="rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-slate-100 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+            >
+              Sign in
+            </Link>
           </div>
-          <div className="sidebar-foot">Built by Mati-Tech</div>
         </div>
-      </aside>
 
-      <section className="main-panel">
-        <header className="topbar">
-          <div className="breadcrumbs"><span>Workspace</span><i>/</i><strong>{activeNav}</strong></div>
-          <div className="top-actions">
-            <span className="demo-label"><span /> Preview workspace</span>
-            <Link className="top-signin" href="/login">Sign in</Link>
-            <button className="icon-button" onClick={() => setDarkMode((value) => !value)} type="button" aria-label="Toggle dark mode">
-              {darkMode ? "☼" : "☾"}
-            </button>
-            <button className="user-chip" type="button" onClick={() => setActiveNav("Profile")}>M</button>
-          </div>
-        </header>
-
-        <div className="content">
-          <section className="welcome-row">
-            <div>
-              <div className="eyebrow">YOUR CAREER, IN ONE PLACE</div>
-              <h1>Make your next move <span>count.</span></h1>
-              <p className="welcome-subtitle">Find opportunities that fit your skills. Prepare applications with confidence. Keep every step organized.</p>
-            </div>
-            <button className="primary-button" onClick={() => setActiveNav("Find jobs")} type="button">
-              <span>＋</span> Explore opportunities
-            </button>
-          </section>
-
-          <section className="stat-grid" aria-label="Job search overview">
-            <article className="stat-card">
-              <div className="stat-top"><span>Saved jobs</span><span className="stat-icon">♡</span></div>
-              <div className="stat-value">0</div>
-              <div className="stat-caption">Build your shortlist</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((feature) => (
+            <article key={feature.title} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+              <h2 className="text-lg font-semibold text-white">{feature.title}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-300">{feature.description}</p>
             </article>
-            <article className="stat-card">
-              <div className="stat-top"><span>Applications</span><span className="stat-icon">↗</span></div>
-              <div className="stat-value">0</div>
-              <div className="stat-caption">Track every application</div>
-            </article>
-            <article className="stat-card">
-              <div className="stat-top"><span>Profile strength</span><span className="stat-icon">◈</span></div>
-              <div className="stat-value">—</div>
-              <div className="stat-caption">Complete your profile to start</div>
-            </article>
-            <article className="stat-card accent-card">
-              <div className="stat-top"><span>Next best step</span><span className="stat-icon">✦</span></div>
-              <div className="stat-next">Add your CV</div>
-              <div className="stat-caption">Unlock tailored job matches</div>
-            </article>
-          </section>
-
-          <section className="jobs-section" id="jobs">
-            <div className="section-heading">
-              <div>
-                <div className="eyebrow">DISCOVER YOUR NEXT ROLE</div>
-                <h2>Recommended opportunities</h2>
-                <p>Example roles show how matching will work once job sources are connected.</p>
-              </div>
-              <button className="text-button" onClick={() => setActiveNav("Find jobs")} type="button">View all jobs <span>→</span></button>
-            </div>
-
-            <div className="search-row">
-              <label className="search-box">
-                <span aria-hidden="true">⌕</span>
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search roles, skills, or locations..." />
-                {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search">×</button>}
-              </label>
-              <button className="filter-button" type="button" onClick={() => setQuery("remote")}>Remote roles</button>
-              <button className="filter-button" type="button" onClick={() => setQuery("Python")}>Python</button>
-            </div>
-
-            <div className="sample-notice"><span>i</span> Preview data only — these are illustrative examples, not live vacancies.</div>
-
-            <div className="job-list">
-              {filteredJobs.map((job) => (
-                <article className="job-card" key={job.id}>
-                  <div className="company-logo">{job.company.slice(0, 1)}</div>
-                  <div className="job-main">
-                    <div className="job-title-row"><h3>{job.role}</h3><span className="job-type">{job.type}</span></div>
-                    <div className="job-meta">{job.company}<span>·</span>{job.location}</div>
-                    <div className="skill-list">{job.skills.map((skill) => <span key={skill}>{skill}</span>)}</div>
-                    <div className="job-note">{job.note}</div>
-                  </div>
-                  <div className="match-column">
-                    <div className="match-score">{job.match}%</div>
-                    <span>sample match</span>
-                    <button type="button" onClick={() => setActiveNav("Find jobs")}>Details <span>→</span></button>
-                  </div>
-                </article>
-              ))}
-              {filteredJobs.length === 0 && <div className="empty-state">No preview roles match “{query}”. Try Python, Kotlin, or Europe.</div>}
-            </div>
-          </section>
-
-          <footer className="page-footer">
-            <span>© 2026 Mati-Tech Jobs</span>
-            <span>Designed to make job searching clearer, safer, and more focused.</span>
-          </footer>
+          ))}
         </div>
+
+        <p className="max-w-3xl text-sm leading-6 text-slate-400">
+          Job sources are enabled only after their access and reuse terms have been reviewed. Availability
+          depends on approved sources; we do not display sample vacancies as if they were live jobs.
+        </p>
       </section>
+
+      <footer className="mx-auto flex w-full max-w-6xl flex-col gap-2 border-t border-slate-800 px-5 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <span>© 2026 Mati-Tech Jobs</span>
+        <span>Clear, user-controlled job search.</span>
+      </footer>
     </main>
   );
 }
