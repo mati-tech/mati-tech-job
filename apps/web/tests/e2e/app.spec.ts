@@ -129,6 +129,14 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toHaveCount(0);
 });
 
+test("sign out ends the session and protects the dashboard", async ({ page }) => {
+  await signIn(page, accounts[0].email);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\\/login/);
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\\/login/);
+});
+
 test("one account cannot see another account's tracked jobs", async ({ browser }) => {
   const first = await browser.newPage();
   const second = await browser.newPage();
