@@ -392,3 +392,12 @@ Append a dated entry for every review. Do not erase previous results.
 - **Review metadata:** PR #10 is still open and draft; no review threads or review submissions were returned by GitHub at this check.
 - **Remaining verification:** Browser smoke tests for adding a job, duplicate URL handling, search/status filters, status update, delete and cross-account isolation. CI uses an isolated local Supabase stack; hosted development Supabase remains unchanged.
 - **Risk/release boundary:** Do not merge or deploy based on CI alone. Keep PR #10 draft until browser acceptance is recorded and owner explicitly approves release.
+
+
+### 2026-12-19 — P5 merge and hosted development migration
+- **PR / commit:** PR #10 merged as `b052351ee9ddc9e23be72fb658d1c3224252cb44`; tested head `bc244e4b48d0841a353d9778113071164c3f23d8`.
+- **CI:** frontend/API runs `50434300639` and `50434302105` passed; database runs `50434300641` and `50434302079` passed, including isolated migration and pgTAP/RLS tests.
+- **Hosted database:** owner approved the development migration. Applied `tracked_jobs` to `mati-tech-job-dev` (Frankfurt); Supabase migration history version `20261219025707`.
+- **Verification:** table exists; RLS enabled; four owner-only policies; anon SELECT denied; authenticated SELECT allowed; authenticated cannot update `user_id`; three indexes present.
+- **Outstanding:** browser-level acceptance for add, duplicate rejection, filters, status update, delete and cross-account isolation. No Render deployment performed.
+- **Security observation:** Supabase reports leaked-password protection disabled as a project-level warning; unchanged by this migration.
