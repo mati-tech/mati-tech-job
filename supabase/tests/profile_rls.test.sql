@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(41);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -12,6 +12,20 @@ insert into auth.users (
 select is((select count(*) from public.user_profiles where id = '10000000-0000-4000-8000-000000000001'), 1::bigint, 'Auth signup trigger creates User A profile');
 select is((select display_name from public.user_profiles where id = '10000000-0000-4000-8000-000000000001'), 'RLS User A', 'signup trigger copies only the display name');
 select is((select count(*) from public.user_profiles where id = '20000000-0000-4000-8000-000000000002'), 1::bigint, 'Auth signup trigger creates User B profile exactly once');
+
+-- Re-running the migration backfill must not overwrite a profile already
+-- created by the signup trigger or a user's later edits.
+update auth.users
+set raw_user_meta_data = '{"display_name":"Changed metadata"}'
+where id = '10000000-0000-4000-8000-000000000001';
+
+insert into public.user_profiles (id, display_name)
+select id, nullif(trim(raw_user_meta_data ->> 'display_name'), '')
+from auth.users
+where id = '10000000-0000-4000-8000-000000000001'
+on conflict (id) do nothing;
+
+select is((select display_name from public.user_profiles where id = '10000000-0000-4000-8000-000000000001'), 'RLS User A', 're-running profile backfill does not overwrite an existing display name');
 
 insert into public.profile_facts (user_id, fact_key, fact_value)
 values ('10000000-0000-4000-8000-000000000001', 'skill', '{"name":"SQL"}'),
@@ -75,5 +89,14 @@ select throws_ok('insert into public.tracked_jobs (user_id, title, company, orig
 select throws_ok($q$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$q$, '42501', null, 'Anonymous role cannot write preferences');
 
 reset role;
+-- Deleting an Auth user must cascade to every user-owned table.
+delete from auth.users
+where id = '20000000-0000-4000-8000-000000000002';
+
+select is((select count(*) from public.user_profiles where id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'Deleting an Auth user cascades to their profile');
+select is((select count(*) from public.profile_facts where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'Deleting an Auth user cascades to their profile facts');
+select is((select count(*) from public.user_preferences where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'Deleting an Auth user cascades to their preferences');
+select is((select count(*) from public.tracked_jobs where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'Deleting an Auth user cascades to their tracked jobs');
+
 select * from finish();
 rollback;
