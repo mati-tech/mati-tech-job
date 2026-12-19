@@ -46,6 +46,7 @@ def test_registry_query_only_returns_approved_supported_boards() -> None:
                         "access_status": "approved",
                         "commercial_use_allowed": True,
                         "retention_days": 30,
+                        "rate_limit_per_minute": 30,
                     },
                 }
             ],
@@ -60,12 +61,13 @@ def test_registry_query_only_returns_approved_supported_boards() -> None:
 
     boards = asyncio.run(run())
     assert len(boards) == 1
-    assert boards[0].config == BoardConfig("greenhouse", "acme", "Acme")
+    assert boards[0].config == BoardConfig("greenhouse", "acme", "Acme", rate_limit_per_minute=30)
     params = dict(seen[0].url.params)
     assert params["enabled"] == "eq.true"
     assert params["access_review"] == "eq.approved"
     assert params["job_sources.enabled"] == "eq.true"
     assert params["job_sources.commercial_use_allowed"] == "eq.true"
+    assert "rate_limit_per_minute" in params["select"]
 
 
 def test_upsert_is_source_idempotent_and_sets_approved_publication_fields() -> None:
