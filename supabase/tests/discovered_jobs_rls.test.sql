@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(11);
 
 insert into public.job_sources (
   provider, access_method, access_status, commercial_use_allowed, enabled
@@ -47,12 +47,35 @@ select throws_ok(
   '23505', null, 'Duplicate source job IDs are rejected'
 );
 
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) values (
+  '10000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated',
+  'discover-user@example.test', '', now(),
+  '{"provider":"email","providers":["email"]}', '{}', now(), now()
+);
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 
 select is((select count(*) from public.discovered_jobs), 1::bigint, 'Authenticated users see only published, redistributable active listings');
 select is((select title from public.discovered_jobs), 'Public Engineer', 'Permitted listing fields are readable');
+select is((select source_name from public.discovered_jobs), 'Approved source', 'Safe source label is readable without exposing registry metadata');
+select lives_ok(
+  $q$insert into public.tracked_jobs (
+       user_id, title, company, original_url, discovered_job_id
+     )
+     select auth.uid(), title, company_name, canonical_url, id
+     from public.discovered_jobs$q$,
+  'Authenticated user can save an allowed discovered listing to their tracker'
+);
+select is(
+  (select discovered_job_id from public.tracked_jobs where user_id = auth.uid()),
+  (select id from public.discovered_jobs),
+  'Saved tracker job retains its discovered listing reference'
+);
 select throws_ok('select * from public.job_sources', '42501', null, 'Authenticated users cannot inspect source registry metadata');
 select throws_ok('insert into public.discovered_jobs (source_id, external_job_id, title, company_name, canonical_url) select id, ''browser-write'', ''Injected'', ''Example'', ''https://jobs.example.test/injected'' from public.job_sources where provider = ''registry-test-approved''', '42501', null, 'Authenticated users cannot write discovered listings');
 select throws_ok('delete from public.discovered_jobs', '42501', null, 'Authenticated users cannot delete shared listings');
