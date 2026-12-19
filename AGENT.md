@@ -57,14 +57,15 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 ```
 apps/web/                      Next.js App Router (server components + server actions)
   proxy.ts                     session refresh on every request (Next 16 "proxy" = middleware)
-  src/lib/supabase/            server.ts (cookies), client.ts (browser), proxy.ts (updateSession)
-  src/app/page.tsx             honest product landing page (PR #20)\n  src/app/dashboard/discover/  approved shared listings and save-to-tracker (PR #22)
+  src/lib/supabase/            server.ts (cookies), client.ts (browser), admin.ts (server-only service role)
+  src/app/page.tsx             honest product landing page (PR #20)
+  src/app/dashboard/discover/  approved shared listings and save-to-tracker (PR #22)
   src/app/login/               sign-in / sign-up server actions
   src/app/auth/callback/       email-confirmation code exchange
   src/app/dashboard/           profile page + profile-actions.ts, actions.ts (sign-out)
   src/app/dashboard/jobs/      manual job tracker page + actions.ts
   src/app/dashboard/cv/        private CV library page + validated upload/delete actions
-  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect\n  src/app/dashboard/cv/        private CV library page + validated upload/delete actions\n  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect
+  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect
   src/app/globals.css          all styling (Tailwind v4 import + hand-written CSS variables/classes)
 apps/api/                      Python 3.12 FastAPI + discovery package
   app/main.py                  /health, /api/v1 only
