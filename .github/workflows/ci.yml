@@ -61,10 +61,12 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: 2.122.1
-      - name: Start local Supabase and apply migrations
+      - name: Start local Supabase
+        run: timeout 8m supabase start --debug
+      - name: Reset local database and apply migrations
+        run: timeout 8m supabase db reset --debug
+      - name: Export local Supabase credentials for tests
         run: |
-          supabase start
-          supabase db reset
           eval "$(supabase status -o env)"
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
