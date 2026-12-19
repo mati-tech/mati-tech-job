@@ -76,28 +76,19 @@ The database workflow uses an isolated local Supabase stack and does not connect
 
 Copy the values from `.env.example` into the appropriate local environment files and Render service settings. Supabase URL and publishable key are required for Supabase integration. Never expose a Supabase service-role/secret key in browser code or a `NEXT_PUBLIC_*` variable.
 
-## Current implementation status — 2026-12-18
+## Current implementation status — 2026-12-19
 
-- **P2 foundation:** merged in [PR #1](https://github.com/mati-tech/mati-tech-job/pull/1).
-- **P3 authentication:** merged in [PR #2](https://github.com/mati-tech/mati-tech-job/pull/2), commit `d25aedbe3155850662a68bc9a794770e757ca9fa`. Email/password sign-in/up, callback handling, request-time session refresh and protected dashboard are implemented.
-- **P3 profile data:** merged in [PR #3](https://github.com/mati-tech/mati-tech-job/pull/3), commit `2042ca12d6a3161a3dcad486c1922631f227e968`. Profile, career facts and preferences tables have owner-scoped RLS and pgTAP coverage.
-- **P3 profile management UI:** in [draft PR #4](https://github.com/mati-tech/mati-tech-job/pull/4). Editable profile fields, preferences and career-fact management are implemented with authenticated server actions. Fresh CI is pending.
-- **Still outstanding:** private CV storage, public Auth HTTP signup coverage, existing-user backfill preservation test, Auth-user deletion cascade test, job ingestion, search/matching and application workflows.
-- **Development database:** isolated Supabase project `mati-tech-job-dev` contains the profile schema. Production has not been modified.
-- **Deployment:** no production deployment has been performed.
+- **Foundation and authentication:** merged into `main`. Email/password authentication, confirmation callback handling, session refresh and protected dashboard access are implemented. The deployed callback redirect fix uses the configured public site URL rather than an internal proxy origin.
+- **Profile data and management:** profile, career facts and preferences are persisted in Supabase with owner-scoped RLS. The profile management UI is merged.
+- **Development deployment:** Render frontend and API services are provisioned on the free tier. The frontend is available at https://mati-tech-jobs-web-4brd.onrender.com. The authentication callback fix is deployed. Free-tier sleeping and resource limits apply.
+- **Current feature under review:** [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) adds a private manual job inbox and application tracker. It remains a draft and is not merged. Its database migration has not been applied to the hosted Supabase project.
+- **Still outstanding:** private CV storage, Auth lifecycle edge-case tests, automatic job-source ingestion, explainable matching, application-material generation and full application workflows.
+- **Deployment boundary:** the current Render deployment is a development/staging environment, not a claim of production readiness. Do not apply pending migrations or deploy release changes without explicit approval.
 
-See `AGENT.md` for the phase plan and `improvement.md` for known risks and QA tasks.
-
-
-## Phase 4 — Profile management (merged)
-- PR #4 merged into `main`: https://github.com/mati-tech/mati-tech-job/pull/4
-- Merge commit: `669f2d834e9bb45a8a18cb0c55cf88abab145dd1`.
-- Features: editable career profile, job-search preferences and add/list/delete career facts using authenticated server actions.
-- Facts remain unverified by default; users cannot self-assign verified status through this UI.
-- PR #4 CI/browser acceptance was not confirmed by the available workflow lookup; hosted runtime smoke testing remains outstanding.
-- No Render service for this repository is provisioned and there is no public live URL yet. The current Blueprint uses paid Starter plans; review cost and approve provisioning before applying it.
-
+See `AGENT.md` for architecture and handoff rules, and `improvement.md` for QA, security and improvement tracking.
 
 ## Latest implementation update — 2026-12-19
 
-The current main branch includes the authentication callback fix and the P4 profile-management UI. A personal job-tracker implementation is under review in [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10) (not yet merged or deployed). It adds a private manual job inbox and application-status tracker, backed by a user-scoped tracked_jobs table and RLS. Automatic job-source ingestion, matching, CV storage and application-material generation remain future work.
+The current main branch includes working authentication, the P4 profile-management UI, and the deployed authentication callback redirect fix. The development frontend is https://mati-tech-jobs-web-4brd.onrender.com.
+
+A personal job-tracker implementation is under review in [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10). It is still a draft, not merged or deployed, and its migration has not been applied to hosted Supabase. It adds a private manual job inbox and application-status tracker, backed by a user-scoped tracked_jobs table and RLS. Automatic job-source ingestion, matching, CV storage and application-material generation remain future work.
