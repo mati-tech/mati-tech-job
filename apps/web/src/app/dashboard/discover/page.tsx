@@ -192,8 +192,8 @@ export default async function DiscoverPage({
                 </span>
                 <Link className="tracked-job-link" href="/dashboard/jobs">Open my tracker</Link>
               </div>
-            ) : error ? null : filteredJobs.length ? (
-              filteredJobs.map((job) => (
+            ) : error ? null : rankedJobs.length ? (
+              rankedJobs.map(({ job, match }) => (
                 <article className="tracked-job-card" key={job.id}>
                   <div className="tracked-job-main">
                     <div className="tracked-job-title-row">
