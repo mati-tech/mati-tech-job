@@ -1,0 +1,168 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "../actions";
+import { addTrackedJob, deleteTrackedJob, updateTrackedJobStatus } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+type SearchParams = Promise<{ q?: string; status?: string; saved?: string; error?: string }>;
+const STATUSES = ["saved", "applied", "interviewing", "offer", "rejected", "withdrawn"] as const;
+const STATUS_LABELS: Record<string, string> = {
+  saved: "Saved",
+  applied: "Applied",
+  interviewing: "Interviewing",
+  offer: "Offer",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
+};
+
+function dateLabel(value: string) {
+  return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export default async function JobsPage({ searchParams }: { searchParams: SearchParams }) {
+  const supabase = await createClient();
+  const [{ data: authData, error: authError }, params] = await Promise.all([
+    supabase.auth.getClaims(),
+    searchParams,
+  ]);
+  const userId = authData?.claims?.sub;
+  if (authError || typeof userId !== "string" || !userId) redirect("/login");
+
+  const { data, error } = await supabase
+    .from("tracked_jobs")
+    .select("id, title, company, original_url, location, work_mode, status, notes, applied_at, created_at, updated_at")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(200);
+
+  const jobs = data ?? [];
+  const q = (params.q ?? "").trim().toLocaleLowerCase();
+  const selectedStatus = STATUSES.includes(params.status as (typeof STATUSES)[number]) ? params.status : "";
+  const filteredJobs = jobs.filter((job) => {
+    const matchesQuery = !q || [job.title, job.company, job.location ?? ""].some((value) => value.toLocaleLowerCase().includes(q));
+    return matchesQuery && (!selectedStatus || job.status === selectedStatus);
+  });
+  const counts = Object.fromEntries(STATUSES.map((status) => [status, jobs.filter((job) => job.status === status).length]));
+  const savedMessages: Record<string, string> = {
+    added: "Job saved to your tracker.",
+    updated: "Application status updated.",
+    deleted: "Job removed from your tracker.",
+  };
+  const errorMessages: Record<string, string> = {
+    invalid: "Check the required fields and try again.",
+    duplicate: "That job link is already in your tracker.",
+    save: "The job could not be saved. Please try again.",
+    update: "The status could not be updated.",
+    delete: "The job could not be deleted.",
+  };
+
+  return (
+    <main className="account-page profile-page jobs-page">
+      <header className="account-header">
+        <Link className="brand" href="/">
+          <span className="brand-mark">M</span>
+          <span>Mati-Tech <b>Jobs</b></span>
+        </Link>
+        <div className="profile-header-actions">
+          <Link className="secondary-button" href="/dashboard">Profile</Link>
+          <form action={signOut}>
+            <button className="secondary-button signout-button" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+
+      <div className="profile-content jobs-content">
+        <div className="profile-intro">
+          <div className="eyebrow">YOUR PRIVATE WORKSPACE</div>
+          <h1>Your job <span>tracker.</span></h1>
+          <p>Save opportunities from anywhere, keep the original listing close, and track each application from first look to outcome.</p>
+        </div>
+
+        {params.saved && savedMessages[params.saved] ? <p className="profile-alert success" role="status">{savedMessages[params.saved]}</p> : null}
+        {params.error && errorMessages[params.error] ? <p className="profile-alert error" role="alert">{errorMessages[params.error]}</p> : null}
+        {error ? <p className="profile-alert error" role="alert">Your jobs could not be loaded. Refresh to try again.</p> : null}
+
+        <section className="jobs-stats" aria-label="Application summary">
+          <div><strong>{jobs.length}</strong><span>Total tracked</span></div>
+          <div><strong>{counts.saved}</strong><span>Saved</span></div>
+          <div><strong>{counts.applied}</strong><span>Applied</span></div>
+          <div><strong>{counts.interviewing}</strong><span>Interviewing</span></div>
+          <div><strong>{counts.offer}</strong><span>Offers</span></div>
+        </section>
+
+        <section className="profile-section jobs-add-section">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">01 / CAPTURE AN OPPORTUNITY</div>
+              <h2>Add a job</h2>
+              <p>Paste a vacancy link and save the details you want to track. Automatic job discovery comes next.</p>
+            </div>
+          </div>
+          <form action={addTrackedJob} className="profile-form">
+            <div className="profile-field-grid">
+              <label className="profile-field"><span>Job title *</span><input name="title" required maxLength={180} placeholder="e.g. Backend Engineer" /></label>
+              <label className="profile-field"><span>Company *</span><input name="company" required maxLength={180} placeholder="e.g. Example Technologies" /></label>
+              <label className="profile-field profile-field-wide"><span>Original job URL *</span><input name="original_url" required type="url" maxLength={2048} placeholder="https://company.com/careers/job..." /></label>
+              <label className="profile-field"><span>Location</span><input name="location" maxLength={180} placeholder="e.g. London, UK / Remote" /></label>
+              <label className="profile-field"><span>Work mode</span><select name="work_mode" defaultValue=""><option value="">Not specified</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select></label>
+              <label className="profile-field profile-field-wide"><span>Notes (optional)</span><textarea name="notes" rows={3} maxLength={4000} placeholder="Salary range, key requirements, referral contact, or anything to remember." /></label>
+            </div>
+            <div className="profile-form-footer">
+              <span>Only jobs you add are stored in your private tracker.</span>
+              <button className="primary-button" type="submit">＋ Save job</button>
+            </div>
+          </form>
+        </section>
+
+        <section className="jobs-list-section">
+          <div className="profile-section-heading">
+            <div><div className="eyebrow">02 / YOUR PIPELINE</div><h2>Tracked opportunities</h2><p>Update the status as you move through each application.</p></div>
+          </div>
+          <form className="jobs-filter-form" method="get">
+            <label className="profile-field"><span>Search</span><input name="q" defaultValue={params.q ?? ""} placeholder="Role, company or location" /></label>
+            <label className="profile-field"><span>Status</span><select name="status" defaultValue={selectedStatus}><option value="">All statuses</option>{STATUSES.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label>
+            <button className="secondary-button" type="submit">Filter</button>
+            {(q || selectedStatus) ? <Link className="secondary-button" href="/dashboard/jobs">Clear</Link> : null}
+          </form>
+
+          <div className="tracked-job-list">
+            {filteredJobs.length ? filteredJobs.map((job) => (
+              <article className="tracked-job-card" key={job.id}>
+                <div className="tracked-job-main">
+                  <div className="tracked-job-title-row">
+                    <h3>{job.title}</h3>
+                    <span className={"tracked-job-status status-" + job.status}>{STATUS_LABELS[job.status] ?? job.status}</span>
+                  </div>
+                  <p className="tracked-job-company">{job.company}{job.location ? " · " + job.location : ""}{job.work_mode ? " · " + job.work_mode : ""}</p>
+                  {job.notes ? <p className="tracked-job-notes">{job.notes}</p> : null}
+                  <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
+                  <a className="tracked-job-link" href={job.original_url} target="_blank" rel="noopener noreferrer">Open original listing ↗</a>
+                </div>
+                <div className="tracked-job-actions">
+                  <form action={updateTrackedJobStatus}>
+                    <input type="hidden" name="job_id" value={job.id} />
+                    <label className="profile-field"><span>Update status</span><select name="status" defaultValue={job.status}>{STATUSES.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label>
+                    <button className="secondary-button" type="submit">Update</button>
+                  </form>
+                  <form action={deleteTrackedJob}>
+                    <input type="hidden" name="job_id" value={job.id} />
+                    <button className="tracked-job-delete" type="submit">Remove</button>
+                  </form>
+                </div>
+              </article>
+            )) : (
+              <div className="profile-empty-state">
+                <strong>{jobs.length ? "No jobs match these filters" : "Your tracker is ready"}</strong>
+                <span>{jobs.length ? "Try another search or clear the filters." : "Add the first opportunity above. Your saved roles and application progress will appear here."}</span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <footer className="profile-footer"><span>Job records are protected by user-scoped database policies.</span><Link href="/dashboard">Back to profile</Link></footer>
+      </div>
+    </main>
+  );
+}

@@ -345,14 +345,14 @@ Append a dated entry for every review. Do not erase previous results.
 - **Evidence:** [PR #4](https://github.com/mati-tech/mati-tech-job/pull/4); files include `apps/web/src/app/dashboard/page.tsx`, `apps/web/src/app/dashboard/profile-actions.ts` and `apps/web/src/app/globals.css`.
 - **Verification limitation:** Workflow lookup for merge commit returned no runs. No hosted browser test was executed. Verify profile save, preferences save, fact create/delete, validation, sign-out and cross-account isolation using disposable staging accounts.
 
-### DEP-001 — Hosted development preview not provisioned
+### DEP-001 — Hosted development preview
 - **Type:** Deployment / Operations
 - **Severity:** Medium
-- **Status:** Open — awaiting cost approval and deployment configuration
-- **Observed state:** Render workspace contains no service for `mati-tech-job`; repository Blueprint describes Next.js and FastAPI services.
-- **Risk:** No public hosted URL until services are provisioned, environment variables configured and health checks pass.
-- **Cost note:** Blueprint specifies paid Starter plans. Do not apply resources or incur recurring costs until the owner explicitly approves after reviewing the plan.
-- **Next action:** Produce a Render plan, disclose resources/costs and missing manual variables, then apply only after approval.
+- **Status:** Provisioned on Render free tier; monitor availability and free-tier limits
+- **Observed state:** Frontend and API services are provisioned. Frontend URL: https://mati-tech-jobs-web-4brd.onrender.com. The authentication callback redirect fix is deployed.
+- **Risk:** Free-tier services may sleep or have resource/availability limits; this is a development preview, not a production-readiness claim.
+- **Cost note:** Both services were configured on the free tier; usage and plan changes should be reviewed before any upgrade.
+- **Next action:** Keep deployment documentation current, verify service health during feature releases, and obtain explicit approval before paid upgrades or production changes.
 
 ### Review entry — 2026-12-18
 - **Commit / deployment tested:** PR #4 merge commit `669f2d834e9bb45a8a18cb0c55cf88abab145dd1`; no hosted deployment.
@@ -360,3 +360,35 @@ Append a dated entry for every review. Do not erase previous results.
 - **Tests:** Workflow lookup returned no runs for the merge commit; no local execution or browser test was performed.
 - **Summary:** P4 implementation merged; runtime acceptance and deployment remain unverified.
 - **Next actions:** Fresh CI, browser smoke tests, private CV Storage, then cost-reviewed staging deployment.
+
+
+## 11. P5 — Personal job tracker implementation review (2026-12-19)
+
+### P5-001 — Manual job capture and application pipeline
+- **Type:** Enhancement
+- **Severity:** High
+- **Status:** Implemented in pending PR #10 — needs CI and runtime verification
+- **Phase / area:** P5 — Job discovery and application tracking
+- **Scope:** Add private job records with title, company, original URL, location, work mode, notes and status; provide owner-only CRUD, URL deduplication, filters and summary counts.
+- **Security design:** user_id is derived from verified Supabase claims in server actions; RLS enforces row ownership; client grants do not permit changing user_id; anonymous access is denied.
+- **Files:** apps/web/src/app/dashboard/jobs/page.tsx, apps/web/src/app/dashboard/jobs/actions.ts, supabase/migrations/20261219090000_tracked_jobs.sql, supabase/tests/profile_rls.test.sql, apps/web/src/app/globals.css.
+- **PR:** https://github.com/mati-tech/mati-tech-job/pull/10
+- **Verification outstanding:** GitHub Actions typecheck/build/API/database tests; local migration reset and pgTAP; browser smoke test for add/filter/status/delete.
+- **Limitations:** Manual job capture only; automatic discovery, source compliance review, matching and status history are not part of this increment.
+
+
+### Review entry — 2026-12-19 (PR #10 database test correction)
+- **Commit reviewed:** `cfbbc783c15f051fb9ead25ac11a2f0165c2b3fd` failed the pgTAP workflow because eight SQL test arguments had malformed dollar-quote delimiters; the migration itself applied successfully in the isolated CI Supabase stack.
+- **Correction:** Replaced the malformed delimiters with explicit `$q$...$q$` tags in all eight affected test arguments. The assertion count remains 36 and matches `plan(36)`.
+- **Current commit:** `504739566cabafe2b475b6e522d24c852982ac5c`.
+- **Verification status:** Fresh push and pull-request workflows have been queued/running; no pass is claimed yet. Frontend typecheck/build and API tests passed on the immediately preceding commit, but must be rerun on the latest commit.
+- **Release boundary:** PR #10 remains a draft and is not merged. The tracked_jobs migration has not been applied to hosted Supabase.
+
+
+### Review entry — 2026-12-19 (PR #10 latest-head CI and database verification)
+- **Commit tested:** `fdccc44009a6173b2a48a829c3fea30821a4ccc7`.
+- **PR CI:** run `50433891374` completed successfully; web typecheck/build and API tests both passed.
+- **Database CI:** run `50433891380` completed successfully; isolated Supabase startup, migrations and pgTAP/RLS tests passed. All 36 planned assertions executed.
+- **Review metadata:** PR #10 is still open and draft; no review threads or review submissions were returned by GitHub at this check.
+- **Remaining verification:** Browser smoke tests for adding a job, duplicate URL handling, search/status filters, status update, delete and cross-account isolation. CI uses an isolated local Supabase stack; hosted development Supabase remains unchanged.
+- **Risk/release boundary:** Do not merge or deploy based on CI alone. Keep PR #10 draft until browser acceptance is recorded and owner explicitly approves release.

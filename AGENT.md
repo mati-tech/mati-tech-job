@@ -447,3 +447,39 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 2. Implement private CV Storage with a private bucket, owner-scoped object policies, file validation and expiring authorized downloads.
 3. Add Auth lifecycle tests for public signup/verification, existing-user backfill preservation and Auth-user deletion cascade.
 4. Review Render plan/resources/costs and deploy staging only after explicit approval.
+
+
+## 15. P5 implementation handoff — 2026-12-19
+
+- **Task / phase:** P5 — Personal job inbox and application tracker.
+- **Owner direction:** Prioritize building the product; authentication troubleshooting is deferred. Keep the existing verified-claims checks and RLS intact while the feature is built. Do not remove authentication or make private records public as a shortcut.
+- **Repository inventory confirmed:** Next.js 16.5.3 / React 19.3.1 / TypeScript 5.9.3 frontend; FastAPI 0.168.3 backend with only health and API-root endpoints; Supabase Auth/Postgres with profile, facts and preferences schema; Render frontend/API services already exist. Current profile page is an authenticated server-rendered Supabase page.
+- **Work implemented on feature branch feat/personal-job-tracker:** Added tracked_jobs migration with owner-scoped RLS, status and work-mode constraints, per-user URL deduplication and updated-at trigger; added authenticated server actions for add/status-update/delete; added /dashboard/jobs page with manual capture, summary counts, search/status filters and original listing links; linked profile page to Jobs; added responsive styling; extended pgTAP checks from 25 to 36 assertions.
+- **Files changed:** supabase/migrations/20261219090000_tracked_jobs.sql, supabase/tests/profile_rls.test.sql, apps/web/src/app/dashboard/jobs/actions.ts, apps/web/src/app/dashboard/jobs/page.tsx, apps/web/src/app/dashboard/page.tsx, apps/web/src/app/globals.css.
+- **Tests/checks run:** Reviewed migration/action/page code; verified the pgTAP assertion count matches plan(36). No local build, PostgreSQL migration, pgTAP execution or browser E2E has been run in this session. CI must verify before merge.
+- **PR:** #10 — https://github.com/mati-tech/mati-tech-job/pull/10 (draft / pending checks).
+- **Known limitations:** Jobs are added manually; no external connector or automated ingestion is included. Status updates track the current state, not a full status-history audit. Authentication remains required because the deployed preview is publicly reachable and contains private user data; no unauthenticated bypass has been added.
+- **Next task:** Run CI and fix all failures; verify local Supabase migration/pgTAP. After PR review/merge, deploy only with explicit owner approval. Then implement permitted job-source discovery and explainable matching.
+
+
+## 16. Current verified handoff — 2026-12-19 (authoritative over older deployment notes)
+
+- **Authentication:** Owner confirmed login works. The callback redirect fix from commit `c89be43ea0987a626238bd051dae7152070971f5` is deployed to the Render development frontend.
+- **Deployment:** Render frontend and API services are provisioned on the free tier. Frontend URL: https://mati-tech-jobs-web-4brd.onrender.com. Treat this as a development preview; free-tier sleep/resource limits apply. Older notes above saying no Render services exist are historical and superseded.
+- **PR #10:** https://github.com/mati-tech/mati-tech-job/pull/10 remains open and draft. Latest feature commit before this documentation update: `504739566cabafe2b475b6e522d24c852982ac5c`. It contains the private manual job tracker and its migration; no automatic job ingestion is implemented.
+- **Database test correction:** The pgTAP test file now uses explicit `$q$...$q$` tags for the eight affected SQL arguments. The suite has 36 assertions and `plan(36)`. An earlier CI run failed due to malformed delimiters; the migration itself applied in the isolated CI Supabase stack. Fresh CI/database workflows must pass on the final PR head before merge.
+- **Current verification:** CI and database tests were triggered after the SQL correction. Do not describe the latest checks as passed until their exact head SHA has successful conclusions. Browser smoke tests for add, duplicate rejection, filters, status update, delete and cross-user isolation remain outstanding.
+- **Release boundary:** Do not merge PR #10, apply its migration to hosted Supabase, deploy it, or change production resources without explicit owner approval. Continue to keep README.md, supabase/README.md and improvement.md aligned with verified state.
+- **Next task:** Verify fresh workflows on the latest PR head; diagnose and fix any remaining failures; then request owner approval before merge/deployment. After the tracker is released, proceed to permitted job-source discovery and explainable matching as a separate reviewed increment.
+
+
+## 17. Latest PR #10 verification handoff — 2026-12-19
+
+- **Verified head:** `fdccc44009a6173b2a48a829c3fea30821a4ccc7` on `feat/personal-job-tracker`.
+- **PR state:** #10 remains open and draft; not merged.
+- **CI run:** PR CI run `50433891374` completed successfully. Web typecheck and production build passed; API pytest passed.
+- **Database run:** `50433891380` completed successfully. Local Supabase startup, migration application and pgTAP/RLS tests all passed. The 36-assertion suite ran successfully.
+- **Review status:** No GitHub review threads or review submissions were present at the time of this check.
+- **Remaining acceptance work:** Browser smoke test add, duplicate URL rejection, search/status filters, status update, delete, and two-account isolation in the deployed preview. CI database tests are isolated and do not apply the migration to hosted Supabase.
+- **Release boundary:** Do not merge, apply the migration to hosted Supabase, or deploy without explicit owner approval.
+- **Next task:** Complete browser acceptance on a safe test environment; then present findings and request explicit approval for the release step.

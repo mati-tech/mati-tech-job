@@ -1,0 +1,109 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+const STATUSES = ["saved", "applied", "interviewing", "offer", "rejected", "withdrawn"] as const;
+type JobStatus = (typeof STATUSES)[number];
+
+async function getUserContext() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+
+  if (error || typeof userId !== "string" || !userId) redirect("/login");
+  return { supabase, userId };
+}
+
+function field(formData: FormData, name: string) {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function safeJobUrl(value: string) {
+  try {
+    const url = new URL(value);
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+export async function addTrackedJob(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const title = field(formData, "title");
+  const company = field(formData, "company");
+  const originalUrl = safeJobUrl(field(formData, "original_url"));
+  const location = field(formData, "location");
+  const workMode = field(formData, "work_mode");
+  const notes = field(formData, "notes");
+
+  if (
+    !title || title.length > 180 ||
+    !company || company.length > 180 ||
+    !originalUrl || originalUrl.length > 2048 ||
+    location.length > 180 ||
+    notes.length > 4000 ||
+    (workMode && !["remote", "hybrid", "onsite"].includes(workMode))
+  ) {
+    redirect("/dashboard/jobs?error=invalid");
+  }
+
+  const { error } = await supabase.from("tracked_jobs").insert({
+    user_id: userId,
+    title,
+    company,
+    original_url: originalUrl,
+    location: location || null,
+    work_mode: workMode || null,
+    notes: notes || null,
+    status: "saved",
+  });
+
+  if (error?.code === "23505") redirect("/dashboard/jobs?error=duplicate");
+  if (error) redirect("/dashboard/jobs?error=save");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=added");
+}
+
+export async function updateTrackedJobStatus(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const id = field(formData, "job_id");
+  const status = field(formData, "status");
+
+  if (!id || !STATUSES.includes(status as JobStatus)) {
+    redirect("/dashboard/jobs?error=invalid");
+  }
+
+  const { error } = await supabase
+    .from("tracked_jobs")
+    .update({
+      status,
+      ...(status === "applied" ? { applied_at: new Date().toISOString() } : {}),
+    })
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (error) redirect("/dashboard/jobs?error=update");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=updated");
+}
+
+export async function deleteTrackedJob(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const id = field(formData, "job_id");
+  if (!id) redirect("/dashboard/jobs?error=invalid");
+
+  const { error } = await supabase
+    .from("tracked_jobs")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (error) redirect("/dashboard/jobs?error=delete");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=deleted");
+}

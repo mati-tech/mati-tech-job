@@ -59,3 +59,15 @@ supabase test db
 The `Database tests` workflow starts an isolated local Supabase stack, reapplies every migration from an empty database, and runs the pgTAP suite on pushes and pull requests. These tests do not connect to the hosted development or production project.
 
 The current suite exercises the signup database trigger by inserting test Auth users directly into the local `auth.users` table. It does not yet perform a public Auth HTTP signup, nor does it cover backfill preservation or Auth-user deletion cascade. The database workflow passed for the merged profile-schema PR. Keep the remaining Auth lifecycle cases as explicit follow-up release gates until covered.
+
+
+## P5 — Personal job tracker (pending PR #10)
+
+The proposed 20261219090000_tracked_jobs.sql migration adds tracked_jobs with per-user ownership, validated statuses, safe URL uniqueness per user, and RLS policies for owner-only CRUD. Authenticated users cannot set another user's user_id; anonymous access is denied. The pgTAP suite is extended to exercise two-user isolation, status updates, duplicate URL rejection, invalid status rejection and anonymous denial.
+
+This migration is committed on the feature branch only. It has not been applied to the hosted Supabase project. Apply it to an isolated local database through the CI migration workflow first; do not manually apply it to the hosted project without explicit approval.
+
+
+### P5 CI verification update — 2026-12-19
+
+The latest PR #10 head `fdccc44009a6173b2a48a829c3fea30821a4ccc7` passed the GitHub Actions Database tests workflow (`50433891380`). The workflow successfully started an isolated local Supabase stack, applied all repository migrations, and ran the pgTAP/RLS suite with 36 assertions. This is CI evidence only: the `tracked_jobs` migration has not been applied to the hosted Supabase project. Browser-level acceptance and explicit release approval remain outstanding.
