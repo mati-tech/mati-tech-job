@@ -38,6 +38,22 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     .limit(200);
 
   const jobs = data ?? [];
+  const { data: eventData, error: eventsError } = jobs.length
+    ? await supabase
+        .from("tracked_job_events")
+        .select("id, tracked_job_id, from_status, to_status, created_at")
+        .eq("user_id", userId)
+        .in("tracked_job_id", jobs.map((job) => job.id))
+        .order("created_at", { ascending: true })
+        .limit(1000)
+    : { data: [], error: null };
+  const eventsByJob = new Map<string, NonNullable<typeof eventData>>();
+  for (const event of eventData ?? []) {
+    const entries = eventsByJob.get(event.tracked_job_id) ?? [];
+    entries.push(event);
+    eventsByJob.set(event.tracked_job_id, entries);
+  }
+
   const q = (params.q ?? "").trim().toLocaleLowerCase();
   const selectedStatus = STATUSES.includes(params.status as (typeof STATUSES)[number]) ? params.status : "";
   const filteredJobs = jobs.filter((job) => {
@@ -84,6 +100,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         {params.saved && savedMessages[params.saved] ? <p className="profile-alert success" role="status">{savedMessages[params.saved]}</p> : null}
         {params.error && errorMessages[params.error] ? <p className="profile-alert error" role="alert">{errorMessages[params.error]}</p> : null}
         {error ? <p className="profile-alert error" role="alert">Your jobs could not be loaded. Refresh to try again.</p> : null}
+        {eventsError ? <p className="profile-alert error" role="alert">Application history could not be loaded. Your current job statuses are still available.</p> : null}
 
         <section className="jobs-stats" aria-label="Application summary">
           <div><strong>{jobs.length}</strong><span>Total tracked</span></div>
@@ -139,6 +156,16 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                   <p className="tracked-job-company">{job.company}{job.location ? " · " + job.location : ""}{job.work_mode ? " · " + job.work_mode : ""}</p>
                   {job.notes ? <p className="tracked-job-notes">{job.notes}</p> : null}
                   <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
+                  {history.length ? (
+                    <ol className="tracked-job-history" aria-label="Application status history">
+                      {history.map((event) => (
+                        <li key={event.id}>
+                          <span>{event.from_status ? STATUS_LABELS[event.from_status] + " → " + STATUS_LABELS[event.to_status] : "Added as " + STATUS_LABELS[event.to_status]}</span>
+                          <time dateTime={event.created_at}>{dateLabel(event.created_at)}</time>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
                   <a className="tracked-job-link" href={job.original_url} target="_blank" rel="noopener noreferrer">Open original listing ↗</a>
                 </div>
                 <div className="tracked-job-actions">
