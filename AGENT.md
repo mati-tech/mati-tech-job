@@ -219,7 +219,7 @@ Status values:
 - The hosted discovery migration remains unapplied; that is a separate owner-approved operation.
 
 ### T-01 — Reproducible builds and linting · `Next`
-- Generate and commit `apps/web/package-lock.json`. Use `npm ci` in `ci.yml` and in the `render.yaml` `buildCommand`.
+- [x] Generated `apps/web/package-lock.json` on a GitHub Actions runner. `ci.yml` and Render build use `npm ci`.
 - Add ESLint (flat config with `eslint-config-next`) and an `npm run lint` script.
 - Add `ruff` to the API dev deps, with `ruff check .` and `ruff format --check .`.
 - Add both lint steps to `ci.yml`. Fix what they report without changing behaviour.
