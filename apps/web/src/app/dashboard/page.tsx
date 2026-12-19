@@ -105,6 +105,7 @@ export default async function DashboardPage({
         <div className="profile-header-actions">
           <Link className="secondary-button" href="/dashboard/discover">Discover</Link>
           <Link className="secondary-button" href="/dashboard/jobs">Jobs</Link>
+          <Link className="secondary-button" href="/dashboard/cv">CV library</Link>
           <form action={signOut}>
             <button className="secondary-button signout-button" type="submit">Sign out</button>
           </form>
