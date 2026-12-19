@@ -68,7 +68,8 @@ test("signup sends a local confirmation email and confirmation opens the workspa
 
   let confirmationUrl = "";
   await expect.poll(async () => {
-    const response = await request.get(`${inboxUrl}/api/v1/mail/${encodeURIComponent(email)}`);
+    const mailbox = email.split("@")[0];
+    const response = await request.get(`${inboxUrl}/api/v1/mail/${encodeURIComponent(mailbox)}`);
     if (!response.ok()) return "";
     const messages = await response.json() as Array<{ html?: string; text?: string }>;
     const message = messages.at(-1);
