@@ -1,59 +1,38 @@
 # Job discovery source layer
 
-This first connector milestone adds a provider-neutral, server-side read layer for
-employer career boards. It deliberately does not scrape arbitrary websites, use
-logged-in sessions, submit applications, or assume that public visibility grants
-commercial redistribution rights.
+This server-side discovery layer uses official ATS read endpoints and a vetted employer-board registry. It deliberately does not scrape arbitrary websites, use logged-in sessions, submit applications, or assume public visibility grants commercial redistribution rights.
 
 ## Implemented read connectors
 
 - **Greenhouse** — public Job Board API; one configured employer board token per request.
 - **Lever** — public Postings API; supports global and EU API hosts and paged reads.
 
-Board identifiers must be entered into the vetted employer registry from an employer's
-official careers page. Each registry record stores the employer careers URL, evidence
-URL, discovery method, discovery/verification timestamps, reviewer and access/reuse
-decision. A board is fetchable only after both its identity and access/reuse approval
-are recorded. The registry starts empty; no employer is silently treated as approved.
+Board identifiers must be entered into the vetted employer registry from an employer's official careers page. Each record stores the employer careers URL, evidence URL, discovery method, verification timestamps, reviewer and access/reuse decision. A board is fetchable only after identity and access/reuse approval are recorded. The registry starts empty; no employer is silently treated as approved.
 
-The connectors validate identifiers and returned job URLs, refuse cross-host redirects,
-use bounded timeouts, and normalize results with source IDs, canonical URLs and
-retrieval timestamps.
-
-Example:
-
-```python
-from app.discovery.sources import BoardConfig, fetch_board_jobs
-
-jobs = await fetch_board_jobs(
-    BoardConfig(provider="greenhouse", identifier="example", company="Example Ltd")
-)
-```
+Connectors validate identifiers and returned job URLs, refuse cross-host redirects, use bounded timeouts, and normalize source IDs, canonical URLs and retrieval timestamps.
 
 ## Coverage strategy
 
-The source catalogue tracks the wider provider landscape: ATS career pages, licensed
-aggregators, specialist/remote boards, and country-specific government services.
-Ashby, SmartRecruiters, Workable, Recruitee, Personio and additional providers remain
-permission-review candidates until applicable commercial reuse rights and access
-conditions are verified. Aggregator APIs require credentials and provider agreements
-where applicable. LinkedIn and Indeed must use approved partner access; this project
-will not scrape logged-in pages or bypass access controls.
+The source catalogue tracks ATS career pages, licensed aggregators, specialist/remote boards, and country-specific government services. Ashby, SmartRecruiters, Workable, Recruitee, Personio and additional providers remain permission-review candidates until commercial reuse rights and access conditions are verified. Aggregator APIs require credentials and provider agreements where applicable. LinkedIn and Indeed must use approved partner access; this project will not scrape logged-in pages or bypass access controls.
 
-Public ATS endpoints are generally **per employer**, not global search endpoints.
-Therefore, broad coverage also needs a vetted employer-board directory and licensed
-aggregator feeds. A connector alone cannot discover every employer's board.
+Public ATS endpoints are generally **per employer**, not global search endpoints. Broad coverage therefore also needs a vetted employer-board directory and licensed aggregator feeds. A connector alone cannot discover every employer's board.
 
-## Scheduling and persistence boundary
+## One-shot ingestion worker
 
-This milestone adds the registry model and validation, not a hosted directory or a
-running discovery service. It does not yet run a scheduled scan, write listings to
-shared storage, or add a Render Cron service. Those require:
-1. A reviewed source/board registry and provider permission metadata.
-2. A durable ingestion schema with idempotency and source provenance.
-3. A worker that persists normalized listings and marks stale listings safely.
-4. A daily Render Cron schedule with monitoring and a kill switch.
+The worker reads only employer boards whose source and board records are enabled and explicitly approved, including the commercial-use flag. It uses the Supabase service role exclusively from the worker process; never expose this key to browser code.
 
-No hosted database migration, paid provider subscription, or deployment is included
-in this branch. Daily discovery is the intended default after the persistence and
-worker stages are reviewed.
+Run one pass from `apps/api` after the discovered-jobs migration is present:
+
+```bash
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co \\
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY \\
+python -m app.discovery.worker
+```
+
+Optional `DISCOVERY_STALE_AFTER_DAYS` defaults to 14. A successful board fetch upserts listings on `(source_id, external_job_id)`, refreshes last-seen/retrieved timestamps, and ages old listings to stale. A failed fetch is recorded and does not change that board's existing listing lifecycle. Source retention metadata is applied as an expiry date. The worker exits non-zero if any board scan fails so a scheduler can alert on partial failure.
+
+The process is one-shot and is suitable for a later daily scheduler, but no Render Cron service is created or activated by this code change. The worker is not run against hosted Supabase as part of CI.
+
+## Release boundary
+
+The worker requires the PR #14 migration to be merged and applied to the intended environment, and approved source/board records to be populated. This increment does not apply hosted migrations, populate the registry, create scheduled services, buy provider access, or deploy anything. Daily discovery remains an intended operational default only after the owner separately approves activation.
