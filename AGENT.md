@@ -33,9 +33,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
-| CV storage | 🟡 security hardening in progress (T-09 follow-up branch). Upload/delete/download IDs now require canonical UUIDv4 format. Account-wide Storage cleanup, export, retention, malware scanning, browser E2E and service-role env verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
+| CV storage | 🟡 implementation, UUIDv4 validation and two-user browser lifecycle tests merged (PRs #24, #29, #30). Account-wide Storage cleanup, export/retention decisions, malware scanning and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
-| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21); web ESLint, Node unit tests, typecheck/build, API Ruff/pytest and DB CI are enforced. Playwright E2E is in progress in PR #28; its first end-to-end CI run is still pending. | `apps/web/package-lock.json`, `apps/web/src/lib/matching.test.mjs`, `apps/api/pyproject.toml` |
+| Reproducible installs, lint and browser tests | ✅ merged to `main` (PRs #21, #28, #30); web ESLint/unit/typecheck/build, API Ruff/pytest, local-Supabase Playwright and DB migration/RLS workflows pass. | `apps/web/package-lock.json`, `apps/web/tests/e2e/app.spec.ts`, `.github/workflows/ci.yml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
@@ -44,9 +44,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | PR | Status | Action |
 |---|---|---|
 | #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; close after confirming no unique work remains |
-| #28 Playwright E2E (T-11) | Open; browser and CI suite in progress; initial typecheck issue fixed, latest workflows pending | Review final web/API/DB and browser workflow results before merge |
+| — | No open PR is currently tracked here. Check GitHub before starting a task. | — |
 
-**Rough progress estimate:** not re-estimated; avoid relying on the previous 35–40% estimate. Foundation, profile, tracker, discovery UI and CV library implementation are on `main`; live discovery, browser E2E, remaining CV privacy controls and application assistance are incomplete.
+**Rough progress estimate:** not re-estimated; avoid relying on the previous 35–40% estimate. Foundation, profile, tracker, discovery UI, baseline matching, CV library and core browser E2E are on `main`; live discovery, remaining CV privacy controls and application assistance are incomplete.
 
 > Naming note: older PR titles and logs used conflicting phase labels ("P4 profile UI", "P5 tracker", "P6 discovery"). Ignore them. Use the **task IDs in §8** from now on.
 
@@ -178,7 +178,7 @@ Target stack additions **not yet installed** (add them only when a task needs th
 1. **Pick a task** from §8: the first `Next` item that no open PR already covers. One task per PR.
 2. **Branch** from an up-to-date `main`: `feat/T-XX-short-slug`, `fix/…`, `docs/…`. Avoid stacked PRs unless the owner asks for them.
 3. **Commits:** Conventional Commits (`feat(web): …`, `fix(db): …`, `test(api): …`, `docs: …`).
-4. **Tests:** add or update tests for every behaviour change (pytest / pgTAP, plus Playwright once T-11 is merged). Run what you can locally.
+4. **Tests:** add or update tests for every behaviour change (pytest / pgTAP, plus Playwright). Run what you can locally.
 5. **PR description** (this replaces the old activity log):
    ```md
    ## Task
@@ -275,7 +275,7 @@ Status values:
 - Show a compact timeline per job on `/dashboard/jobs`.
 - **Accept:** pgTAP covers the trigger, isolation, and the absence of client insert/update/delete on events.
 
-### T-09 — Private CV storage · `In progress (implementation PR #24; security hardening follow-up)`
+### T-09 — Private CV storage · `In progress (PRs #24, #29, #30; release gates remain)`
 - Private `cv-documents` bucket (5 MiB, PDF/DOC/DOCX allowlist), owner-scoped object paths and `cv_documents` metadata.
 - Server Actions validate extension, MIME declaration, size and magic bytes, then write through a server-only service-role client; browser roles have read-only metadata and no direct Storage write policies.
 - Unique UUID paths with upsert disabled; owner-checked downloads use 60-second signed URLs.
@@ -289,7 +289,7 @@ Status values:
 - Node's native test runner covers all-unknown, partial-data, mismatch, ambiguous-location and conservative-seniority cases.
 - **Accept:** unit tests cover unknown and known evidence without inventing a positive match.
 
-### T-11 — End-to-end smoke tests · `In progress (PR #28)`
+### T-11 — End-to-end smoke tests · `Done (PRs #28, #30)`
 - Playwright CI job uses local Supabase and `next start`; no hosted project or data is touched.
 - Browser coverage includes unauthenticated redirect, email-confirmed signup, profile save, sign-out/session protection, tracker add/duplicate/search/status/delete, and two-account profile/tracker isolation.
 - The app typecheck excludes the Playwright config; a separate E2E TypeScript config checks the browser suite after installing Playwright in CI.
