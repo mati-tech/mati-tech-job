@@ -31,11 +31,11 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12) | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migration **not** applied to the hosted DB. Registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migration `20261219040000` |
 | Scheduled discovery | ❌ none active | — |
-| Discover UI for shared listings | 🟡 implemented on branch `feat/T-04-discover-page`; CI and browser verification pending. Hosted discovery migration remains unapplied. | `src/app/dashboard/discover/*`, migration `20261219050000` |
+| Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted discovery migrations remain unapplied to hosted Supabase. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ❌ not built | — |
 | CV storage | ❌ not on `main` (stale draft PR #5) | — |
 | AI drafting, application materials, submission | ❌ not built | — |
-| Lint / formatting / frontend tests / E2E | 🟡 T-01 in progress: npm lockfile, ESLint and Ruff added on branch; CI verification pending | `apps/web/package-lock.json`, `eslint.config.mjs`, `pyproject.toml` |
+| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21; web ESLint/typecheck/build, API Ruff/pytest, DB CI green). Vitest and Playwright remain absent. | `apps/web/package-lock.json`, `eslint.config.mjs`, `apps/api/pyproject.toml` |
 | Hosting | 🟡 Render **free** web services (web + API) as a dev preview. Supabase project `mati-tech-job-dev` (Frankfurt). No production. Whether the latest `main` is deployed is unverified; check Render before claiming it. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, but only serves `/health` and `/api/v1`. The web app talks to Supabase directly. | `apps/api/app/main.py` |
 
@@ -60,7 +60,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 apps/web/                      Next.js App Router (server components + server actions)
   proxy.ts                     session refresh on every request (Next 16 "proxy" = middleware)
   src/lib/supabase/            server.ts (cookies), client.ts (browser), proxy.ts (updateSession)
-  src/app/page.tsx             landing page (currently shows illustrative sample jobs; see UX-001)
+  src/app/page.tsx             honest product landing page (PR #20)\n  src/app/dashboard/discover/  approved shared listings and save-to-tracker (PR #22)
   src/app/login/               sign-in / sign-up server actions
   src/app/auth/callback/       email-confirmation code exchange
   src/app/dashboard/           profile page + profile-actions.ts, actions.ts (sign-out)
@@ -129,7 +129,7 @@ Tables (all in `public`):
 | `job_sources`, `employer_boards` (PR #16) | service | none |
 | `discovered_jobs` (PR #16) | service | `select` for authenticated users, only on rows that are published, redistributable, active and unexpired |
 
-Target stack additions **not yet installed** (add them only when a task needs them): Vitest, Playwright, ESLint, Ruff, shadcn/ui, TanStack Query, Zod. Do not add a paid service, Redis, or a new hosting resource without owner approval.
+Target stack additions **not yet installed** (add them only when a task needs them): Vitest, Playwright, shadcn/ui, TanStack Query, Zod. ESLint and Ruff are installed. Do not add a paid service, Redis, or a new hosting resource without owner approval.
 
 ## 6. Hard rules
 
@@ -213,30 +213,30 @@ Status values:
 - `Blocked`: needs the owner or another task.
 - `Later`: do not start yet.
 
-### T-00 — Close superseded ingestion PRs · `Next (owner cleanup)`
+### T-00 — Close superseded ingestion PRs · `Done`
 - PR #16 is merged to `main`; its registry, storage and worker are now the active implementation.
-- Close draft PRs #6 and #11 as superseded. Reuse useful ideas from #11 only when implementing T-04/T-05.
+- Draft PRs #6 and #11 are closed as superseded.
 - The hosted discovery migration remains unapplied; that is a separate owner-approved operation.
 
-### T-01 — Reproducible builds and linting · `Next`
+### T-01 — Reproducible builds and linting · `Done (PR #21)`
 - [x] Generated `apps/web/package-lock.json` on a GitHub Actions runner. `ci.yml` and Render build use `npm ci`.
 - [x] Added ESLint flat config with `eslint-config-next` and an `npm run lint` script.
 - [x] Added Ruff to API dev dependencies and configured `ruff check .` / `ruff format --check .`.
-- [x] Added web and API lint steps to `ci.yml`; CI will identify any formatting or lint fixes still needed.
+- [x] Added web and API lint steps to `ci.yml`; final web, API and database CI passed on the merged PR.
 - **Accept:** lockfile committed; CI runs lint for web and api and is green; README commands updated.
 
-### T-02 — Auth lifecycle database tests · `Next`
+### T-02 — Auth lifecycle database tests · `Done (existing pgTAP coverage; CI green)`
 - Add pgTAP cases for two behaviours:
   - Deleting an `auth.users` row removes that user's profile, facts, preferences and tracked jobs.
   - Re-running the profile backfill insert does not overwrite an existing `display_name`.
 - **Accept:** tests pass in `db-tests.yml`; `P3-SCHEMA-001` updated in `improvement.md`.
 
-### T-03 — Honest landing page · `Next`
+### T-03 — Honest landing page · `Done (PR #20)`
 - On `/`, replace the sample vacancies and invented match percentages with a product explanation and Sign in / Create account calls to action. No fabricated job or score anywhere public.
 - Keep `/` returning 200 (Render health check). No horizontal overflow at 360 px.
 - **Accept:** closes UX-001.
 
-### T-04 — Discover page for shared listings · `In progress`
+### T-04 — Discover page for shared listings · `Done (PR #22; browser acceptance follow-up)`
 - Implemented `/dashboard/discover` page, server-rendered from `discovered_jobs` (RLS already filters the rows). It includes:
   - search by title, company or location, plus a workplace filter;
   - "posted / last seen" freshness;
@@ -247,7 +247,7 @@ Status values:
   - The ingestion worker writes the provider label. A server action re-reads the listing through RLS and copies its title, company, URL and location into the current user’s tracker. Existing URL uniqueness handles duplicates.
 - Render descriptions as plain text (strip tags), per rule 4.
 - Add nav links from the profile and jobs pages. Old PR #11 has a draft page to borrow from.
-- pgTAP now covers source-label visibility and saving an allowed listing with its discovery reference. CI and browser checks remain pending.
+- pgTAP covers source-label visibility and saving an allowed listing with its discovery reference; CI and DB workflows passed. Manual narrow-screen and malicious-description browser checks remain open.
 - **Accept:** pgTAP passes; the page works with zero rows and when the migration is absent; no HTML injection is possible.
 
 ### T-05 — Scheduled discovery (prepared, disabled) · `Blocked (T-00, owner)`
@@ -265,7 +265,7 @@ Status values:
 - Approval (`enabled = true`) stays a manual owner action.
 - **Accept:** unit tests; the CLI cannot create an enabled record.
 
-### T-07 — Connector hardening · `Next`
+### T-07 — Connector hardening · `In progress`
 - Lever `workplaceType` (DATA-003): confirm the real values in Lever's docs (for example `on-site` vs `onsite`) and map them correctly. Today anything other than `remote`/`hybrid`/`onsite` becomes `unspecified`.
 - Greenhouse 404 (DATA-004): it currently returns `[]` silently. Surface it as a board error so a mistyped token is visible.
 - Honour `job_sources.rate_limit_per_minute` between requests in the worker.
