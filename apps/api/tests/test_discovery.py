@@ -4,7 +4,7 @@ from app.discovery.worker import normalize_job, plain_text, validate_sources
 def test_validate_sources_requires_explicit_public_api_basis() -> None:
     sources = validate_sources(
         '[{"provider":"greenhouse","board":"example-board","company":"Example",'
-        '"permission_basis":"public_board_api"}]'
+        '"permission_basis":"public_board_api","terms_url":"https://example.test/terms","permission_reviewed_at":"2026-12-19"}]'
     )
     assert sources == [{
         "provider": "greenhouse",
@@ -12,6 +12,8 @@ def test_validate_sources_requires_explicit_public_api_basis() -> None:
         "company": "Example",
         "region": "",
         "permission_basis": "public_board_api",
+        "terms_url": "https://example.test/terms",
+        "permission_reviewed_at": "2026-12-19",
     }]
 
 
@@ -19,9 +21,9 @@ def test_validate_sources_rejects_unapproved_or_unsafe_board_values() -> None:
     import pytest
 
     with pytest.raises(ValueError, match="permission_basis"):
-        validate_sources('[{"provider":"lever","board":"example","company":"Example"}]')
+        validate_sources('[{"provider":"lever","board":"example","company":"Example","permission_basis":"public_board_api","terms_url":"https://example.test/terms","permission_reviewed_at":"2026-12-19"}]')
     with pytest.raises(ValueError, match="Invalid board"):
-        validate_sources('[{"provider":"lever","board":"https://evil.test","company":"Example","permission_basis":"public_board_api"}]')
+        validate_sources('[{"provider":"lever","board":"https://evil.test","company":"Example","permission_basis":"public_board_api","terms_url":"https://example.test/terms","permission_reviewed_at":"2026-12-19"}]')
 
 
 def test_normalize_greenhouse_job_preserves_source_and_public_listing_fields() -> None:
