@@ -19,7 +19,7 @@ export async function GET(
   }
 
   const { id } = await context.params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     return NextResponse.json(
       { error: "Document not found" },
       { status: 404, headers: { "Cache-Control": "private, no-store" } },
