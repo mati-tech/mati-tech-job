@@ -43,7 +43,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #24 Private CV library (T-09) | Open; implementation and CI review in progress | Review privacy controls and tests; hosted migration/secret/deploy need separate owner approval |\n| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by #24; leave open until replacement PR is accepted |
+| #26 Explainable matching (T-10) | Open draft; final accuracy fixes and CI evidence recorded | Review baseline ranking and unknown handling |
+| #27 Registry CLI (T-06) | Open draft; final CI running on current head | Review disabled-by-default registry registration and tests |
+| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; leave open until replacement is accepted |
 
 **Rough progress estimate:** about 35–40 % of the MVP in `product_spec.md` §10.
 - Real: foundation, auth, profile, tracking.
