@@ -1,0 +1,180 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Literal
+from urllib.parse import quote
+
+import httpx
+
+
+Provider = Literal["greenhouse", "lever"]
+
+
+@dataclass(frozen=True)
+class BoardConfig:
+    provider: Provider
+    identifier: str
+    company: str | None = None
+    region: Literal["global", "eu"] = "global"
+
+    def __post_init__(self) -> None:
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,120}", self.identifier):
+            raise ValueError("Invalid ATS board identifier")
+
+
+@dataclass(frozen=True)
+class DiscoveredJob:
+    source: str
+    source_job_id: str
+    title: str
+    company: str
+    location: str | None
+    workplace_type: str | None
+    description: str | None
+    canonical_url: str
+    published_at: datetime | None
+    retrieved_at: datetime
+
+
+class SourceFetchError(RuntimeError):
+    """A source could not be queried safely or returned an invalid response."""
+
+
+USER_AGENT = "MatiTechJobDiscovery/0.1 (+https://github.com/mati-tech/mati-tech-job)"
+TIMEOUT = httpx.Timeout(20.0, connect=5.0)
+
+
+def _text(value: Any) -> str | None:
+    if value is None:
+        return None
+    result = str(value).strip()
+    return result or None
+
+
+def _date(value: Any, *, milliseconds: bool = False) -> datetime | None:
+    if value is None:
+        return None
+    try:
+        if isinstance(value, (int, float)):
+            stamp = float(value) / (1000 if milliseconds else 1)
+            return datetime.fromtimestamp(stamp, tz=timezone.utc)
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+def _safe_url(value: Any, allowed_hosts: set[str]) -> str:
+    from urllib.parse import urlparse
+
+    url = _text(value)
+    parsed = urlparse(url or "")
+    if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
+        raise SourceFetchError("Source returned a non-HTTPS or unexpected job URL")
+    return url or ""
+
+
+async def fetch_board_jobs(
+    board: BoardConfig,
+    client: httpx.AsyncClient | None = None,
+) -> list[DiscoveredJob]:
+    """Fetch only public, published listings from an explicitly configured ATS board.
+
+    Board identifiers must come from a vetted employer career-page registry. This
+    function does not discover companies, crawl arbitrary URLs, or submit applications.
+    """
+    owns_client = client is None
+    http = client or httpx.AsyncClient(
+        timeout=TIMEOUT,
+        follow_redirects=False,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    try:
+        if board.provider == "greenhouse":
+            endpoint = (
+                "https://boards-api.greenhouse.io/v1/boards/"
+                f"{quote(board.identifier, safe='')}/jobs"
+            )
+            response = await http.get(endpoint, params={"content": "true"})
+            if response.status_code == 404:
+                return []
+            response.raise_for_status()
+            payload = response.json()
+            items = payload.get("jobs", []) if isinstance(payload, dict) else None
+            if not isinstance(items, list):
+                raise SourceFetchError("Greenhouse returned an unexpected payload")
+            return [_greenhouse_job(item, board) for item in items if isinstance(item, dict)]
+
+        if board.provider == "lever":
+            host = "api.eu.lever.co" if board.region == "eu" else "api.lever.co"
+            endpoint = f"https://{host}/v0/postings/{quote(board.identifier, safe='')}"
+            jobs: list[DiscoveredJob] = []
+            skip = 0
+            while skip < 10_000:
+                response = await http.get(
+                    endpoint,
+                    params={"mode": "json", "skip": skip, "limit": 100},
+                )
+                if response.status_code == 404:
+                    return jobs
+                response.raise_for_status()
+                payload = response.json()
+                if not isinstance(payload, list):
+                    raise SourceFetchError("Lever returned an unexpected payload")
+                for item in payload:
+                    if isinstance(item, dict):
+                        jobs.append(_lever_job(item, board, host))
+                if len(payload) < 100:
+                    break
+                skip += len(payload)
+            return jobs
+
+        raise SourceFetchError("Unsupported job source")
+    except (httpx.HTTPError, ValueError) as exc:
+        raise SourceFetchError(f"{board.provider} source request failed") from exc
+    finally:
+        if owns_client:
+            await http.aclose()
+
+
+def _greenhouse_job(item: dict[str, Any], board: BoardConfig) -> DiscoveredJob:
+    location = item.get("location")
+    location_name = location.get("name") if isinstance(location, dict) else None
+    return DiscoveredJob(
+        source="greenhouse",
+        source_job_id=str(item.get("id", "")),
+        title=_text(item.get("title")) or "Untitled role",
+        company=board.company or _text(item.get("company_name")) or board.identifier,
+        location=_text(location_name),
+        workplace_type=None,
+        description=_text(item.get("content")),
+        canonical_url=_safe_url(
+            item.get("absolute_url"),
+            {"boards.greenhouse.io", "job-boards.greenhouse.io"},
+        ),
+        published_at=_date(item.get("first_published") or item.get("updated_at")),
+        retrieved_at=datetime.now(timezone.utc),
+    )
+
+
+def _lever_job(item: dict[str, Any], board: BoardConfig, api_host: str) -> DiscoveredJob:
+    categories = item.get("categories")
+    categories = categories if isinstance(categories, dict) else {}
+    location = categories.get("location")
+    return DiscoveredJob(
+        source="lever",
+        source_job_id=str(item.get("id", "")),
+        title=_text(item.get("text")) or "Untitled role",
+        company=board.company or board.identifier,
+        location=_text(location),
+        workplace_type=_text(item.get("workplaceType")),
+        description=_text(item.get("descriptionPlain")),
+        canonical_url=_safe_url(
+            item.get("hostedUrl"),
+            {"jobs.lever.co", "jobs.eu.lever.co"},
+        ),
+        published_at=_date(item.get("createdAt"), milliseconds=True),
+        retrieved_at=datetime.now(timezone.utc),
+    )
