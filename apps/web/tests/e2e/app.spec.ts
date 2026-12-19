@@ -191,13 +191,13 @@ test("CV library uploads, downloads, deletes and isolates private documents", as
     buffer: pdfBytes,
   });
   await owner.getByRole("button", { name: "Upload CV" }).click();
-  await expect(owner).toHaveURL(/\\/dashboard\\/cv\\?saved=upload/);
+  await expect(owner).toHaveURL(/\/dashboard\/cv\?saved=upload/);
   await expect(owner.getByRole("status")).toContainText("Your CV was uploaded to private storage.");
   const documentRow = owner.locator(".cv-document-row").filter({ hasText: fileName });
   await expect(documentRow).toBeVisible();
 
   const downloadHref = await documentRow.getByRole("link", { name: "Download" }).getAttribute("href");
-  expect(downloadHref).toMatch(/^\\/api\\/cv\\/[0-9a-f-]+\\/download$/i);
+  expect(downloadHref).toMatch(/^\/api\/cv\/[0-9a-f-]+\/download$/i);
   const deniedForOtherUser = await (async () => {
     await signIn(other, accounts[1].email);
     await other.goto("/dashboard/cv");
@@ -221,7 +221,7 @@ test("CV library uploads, downloads, deletes and isolates private documents", as
 
   await owner.goto("/dashboard/cv");
   await documentRow.getByRole("button", { name: `Delete ${fileName}` }).click();
-  await expect(owner).toHaveURL(/\\/dashboard\\/cv\\?saved=delete/);
+  await expect(owner).toHaveURL(/\/dashboard\/cv\?saved=delete/);
   await expect(owner.getByRole("status")).toContainText("The CV file and its metadata were deleted.");
   await expect(owner.locator(".cv-document-row")).toHaveCount(0);
 
