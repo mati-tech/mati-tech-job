@@ -81,7 +81,8 @@ def normalize_job(provider: str, item: dict[str, Any], source: dict[str, str]) -
         location_obj = item.get("location") or {}
         location = location_obj.get("name") if isinstance(location_obj, dict) else None
         description = plain_text(item.get("content"))
-        published_at = parse_datetime(item.get("updated_at"))
+        # Greenhouse exposes updated_at, not a reliable original publication date.
+        published_at = None
         employment_type = None
         department = None
     elif provider == "lever":
@@ -206,8 +207,8 @@ class SupabaseRest:
             prefer="resolution=merge-duplicates,return=minimal",
         )
 
-    def patch(self, table: str, query: dict[str, str], body: dict[str, Any]) -> None:
-        self.request("PATCH", table, query=query, body=body, prefer="return=minimal")
+    def patch(self, table: str, query: dict[str, str], body: dict[str, Any]) -> Any:
+        return self.request("PATCH", table, query=query, body=body, prefer="return=representation")
 
 
 def fetch_board(source: dict[str, str]) -> list[dict[str, Any]]:
@@ -279,6 +280,8 @@ def run_ingestion() -> dict[str, int | str]:
                 row for item in raw_jobs
                 if (row := normalize_job(source["provider"], item, source)) is not None
             ]
+            for row in normalized:
+                row["last_seen_at"] = started_iso
             fetched_count += len(raw_jobs)
             for offset in range(0, len(normalized), BATCH_SIZE):
                 batch = normalized[offset:offset + BATCH_SIZE]
@@ -286,12 +289,12 @@ def run_ingestion() -> dict[str, int | str]:
                 upserted_count += len(batch)
             # A source listing absent from a complete public-board response is
             # marked expired only after this source was fetched and normalized.
-            if normalized:
-                db.patch("discovered_jobs", {
-                    "source_key": f"eq.{key}",
-                    "last_seen_at": f"lt.{started_iso}",
-                    "status": "eq.active",
-                }, {"status": "expired"})
+            expired_rows = db.patch("discovered_jobs", {
+                "source_key": f"eq.{key}",
+                "last_seen_at": f"lt.{started_iso}",
+                "status": "eq.active",
+            }, {"status": "expired"})
+            expired_count += len(expired_rows or [])
             db.patch("job_sources", {"source_key": f"eq.{key}"}, {
                 "last_success_at": datetime.now(timezone.utc).isoformat(),
                 "last_error_at": None,
