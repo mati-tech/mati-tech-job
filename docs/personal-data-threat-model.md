@@ -19,7 +19,7 @@
 3. The server-only Supabase service-role client uploads to the private cv-documents bucket using a unique path: user UUID / document UUID / sanitized filename. upsert is disabled.
 4. The server writes metadata with the verified user UUID. Browser roles have read-only metadata access and no direct Storage upload/delete policy; this prevents bypassing the Server Action's validation.
 5. The library page reads metadata with the user's publishable-key client under RLS.
-6. The download route checks current verified claims, re-reads the metadata row under RLS and creates a 60-second signed URL. It redirects with Cache-Control: private, no-store and Referrer-Policy: no-referrer; it never generates a public URL.
+6. The download route checks current verified claims, re-reads the metadata row under RLS and creates a 60-second signed URL using the Supabase SDK (no custom JWT is minted). It redirects with Cache-Control: private, no-store and Referrer-Policy: no-referrer; it never generates a public URL. Supabase-generated signed URLs include the required expiry claim.
 7. The delete action first verifies metadata ownership, then removes the exact object and deletes the metadata row using the server-only client with both document ID and user ID filters.
 
 ## Security controls
