@@ -5,6 +5,11 @@ alter table public.discovered_jobs
   add column if not exists source_name text not null default 'Approved source'
     check (length(trim(source_name)) between 1 and 80);
 
+update public.discovered_jobs as listing
+set source_name = initcap(source.provider)
+from public.job_sources as source
+where source.id = listing.source_id;
+
 alter table public.tracked_jobs
   add column if not exists discovered_job_id uuid
     references public.discovered_jobs(id) on delete set null;
