@@ -10,10 +10,10 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 |---|---|---|
 | Email/password sign-up and sign-in | | Scheduled discovery, matching |
 | Vetted employer-board registry, shared job storage, one-shot ingestion worker | Discover page merged; hosted migrations and source approvals remain pending | |
-| Private profile, career facts, job preferences | | CV storage, AI drafting, application materials |
+| Private profile, career facts, job preferences | Private CV library implementation in review; hosted migration and web secret remain pending | AI drafting, application materials |
 | Reproducible npm installs, ESLint and Ruff CI | | |
 | Manual job tracker with statuses, search and filters | | Frontend unit tests and E2E tests |
-| Greenhouse and Lever read connectors | Connector hardening in review | |
+| Greenhouse and Lever read connectors, including 404 handling and pacing | | |
 
 The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). There is no production deployment.
 
@@ -80,4 +80,4 @@ supabase db reset && supabase test db
 
 ## Environment
 
-See `.env.example` and the table in `AGENT.md` §4. Supabase URL and publishable key are public by design. The **service-role key** is only for the discovery worker. Never put it in web code, in a `NEXT_PUBLIC_*` variable, or in Git.
+See `.env.example` and the table in `AGENT.md` §4. Supabase URL and publishable key are public by design. The **service-role key** is required by the discovery worker and, server-side only, the private CV upload/delete actions. Never put it in browser code, in a `NEXT_PUBLIC_*` variable, or in Git. The Render web service needs this secret configured before CV uploads/deletes can work.
