@@ -43,7 +43,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by T-09 reimplementation; leave open until replacement PR is accepted |
+| #24 Private CV library (T-09) | Open; implementation and CI review in progress | Review privacy controls and tests; hosted migration/secret/deploy need separate owner approval |\n| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by #24; leave open until replacement PR is accepted |
 
 **Rough progress estimate:** about 35–40 % of the MVP in `product_spec.md` §10.
 - Real: foundation, auth, profile, tracking.
