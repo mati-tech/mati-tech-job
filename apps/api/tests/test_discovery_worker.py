@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.discovery.repository import FetchableBoard
 from app.discovery.sources import BoardConfig, DiscoveredJob, SourceFetchError
 from app.discovery.worker import run_discovery_once
 
-
-NOW = datetime(2026, 12, 19, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 19, 8, 0, tzinfo=UTC)
 BOARD = FetchableBoard(
     id="board-1",
     source_id="source-1",
@@ -69,9 +68,7 @@ def test_failed_fetch_does_not_upsert_or_mark_existing_jobs_stale() -> None:
     async def fetcher(config):
         raise SourceFetchError("provider unavailable")
 
-    result = asyncio.run(
-        run_discovery_once(repository, fetcher=fetcher, now=NOW)
-    )
+    result = asyncio.run(run_discovery_once(repository, fetcher=fetcher, now=NOW))
 
     assert result.boards_failed == 1
     assert result.jobs_upserted == 0

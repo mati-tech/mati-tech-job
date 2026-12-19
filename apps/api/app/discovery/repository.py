@@ -3,16 +3,16 @@
 This module is worker-only. Never import it from browser-facing code or expose
 its service-role credential through an API response.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Any
-from urllib.parse import quote
 
 import httpx
 
-from app.discovery.sources import BoardConfig, DiscoveredJob, Provider
+from app.discovery.sources import BoardConfig, DiscoveredJob
 
 
 @dataclass(frozen=True)
@@ -118,9 +118,7 @@ class SupabaseDiscoveryRepository:
             return 0
 
         expires_at = (
-            now + timedelta(days=board.retention_days)
-            if board.retention_days is not None
-            else None
+            now + timedelta(days=board.retention_days) if board.retention_days is not None else None
         )
         rows: list[dict[str, Any]] = []
         for job in unique.values():

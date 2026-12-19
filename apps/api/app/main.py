@@ -12,11 +12,7 @@ app = FastAPI(
 )
 
 configured_origins = os.getenv("WEB_ORIGIN", "http://localhost:3000")
-allowed_origins = [
-    origin.strip()
-    for origin in configured_origins.split(",")
-    if origin.strip()
-]
+allowed_origins = [origin.strip() for origin in configured_origins.split(",") if origin.strip()]
 
 app.add_middleware(
     CORSMiddleware,

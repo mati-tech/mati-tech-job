@@ -7,13 +7,13 @@ they can be used by the ingestion connectors.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Iterable, Literal
+from typing import Literal
 from urllib.parse import urlparse
 
 from app.discovery.sources import BoardConfig, Provider
-
 
 AccessReview = Literal["approved", "review_required", "denied"]
 DiscoveryMethod = Literal["manual", "employer_submission", "partner_feed"]
@@ -58,9 +58,7 @@ class EmployerBoard:
             if value is not None and value.utcoffset() is None:
                 raise ValueError(f"{field_name} must be timezone-aware")
         if self.enabled and not self.is_fetchable:
-            raise ValueError(
-                "A board can only be enabled after verification and access approval"
-            )
+            raise ValueError("A board can only be enabled after verification and access approval")
 
     @property
     def is_fetchable(self) -> bool:
@@ -91,7 +89,11 @@ def validate_registry(entries: Iterable[EmployerBoard]) -> tuple[EmployerBoard, 
         if key in seen:
             raise ValueError(f"Duplicate employer board: {entry.provider}/{entry.identifier}")
         seen.add(key)
-    return tuple(sorted(result, key=lambda item: (item.company_name.casefold(), item.provider, item.identifier)))
+    return tuple(
+        sorted(
+            result, key=lambda item: (item.company_name.casefold(), item.provider, item.identifier)
+        )
+    )
 
 
 # No companies are pre-authorized by default. Add entries only with source

@@ -7,7 +7,6 @@ whose access and commercial reuse terms have been reviewed may be activated.
 from dataclasses import dataclass
 from typing import Literal
 
-
 AccessStatus = Literal["implemented", "permission_review", "credentials_required", "planned"]
 
 
