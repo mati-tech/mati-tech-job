@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main, "feat/**"]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   database:
     name: Supabase migrations and RLS tests
