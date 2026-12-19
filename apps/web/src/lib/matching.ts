@@ -57,6 +57,7 @@ export function scoreJobMatch(preferences: MatchPreferences, job: MatchJob): Job
   const seniority = values(preferences.seniority_levels);
   const location = (job.location ?? "").trim().toLocaleLowerCase();
   const workplace = (job.workplace_type ?? "").trim().toLocaleLowerCase();
+  const locationMatchesPreference = includesAny(location, countries);
 
   const components: MatchComponent[] = [
     component(
@@ -96,16 +97,16 @@ export function scoreJobMatch(preferences: MatchPreferences, job: MatchJob): Job
       "Location",
       !countries.length || !location
         ? "unknown"
-        : includesAny(location, countries)
+        : locationMatchesPreference
           ? "match"
-          : "mismatch",
+          : "unknown",
       !countries.length
         ? "No preferred countries saved."
         : !location
           ? "The listing does not specify a location."
-          : includesAny(location, countries)
+          : locationMatchesPreference
             ? "The location contains a preferred country."
-            : "The location does not contain a preferred country.",
+            : "The location does not identify a preferred country clearly enough to compare.",
     ),
     component(
       "seniority",
