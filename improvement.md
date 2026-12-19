@@ -26,8 +26,6 @@
 |---|---|---|---|---|---|
 | P3-SCHEMA-001 | High | DB / auth | pgTAP covers two-user isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Cascade and backfill pgTAP cases pass in CI; HTTP signup covered by E2E | T-02, T-11 |
 | QA-001 | Medium | Quality | No frontend unit tests or E2E tests. ESLint and Ruff are now installed and enforced in CI; Vitest and Playwright remain absent. | Vitest (T-10); Playwright (T-11) | T-10, T-11 |
-
-| UX-001 | Medium | Trust | `/` (`apps/web/src/app/page.tsx`) shows sample vacancies with invented match scores ("94"). That contradicts the "no fabricated content" principle on a public page. | No fabricated jobs or scores on public pages | T-03 |
 | PROC-001 | Medium | Process | Parallel agents opened three competing ingestion implementations (#6, #11, #12–#16) with different migrations. PR #5 (CV storage) went stale. | #16 merged; #6 and #11 closed; agents check open PRs before starting (AGENT.md §7) | T-00 |
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
 | DATA-002 | Low | Tracker | There is no status history. Setting status `applied` again overwrites `applied_at`. | Event table plus "set once" `applied_at` | T-08 |
