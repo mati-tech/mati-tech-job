@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_DOCUMENTS = 50;
@@ -47,6 +48,7 @@ function startsWithBytes(bytes: Uint8Array, signature: readonly number[]) {
 
 export async function uploadCv(formData: FormData) {
   const { supabase, userId } = await getUserContext();
+  const admin = createAdminClient();
   const candidate = formData.get("file");
 
   if (
@@ -110,7 +112,7 @@ export async function uploadCv(formData: FormData) {
   const documentId = randomUUID();
   const storagePath = `${userId}/${documentId}/${fileName}`;
 
-  const { error: uploadError } = await supabase.storage
+  const { error: uploadError } = await admin.storage
     .from("cv-documents")
     .upload(storagePath, candidate, {
       cacheControl: "0",
@@ -120,7 +122,7 @@ export async function uploadCv(formData: FormData) {
 
   if (uploadError) redirect("/dashboard/cv?error=upload");
 
-  const { error: metadataError } = await supabase.from("cv_documents").insert({
+  const { error: metadataError } = await admin.from("cv_documents").insert({
     id: documentId,
     user_id: userId,
     storage_path: storagePath,
@@ -133,7 +135,7 @@ export async function uploadCv(formData: FormData) {
   });
 
   if (metadataError) {
-    await supabase.storage.from("cv-documents").remove([storagePath]);
+    await admin.storage.from("cv-documents").remove([storagePath]);
     redirect("/dashboard/cv?error=save");
   }
 
@@ -143,6 +145,7 @@ export async function uploadCv(formData: FormData) {
 
 export async function deleteCv(formData: FormData) {
   const { supabase, userId } = await getUserContext();
+  const admin = createAdminClient();
   const documentId = field(formData, "document_id");
 
   if (!documentId || !/^[0-9a-f-]{36}$/i.test(documentId)) {
@@ -160,13 +163,13 @@ export async function deleteCv(formData: FormData) {
     redirect("/dashboard/cv?error=delete");
   }
 
-  const { error: storageError } = await supabase.storage
+  const { error: storageError } = await admin.storage
     .from("cv-documents")
     .remove([document.storage_path]);
 
   if (storageError) redirect("/dashboard/cv?error=delete");
 
-  const { error: metadataError } = await supabase
+  const { error: metadataError } = await admin
     .from("cv_documents")
     .delete()
     .eq("id", documentId)
