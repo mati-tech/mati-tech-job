@@ -38,6 +38,7 @@ create policy "Users can read their own CV metadata"
 -- Browser roles receive read-only access so they cannot bypass file sniffing.
 revoke all on public.cv_documents from anon, authenticated;
 grant select on public.cv_documents to authenticated;
+grant select, insert, delete on public.cv_documents to service_role;
 
 insert into storage.buckets (
   id, name, public, file_size_limit, allowed_mime_types
