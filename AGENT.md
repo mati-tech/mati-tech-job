@@ -33,7 +33,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
-| CV storage | ✅ implementation merged to `main` (PR #24); dev migration applied. Private bucket, validated server-only writes, owner RLS and 60-second downloads. Account-wide Storage cleanup, export, retention and malware scanning remain production blockers; service-role env configuration needs verification. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
+| CV storage | 🟡 security hardening in progress (T-09 follow-up branch). Upload/delete/download IDs now require canonical UUIDv4 format. Account-wide Storage cleanup, export, retention, malware scanning, browser E2E and service-role env verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21); web ESLint, Node unit tests, typecheck/build, API Ruff/pytest and DB CI are enforced. Playwright E2E is in progress in PR #28; its first end-to-end CI run is still pending. | `apps/web/package-lock.json`, `apps/web/src/lib/matching.test.mjs`, `apps/api/pyproject.toml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
@@ -275,11 +275,12 @@ Status values:
 - Show a compact timeline per job on `/dashboard/jobs`.
 - **Accept:** pgTAP covers the trigger, isolation, and the absence of client insert/update/delete on events.
 
-### T-09 — Private CV storage · `Done (implementation PR #24; production follow-ups remain)`
+### T-09 — Private CV storage · `In progress (implementation PR #24; security hardening follow-up)`
 - Private `cv-documents` bucket (5 MiB, PDF/DOC/DOCX allowlist), owner-scoped object paths and `cv_documents` metadata.
 - Server Actions validate extension, MIME declaration, size and magic bytes, then write through a server-only service-role client; browser roles have read-only metadata and no direct Storage write policies.
 - Unique UUID paths with upsert disabled; owner-checked downloads use 60-second signed URLs.
 - Added two-user/anon pgTAP tests and `docs/personal-data-threat-model.md`.
+- Follow-up hardening validates document IDs as canonical UUIDv4 values at upload-delete and download boundaries.
 - **Not ready to ship:** account deletion must clean up Storage objects; export/retention, malware scanning, browser E2E, hosted migration and Render secret configuration remain gated.
 
 ### T-10 — Explainable baseline matching · `Done (PR #26 merged)`
