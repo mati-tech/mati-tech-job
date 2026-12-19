@@ -7,6 +7,7 @@ import { addTrackedJob, deleteTrackedJob, updateTrackedJobStatus } from "./actio
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ q?: string; status?: string; saved?: string; error?: string }>;
+type TrackedJobEvent = { id: string; tracked_job_id: string; from_status: string | null; to_status: string; created_at: string };
 const STATUSES = ["saved", "applied", "interviewing", "offer", "rejected", "withdrawn"] as const;
 const STATUS_LABELS: Record<string, string> = {
   saved: "Saved",
@@ -47,7 +48,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         .order("created_at", { ascending: false })
         .limit(1000)
     : { data: [], error: null };
-  const eventsByJob = new Map<string, NonNullable<typeof eventData>>();
+  const eventsByJob = new Map<string, TrackedJobEvent[]>();
   for (const event of eventData ?? []) {
     const entries = eventsByJob.get(event.tracked_job_id) ?? [];
     entries.push(event);
