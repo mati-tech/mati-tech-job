@@ -495,3 +495,14 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Post-migration verification:** `tracked_jobs` exists; RLS is enabled; four owner-scoped policies exist; anon has no SELECT privilege; authenticated has SELECT; authenticated cannot UPDATE `user_id`; three indexes are present.
 - **Security note:** Supabase security checks still report the project-level warning that leaked-password protection is disabled. This was not changed as part of this migration.
 - **Not done:** no Render deployment; browser acceptance remains outstanding. Manual job capture only; automatic discovery and matching remain future work.
+
+
+## 18. Job discovery connector foundation — 2026-12-19
+
+- **Branch:** `feat/global-job-discovery-connectors`.
+- **Implemented:** Added normalized, async server-side read connectors for public Greenhouse and Lever employer boards; identifier validation; HTTPS job URL host validation; bounded HTTP timeouts; no cross-host redirects; Lever pagination; source IDs, source provenance, publication and retrieval timestamps.
+- **Source catalogue:** Added a capability register for ATS career pages, licensed aggregators, specialist/remote boards and government feeds. Ashby, SmartRecruiters, Workable, Recruitee and Personio remain permission-review candidates; aggregators require provider credentials and licence/attribution review. No source is activated just because it is publicly viewable.
+- **Files:** `apps/api/app/discovery/__init__.py`, `sources.py`, `catalog.py`, `README.md`, `apps/api/tests/test_discovery_sources.py`, `test_discovery_catalog.py`, `apps/api/pyproject.toml`.
+- **Boundaries:** No scheduled execution, board seed registry, database persistence, hosted migration, paid subscription, Render Cron service or deployment has been added. These remain separate steps after registry/licence review and durable ingestion design.
+- **Verification:** Tests were added for normalized Greenhouse/Lever results, unsafe job URL rejection, identifier validation and source-catalogue permission states. CI is required to execute them; do not claim tests passed until the branch workflow reports success.
+- **Next:** Validate branch CI, then extend source adapters only where access and commercial reuse are sufficiently documented. Follow with durable ingestion schema/worker and seek explicit approval before activating a scheduled Render service.
