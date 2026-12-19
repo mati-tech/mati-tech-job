@@ -48,7 +48,6 @@ function startsWithBytes(bytes: Uint8Array, signature: readonly number[]) {
 
 export async function uploadCv(formData: FormData) {
   const { supabase, userId } = await getUserContext();
-  const admin = createAdminClient();
   const candidate = formData.get("file");
 
   if (
@@ -111,6 +110,12 @@ export async function uploadCv(formData: FormData) {
   const fileName = safeBase + extension;
   const documentId = randomUUID();
   const storagePath = `${userId}/${documentId}/${fileName}`;
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch {
+    redirect("/dashboard/cv?error=configuration");
+  }
 
   const { error: uploadError } = await admin.storage
     .from("cv-documents")
@@ -145,7 +150,6 @@ export async function uploadCv(formData: FormData) {
 
 export async function deleteCv(formData: FormData) {
   const { supabase, userId } = await getUserContext();
-  const admin = createAdminClient();
   const documentId = field(formData, "document_id");
 
   if (!documentId || !/^[0-9a-f-]{36}$/i.test(documentId)) {
@@ -161,6 +165,13 @@ export async function deleteCv(formData: FormData) {
 
   if (lookupError || !document) {
     redirect("/dashboard/cv?error=delete");
+  }
+
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch {
+    redirect("/dashboard/cv?error=configuration");
   }
 
   const { error: storageError } = await admin.storage
