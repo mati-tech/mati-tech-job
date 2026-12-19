@@ -73,3 +73,15 @@ PR #10 is merged to `main` as `b052351ee9ddc9e23be72fb658d1c3224252cb44`. The mi
 - Hosted development catalog verification: `tracked_jobs` exists, RLS enabled, four owner-scoped policies, anon SELECT denied, authenticated SELECT allowed, authenticated UPDATE of `user_id` denied, and three indexes present.
 - Browser-level acceptance remains outstanding. The feature has not been deployed to Render. No production migration was applied.
 - Supabase security checks show a project-level warning that leaked-password protection is disabled; this was not changed by the P5 migration.
+
+
+## P6 — Scheduled public job discovery
+
+Migration `20261219120000_scheduled_job_discovery.sql` creates:
+- `job_sources`: trusted worker configuration and per-board health; not readable by anon/authenticated client roles.
+- `job_ingestion_runs`: ingestion run counts and sanitized error summaries; not readable by anon/authenticated client roles.
+- `discovered_jobs`: shared public job listing catalogue; authenticated users have read-only access, and anonymous users have no access.
+
+The worker uses the Supabase service-role key only in trusted GitHub Actions automation. Never add it to frontend environment variables. The worker is idempotent on `(source_key, external_id)`, refreshes `last_seen_at`, and expires records missing from a successfully fetched full board. Source failures are isolated and recorded.
+
+The GitHub Actions workflow is scheduled daily at 06:15 UTC but remains gated until the owner sets `JOB_DISCOVERY_ENABLED=true`, configures `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets, and adds reviewed employer boards in `JOB_DISCOVERY_SOURCES_JSON`. No boards are configured by default. Review the terms and permission basis for each employer board before adding it.
