@@ -8,10 +8,10 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 | Works on `main` | In progress | Remaining work |
 |---|---|---|
-| Email/password auth; private profile, career facts and preferences | Playwright browser smoke suite (T-11) | Guided onboarding and completeness checklist |
+| Email/password auth; private profile, career facts and preferences | Core Playwright browser suite merged (T-11), including CV upload/download/delete isolation | Guided onboarding and completeness checklist |
 | Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | Verify local signup confirmation and account-isolation E2E in CI | Reviewed/approved employer boards and scheduled ingestion |
 | Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Storage cleanup on account deletion, export, retention and malware scanning |
-| Private CV library implementation (PR #24); private bucket, owner RLS and short-lived downloads | | AI-assisted application materials and application workflow |
+| Private CV library, UUIDv4 ID validation and browser lifecycle/isolation tests (PRs #24, #29, #30) | | AI-assisted application materials and application workflow |
 | Manual job tracker, search, filters and append-only status history (PR #25) | | Broader frontend coverage and accessibility checks |
 
 The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. There is no production deployment.
@@ -24,7 +24,7 @@ The development preview runs on Render's free tier at https://mati-tech-jobs-web
 | API / worker | Python 3.12, FastAPI, httpx |
 | Data / auth | Supabase PostgreSQL + Auth, Row Level Security, pgTAP tests |
 | Hosting | Render (web + API, free plan), Supabase project `mati-tech-job-dev` |
-| CI | GitHub Actions: web lint/unit/typecheck/build, API lint/pytest, local-Supabase migrations + pgTAP, and Playwright browser smoke tests (T-11 in progress) |
+| CI | GitHub Actions: web lint/unit/typecheck/build, API lint/pytest, local-Supabase migrations + pgTAP, and Playwright browser smoke tests (T-11 core suite merged) |
 
 ## Repository layout
 
