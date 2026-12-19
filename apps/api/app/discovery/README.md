@@ -33,4 +33,22 @@ The process is one-shot and is suitable for a later daily scheduler, but no Rend
 
 ## Release boundary
 
-The worker requires the PR #14 migration to be merged and applied to the intended environment, and approved source/board records to be populated. This increment does not apply hosted migrations, populate the registry, create scheduled services, buy provider access, or deploy anything. Daily discovery remains an intended operational default only after the owner separately approves activation.
+The worker needs three things before it produces any listings:
+- migration `supabase/migrations/20261219040000_discovered_jobs.sql` applied to the target environment;
+- approved source and board records in the registry (it starts empty);
+- a scheduler.
+
+None of these exist in a hosted environment yet. Each needs owner approval (see `AGENT.md` §6 rule 13).
+
+## Rules for changing this package
+
+- A new provider means a new `_<provider>_job` normaliser plus tests with `httpx.MockTransport` fixtures. Tests never call the real API.
+- Validate every URL a provider returns (HTTPS, expected host). Keep `follow_redirects=False` and bounded timeouts.
+- Adding a provider to `catalog.py` documents it; it does **not** enable it. Enabling happens only through reviewed `job_sources` / `employer_boards` rows.
+- Store descriptions as received, and treat them as untrusted HTML in every consumer.
+
+## Next tasks (from `AGENT.md` §8)
+
+- **T-07**: correct the Lever `workplaceType` mapping, report a Greenhouse 404 as a board error, honour `rate_limit_per_minute`.
+- **T-06**: registry CLI that can only create disabled, `review_required` records.
+- **T-05**: daily scheduled run (GitHub Actions, disabled by default).

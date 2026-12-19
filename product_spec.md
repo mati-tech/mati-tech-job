@@ -1,6 +1,19 @@
 # Product Specification & UX — Mati-Tech Job Intelligence Platform
 
-> Status: P1 deliverable. This is the approved product/UX baseline for implementation. It does not claim that any UI or backend has been built.
+> **Status:** approved product and UX baseline (2026-12-18). This file describes the *target*. What is actually built is listed in `AGENT.md` §2, and the build order is in `AGENT.md` §8. Read the section relevant to your task; you do not need the whole file.
+
+### Implementation status by journey (2026-12-19)
+
+| Journey | Built | Missing |
+|---|---|---|
+| A — Onboarding | Sign-up/sign-in, profile, preferences, career facts | Guided flow, completeness checklist, CV upload |
+| B — Daily discovery | Connectors + shared storage + worker (PR #16) | Discover page (T-04), schedule (T-05), filters, match breakdown (T-10) |
+| C — CV library | — | Everything (T-09, T-12) |
+| D — Assisted application | — | Everything (T-12) |
+| E — Optional auto-apply | — | Out of scope until much later |
+| F — Tracking | Manual tracker with 6 statuses, search, status filter | Status history (T-08), notes editing, reminders |
+
+The tracker's database statuses are `saved, applied, interviewing, offer, rejected, withdrawn`. The richer pipeline in Journey F (Shortlisted, Drafting, Ready for review) arrives together with application materials. Extend the status check constraint in a new migration when you add them.
 
 ## 1. Product summary
 
@@ -260,7 +273,7 @@ P1 is considered complete when:
 - [x] Accessibility, privacy and trust requirements are recorded.
 - [x] MVP scope, non-goals and acceptance criteria are documented.
 
-P1 does not mean the screens are implemented or usability-tested. Implementation and usability validation occur in later phases.
+P1 does not mean the screens are implemented or usability-tested. Implementation and usability validation happen in later phases.
 
 ## 12. Open product questions for later validation
 
@@ -271,14 +284,3 @@ These do not block P1; collect evidence before implementation:
 - Which exact profile fields are required for onboarding versus optional?
 - Which document formats and localization templates are needed first?
 - What per-user quotas are needed to control AI and ingestion costs?
-
-
-## Phase 4 implementation status — 2026-12-18
-
-The initial profile-management experience has been merged in PR #4:
-- Private editable career profile (display name, headline, summary, country code and timezone).
-- Job preferences (target roles, countries, seniority, employment type, languages and work modes).
-- Career facts can be added, viewed and deleted. Newly entered facts remain unverified; the UI does not allow users to mark them as verified.
-- Writes use authenticated server actions; PostgreSQL RLS remains responsible for tenant isolation.
-
-This is the first profile-management slice, not the complete profile/document experience. CV upload/storage, evidence review/verification workflows, profile completeness scoring and browser-level acceptance tests remain future work.
