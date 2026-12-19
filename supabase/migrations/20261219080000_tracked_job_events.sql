@@ -39,7 +39,9 @@ set search_path = ''
 as $$
 begin
   if new.status = 'applied' and new.applied_at is null then
-    if tg_op = 'INSERT' or old.status is distinct from new.status then
+    if tg_op = 'INSERT' then
+      new.applied_at := clock_timestamp();
+    elsif old.status is distinct from new.status then
       new.applied_at := clock_timestamp();
     end if;
   end if;
