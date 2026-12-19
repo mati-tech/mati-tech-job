@@ -18,7 +18,7 @@ select throws_ok(
     values ('30000000-0000-4000-8000-000000000019', '30000000-0000-4000-8000-000000000003',
       '40000000-0000-4000-8000-000000000004/30000000-0000-4000-8000-000000000019/foreign.pdf',
       'foreign.pdf', 'application/pdf', 1000)$$,
-  '23514', null, 'Metadata path must be inside the owner's folder'
+  '23514', null, 'Metadata path must be inside the user folder'
 );
 
 insert into public.cv_documents (
