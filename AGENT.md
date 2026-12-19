@@ -471,3 +471,15 @@ Every agent appends a new entry. Do not rewrite or erase previous entries.
 - **Current verification:** CI and database tests were triggered after the SQL correction. Do not describe the latest checks as passed until their exact head SHA has successful conclusions. Browser smoke tests for add, duplicate rejection, filters, status update, delete and cross-user isolation remain outstanding.
 - **Release boundary:** Do not merge PR #10, apply its migration to hosted Supabase, deploy it, or change production resources without explicit owner approval. Continue to keep README.md, supabase/README.md and improvement.md aligned with verified state.
 - **Next task:** Verify fresh workflows on the latest PR head; diagnose and fix any remaining failures; then request owner approval before merge/deployment. After the tracker is released, proceed to permitted job-source discovery and explainable matching as a separate reviewed increment.
+
+
+## 17. Latest PR #10 verification handoff — 2026-12-19
+
+- **Verified head:** `fdccc44009a6173b2a48a829c3fea30821a4ccc7` on `feat/personal-job-tracker`.
+- **PR state:** #10 remains open and draft; not merged.
+- **CI run:** PR CI run `50433891374` completed successfully. Web typecheck and production build passed; API pytest passed.
+- **Database run:** `50433891380` completed successfully. Local Supabase startup, migration application and pgTAP/RLS tests all passed. The 36-assertion suite ran successfully.
+- **Review status:** No GitHub review threads or review submissions were present at the time of this check.
+- **Remaining acceptance work:** Browser smoke test add, duplicate URL rejection, search/status filters, status update, delete, and two-account isolation in the deployed preview. CI database tests are isolated and do not apply the migration to hosted Supabase.
+- **Release boundary:** Do not merge, apply the migration to hosted Supabase, or deploy without explicit owner approval.
+- **Next task:** Complete browser acceptance on a safe test environment; then present findings and request explicit approval for the release step.
