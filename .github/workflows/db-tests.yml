@@ -2,7 +2,7 @@ name: Database tests
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "test/**"]
   pull_request:
     branches: [main, "feat/**"]
 
