@@ -1,0 +1,34 @@
+name: Scheduled job discovery
+
+on:
+  schedule:
+    - cron: "15 6 * * *" # 06:15 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-job-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: Fetch approved public job boards
+    if: ${{ vars.JOB_DISCOVERY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run scheduled ingestion
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_DISCOVERY_SOURCES_JSON: ${{ vars.JOB_DISCOVERY_SOURCES_JSON }}
+        run: python -m app.discovery.run
