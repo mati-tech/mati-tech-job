@@ -86,7 +86,12 @@ select is((select count(*) from public.tracked_job_events where user_id = '50000
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$select * from public.tracked_job_events$$, '42501', null, 'Anonymous users cannot read status events');
+select throws_ok($select * from public.tracked_job_events$, '42501', null, 'Anonymous users cannot read status events');
+select throws_ok(
+  $insert into public.tracked_job_events (tracked_job_id, user_id, to_status)
+    values ('50000000-0000-4000-8000-000000000015', '50000000-0000-4000-8000-000000000005', 'offer')$,
+  '42501', null, 'Anonymous users cannot insert status events'
+);
 
 reset role;
 select * from finish();
