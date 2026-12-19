@@ -28,19 +28,21 @@
 | QA-001 | Medium | Quality | No frontend unit tests or E2E tests. ESLint and Ruff are now installed and enforced in CI; Vitest and Playwright remain absent. | Vitest (T-10); Playwright (T-11) | T-10, T-11 |
 | PROC-001 | Medium | Process | Parallel agents opened three competing ingestion implementations (#6, #11, #12–#16) with different migrations. PR #5 (CV storage) went stale. | #16 merged; #6 and #11 closed; agents check open PRs before starting (AGENT.md §7) | T-00 |
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
-| DATA-002 | Low | Tracker | There is no status history. Setting status `applied` again overwrites `applied_at`. | Event table plus "set once" `applied_at` | T-08 |
+
 | DATA-003 | Low | Discovery | Lever's public postings API documents `on-site`, while the database enum uses `onsite`; older code lost this value. | Fixed by PR #23; CI and DB workflows passed on final head. | T-07 |
 | DATA-004 | Low | Discovery | Greenhouse 404 previously returned `[]`, making a mistyped board token look like an empty employer board. | Fixed by PR #23; provider 404s raise board errors and mocked pytest/CI passed. | T-07 |
 | SEC-001 | Medium | Discovery | Greenhouse `content` is HTML. `discovered_jobs.description` stores it raw. The T-04 page strips tags and renders the remaining text as React text, never HTML; a malicious-description browser fixture remains to be added. | Discover UI renders plain text or sanitised HTML; test with a `<script>` fixture | T-04 |
 | SEC-002 | Low | Auth | The Supabase security advisor reports that leaked-password protection is disabled on `mati-tech-job-dev`. | Enabled, or accepted by the owner (feature may require a paid plan) | owner |
 | OPS-001 | Low | Hosting | The FastAPI Render service serves only `/health`, while the discovery worker runs as a CLI. A free-tier service sleeps and consumes free hours for no product value. | Owner decides: keep, repurpose or suspend | owner |
-| OPS-002 | Medium | Discovery | The PR #16 migration is not applied to the hosted DB, the registry is empty and no scheduler exists, so no real listings can appear. | Owner approves the migration and first reviewed boards; scheduler added (disabled by default) | T-00, T-05, T-06 |
+| OPS-002 | Medium | Discovery | Discovery migrations are applied to the hosted dev database, but the employer-board registry is empty and no scheduler is active, so no live listings are ingested. | First boards are reviewed and explicitly approved; scheduled ingestion is implemented and remains disabled until activation is authorized | T-05, T-06 |
 | AUD-002 | High | Compliance | Each job source needs documented terms, permitted use, attribution, retention and rate limits before it is enabled. `catalog.py` records candidates only. | Every enabled `job_sources` row has `terms_url`, a review decision and a reviewer | T-06 |
-| AUD-003 | High | Privacy | Threat model and export/delete plan drafted in `docs/personal-data-threat-model.md`. Residual blockers: account deletion does not yet clean Storage objects; export, retention policy and backup window remain unimplemented/unverified. | Implement and test account-wide Storage cleanup/export, confirm retention and backup settings before production CV release | before T-09 ships |
+| AUD-003 | High | Privacy | Threat model and export/delete plan drafted in `docs/personal-data-threat-model.md`. CV library implementation is merged in PR #24, but account deletion does not yet clean Storage objects; export, retention policy and backup window remain unimplemented/unverified. | Implement and test account-wide Storage cleanup/export, confirm retention and backup settings before production CV release | T-09 follow-ups |
 
 ## 3. Closed findings
 
 | ID | Closed | Resolution |
+|---|---|---|
+| DATA-002 Application status history | 2026-12-19 | PR #25 added append-only `tracked_job_events`, owner-only reads, trigger-recorded status changes and set-once `applied_at`; pgTAP/CI passed and the dev migration was applied. |
 |---|---|---|
 | AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |
 | DEV-001 Reproducible web installs | 2026-12-19 | PR #21 commits `package-lock.json`; CI and Render build use `npm ci`; CI green. |
@@ -66,7 +68,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 ### Tracker
 - [x] Owner-only CRUD; `user_id` not updatable; invalid status rejected; duplicate URL rejected (pgTAP).
 - [ ] Add / duplicate / filter / status / delete verified in a browser (T-11).
-- [ ] Status history retained (T-08).
+- [x] Status history retained (append-only events; PR #25, pgTAP and CI passed).
 
 ### Discovery
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
@@ -77,9 +79,9 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Every listing shows source name, original link and freshness (PR #22; CI + DB workflows green).
 - [x] Missing salary/visa/location shown as Unknown (PR #22; CI + DB workflows green).
 
-### Matching (T-10)
-- [ ] Each score has a visible breakdown; missing data is `unknown`, never pass/fail.
-- [ ] Required vs preferred requirements weighted differently.
+### Matching (T-10; draft PR #26)
+- [ ] Deterministic baseline score and visible reason breakdown; missing/ambiguous data remains `unknown`.
+- [ ] Required vs preferred requirements weighted differently; current baseline is a first-pass role/work-mode/country/seniority heuristic.
 
 ### CVs and generated documents (T-09, T-12)
 - [ ] Private bucket, owner-scoped paths and read policies; no browser write policies (T-09 CI pending).
