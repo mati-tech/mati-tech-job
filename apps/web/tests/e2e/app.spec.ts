@@ -81,6 +81,9 @@ test("signup sends a local confirmation email and confirmation opens the workspa
 
   await page.goto(confirmationUrl);
   await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
+  const { data: users } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const createdUser = users.users.find((user) => user.email === email);
+  if (createdUser) accounts.push({ email, id: createdUser.id });
   await expect(page.getByRole("heading", { name: /build your career profile/i })).toBeVisible();
 });
 
