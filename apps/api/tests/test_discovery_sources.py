@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timezone
 
 import httpx
@@ -11,7 +12,7 @@ from app.discovery.sources import (
 
 
 @pytest.mark.asyncio
-async def test_greenhouse_jobs_are_normalized() -> None:
+def test_greenhouse_jobs_are_normalized() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "boards-api.greenhouse.io"
         return httpx.Response(
@@ -32,7 +33,7 @@ async def test_greenhouse_jobs_are_normalized() -> None:
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-        jobs = await fetch_board_jobs(BoardConfig("greenhouse", "example"), client)
+        jobs = asyncio.run(fetch_board_jobs(BoardConfig("greenhouse", "example"), client))
 
     assert len(jobs) == 1
     assert jobs[0].source_job_id == "42"
@@ -44,7 +45,7 @@ async def test_greenhouse_jobs_are_normalized() -> None:
 
 
 @pytest.mark.asyncio
-async def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
+def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
@@ -62,7 +63,7 @@ async def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-        jobs = await fetch_board_jobs(BoardConfig("lever", "example"), client)
+        jobs = asyncio.run(fetch_board_jobs(BoardConfig("lever", "example"), client))
 
     assert len(jobs) == 1
     assert jobs[0].company == "example"
@@ -72,7 +73,7 @@ async def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
 
 
 @pytest.mark.asyncio
-async def test_rejects_untrusted_apply_urls() -> None:
+def test_rejects_untrusted_apply_urls() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
@@ -89,7 +90,7 @@ async def test_rejects_untrusted_apply_urls() -> None:
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(SourceFetchError):
-            await fetch_board_jobs(BoardConfig("greenhouse", "example"), client)
+            asyncio.run(fetch_board_jobs(BoardConfig("greenhouse", "example"), client))
 
 
 def test_board_identifier_is_validated() -> None:
