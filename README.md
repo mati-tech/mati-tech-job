@@ -92,3 +92,8 @@ See `AGENT.md` for architecture and handoff rules, and `improvement.md` for QA, 
 The current main branch includes working authentication, the P4 profile-management UI, and the deployed authentication callback redirect fix. The development frontend is https://mati-tech-jobs-web-4brd.onrender.com.
 
 A personal job-tracker implementation is under review in [PR #10](https://github.com/mati-tech/mati-tech-job/pull/10). It is still a draft, not merged or deployed, and its migration has not been applied to hosted Supabase. It adds a private manual job inbox and application-status tracker, backed by a user-scoped tracked_jobs table and RLS. Automatic job-source ingestion, matching, CV storage and application-material generation remain future work.
+
+
+## PR #10 verification update — 2026-12-19
+
+The latest PR head `fdccc44009a6173b2a48a829c3fea30821a4ccc7` has passing GitHub Actions checks: frontend typecheck/build, backend API tests, and isolated local Supabase migration plus pgTAP/RLS tests (36 assertions). PR #10 remains open and draft. Browser acceptance testing remains outstanding, and the feature migration has not been applied to hosted Supabase or deployed.
