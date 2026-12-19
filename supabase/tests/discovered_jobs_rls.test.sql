@@ -40,6 +40,13 @@ select id, 'stale-1', 'Stale Engineer', 'Example Co', 'https://jobs.example.test
        true, true, 'stale'
 from public.job_sources where provider = 'registry-test-approved';
 
+select throws_ok(
+  $q$insert into public.discovered_jobs (source_id, external_job_id, title, company_name, canonical_url)
+     select id, 'public-1', 'Duplicate', 'Example Co', 'https://jobs.example.test/duplicate'
+     from public.job_sources where provider = 'registry-test-approved'$q$,
+  '23505', null, 'Duplicate source job IDs are rejected'
+);
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
