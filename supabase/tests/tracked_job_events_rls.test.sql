@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -13,14 +13,15 @@ insert into public.tracked_jobs (
   id, user_id, title, company, original_url, status
 ) values
   ('50000000-0000-4000-8000-000000000015', '50000000-0000-4000-8000-000000000005', 'A role', 'A company', 'https://a.example.test/job', 'saved'),
-  ('60000000-0000-4000-8000-000000000016', '60000000-0000-4000-8000-000000000006', 'B role', 'B company', 'https://b.example.test/job', 'saved');
+  ('60000000-0000-4000-8000-000000000016', '60000000-0000-4000-8000-000000000006', 'B role', 'B company', 'https://b.example.test/job', 'saved'),
+  ('60000000-0000-4000-8000-000000000017', '60000000-0000-4000-8000-000000000006', 'B applied role', 'B company', 'https://b.example.test/applied', 'applied');
 
 select is(
   (select relrowsecurity from pg_class where oid = 'public.tracked_job_events'::regclass),
   true,
   'Status events have row-level security enabled'
 );
-select is((select count(*) from public.tracked_job_events), 2::bigint, 'Initial tracker status is recorded for existing/new jobs');
+select is((select count(*) from public.tracked_job_events), 3::bigint, 'Initial tracker status is recorded for existing/new jobs');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '50000000-0000-4000-8000-000000000005', true);
@@ -80,7 +81,8 @@ select throws_ok(
 
 select set_config('request.jwt.claim.sub', '60000000-0000-4000-8000-000000000006', true);
 select set_config('request.jwt.claims', '{"sub":"60000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
-select is((select count(*) from public.tracked_job_events), 1::bigint, 'User B sees only their own status events');
+select is((select count(*) from public.tracked_job_events), 2::bigint, 'User B sees only their own status events');
+select ok((select applied_at is not null from public.tracked_jobs where id = '60000000-0000-4000-8000-000000000017'), 'Initial applied status sets applied_at');
 select is((select count(*) from public.tracked_job_events where user_id = '50000000-0000-4000-8000-000000000005'), 0::bigint, 'User B cannot read User A events');
 
 set local role anon;
