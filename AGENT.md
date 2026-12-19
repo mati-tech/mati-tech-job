@@ -224,12 +224,10 @@ Status values:
 - **Accept:** lockfile committed; CI runs lint for web and api and is green; README commands updated.
 
 ### T-02 — Auth lifecycle database tests · `Done (existing pgTAP coverage; CI green)`
-- Add pgTAP cases for two behaviours:
-  - Deleting an `auth.users` row removes that user's profile, facts, preferences and tracked jobs.
-  - Re-running the profile backfill insert does not overwrite an existing `display_name`.
-- **Accept:** tests pass in `db-tests.yml`; `P3-SCHEMA-001` updated in `improvement.md`.
+- `profile_rls.test.sql` already tests four Auth-user deletion cascades and confirms profile backfill uses `ON CONFLICT DO NOTHING`.
+- Database workflow `50480863876` passed. Public HTTP signup/session lifecycle remains a T-11 E2E follow-up.
 
-### T-03 — Honest landing page · `Done (PR #20)`
+### T-03 — Honest landing page · `Done (PR #20; browser acceptance follow-up)`
 - On `/`, replace the sample vacancies and invented match percentages with a product explanation and Sign in / Create account calls to action. No fabricated job or score anywhere public.
 - Keep `/` returning 200 (Render health check). No horizontal overflow at 360 px.
 - **Accept:** closes UX-001.
@@ -244,7 +242,7 @@ Status values:
   - Migration `20261219050000_discovery_tracker_link.sql` adds a nullable `tracked_jobs.discovered_job_id` reference and a safe `discovered_jobs.source_name` label.
   - The ingestion worker writes the provider label. A server action re-reads the listing through RLS and copies its title, company, URL and location into the current user’s tracker. Existing URL uniqueness handles duplicates.
 - Render descriptions as plain text (strip tags), per rule 4.
-- Add nav links from the profile and jobs pages. Old PR #11 has a draft page to borrow from.
+- Navigation links from the profile and jobs pages are in place.
 - pgTAP covers source-label visibility and saving an allowed listing with its discovery reference; CI and DB workflows passed. Manual narrow-screen and malicious-description browser checks remain open.
 - **Accept:** pgTAP passes; the page works with zero rows and when the migration is absent; no HTML injection is possible.
 
