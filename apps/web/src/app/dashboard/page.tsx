@@ -103,7 +103,8 @@ export default async function DashboardPage({
           <span>Mati-Tech <b>Jobs</b></span>
         </Link>
         <div className="profile-header-actions">
-          <Link className="secondary-button" href="/dashboard/jobs">Jobs</Link>
+          <Link className="secondary-button" href="/dashboard/discover">Discover</Link>
+          <Link className="secondary-button" href="/dashboard/jobs">My tracker</Link>
           <form action={signOut}>
             <button className="secondary-button signout-button" type="submit">Sign out</button>
           </form>
