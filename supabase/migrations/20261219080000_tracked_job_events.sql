@@ -10,7 +10,7 @@ create table public.tracked_job_events (
   to_status text not null check (
     to_status in ('saved', 'applied', 'interviewing', 'offer', 'rejected', 'withdrawn')
   ),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default clock_timestamp()
 );
 
 create index tracked_job_events_owner_job_created_idx
@@ -41,7 +41,7 @@ begin
   if new.status = 'applied'
      and old.status is distinct from new.status
      and new.applied_at is null then
-    new.applied_at := now();
+    new.applied_at := clock_timestamp();
   end if;
   return new;
 end;
