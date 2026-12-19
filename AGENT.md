@@ -33,7 +33,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Scheduled discovery | ❌ none active | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted discovery migrations remain unapplied to hosted Supabase. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ❌ not built | — |
-| CV storage | ❌ not on `main` (stale draft PR #5) | — |
+| CV storage | 🟡 T-09 implementation on branch `feat/T-09-private-cv-library`; PR review pending. Private bucket, server-only validated writes, owner RLS, 60-second downloads. Hosted migration and web service secret are not configured. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21; web ESLint/typecheck/build, API Ruff/pytest, DB CI green). Vitest and Playwright remain absent. | `apps/web/package-lock.json`, `eslint.config.mjs`, `apps/api/pyproject.toml` |
 | Hosting | 🟡 Render **free** web services (web + API) as a dev preview. Supabase project `mati-tech-job-dev` (Frankfurt). No production. Whether the latest `main` is deployed is unverified; check Render before claiming it. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com |
@@ -43,7 +43,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #5 Private CV storage (draft, 2026-12-18) | Stale, unmerged | Rebase or redo as T-09 |
+| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by T-09 reimplementation; leave open until replacement PR is accepted |
 
 **Rough progress estimate:** about 35–40 % of the MVP in `product_spec.md` §10.
 - Real: foundation, auth, profile, tracking.
@@ -62,7 +62,7 @@ apps/web/                      Next.js App Router (server components + server ac
   src/app/login/               sign-in / sign-up server actions
   src/app/auth/callback/       email-confirmation code exchange
   src/app/dashboard/           profile page + profile-actions.ts, actions.ts (sign-out)
-  src/app/dashboard/jobs/      manual job tracker page + actions.ts
+  src/app/dashboard/jobs/      manual job tracker page + actions.ts\n  src/app/dashboard/cv/        private CV library page + validated upload/delete actions\n  src/app/api/cv/[id]/download/ owner-checked, 60-second signed download redirect
   src/app/globals.css          all styling (Tailwind v4 import + hand-written CSS variables/classes)
 apps/api/                      Python 3.12 FastAPI + discovery package
   app/main.py                  /health, /api/v1 only
@@ -105,7 +105,7 @@ If you cannot run a command (no Docker, no network), say so in the PR and rely o
 | `NEXT_PUBLIC_SITE_URL` | web, for auth redirects (must be the public URL on Render) | No |
 | `NEXT_PUBLIC_API_URL` | web (not used by code yet) | No |
 | `WEB_ORIGIN` | API CORS (comma-separated) | No |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | discovery worker **only** | **Yes.** Never in web code, never `NEXT_PUBLIC_*`, never committed. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | discovery worker and server-only CV operations in web | **Yes.** Never in browser code, never `NEXT_PUBLIC_*`, never committed. Web service requires the key to enable CV uploads/deletes. |
 | `DISCOVERY_STALE_AFTER_DAYS` (default 14), `LOG_LEVEL` | worker | No |
 
 ## 5. Architecture and data flow
@@ -261,11 +261,11 @@ Status values:
 - Approval (`enabled = true`) stays a manual owner action.
 - **Accept:** unit tests; the CLI cannot create an enabled record.
 
-### T-07 — Connector hardening · `In progress`
+### T-07 — Connector hardening · `Done (PR #23)`
 - Lever `workplaceType` (DATA-003): confirm the real values in Lever's docs (for example `on-site` vs `onsite`) and map them correctly. Today anything other than `remote`/`hybrid`/`onsite` becomes `unspecified`.
 - Greenhouse 404 (DATA-004): it currently returns `[]` silently. Surface it as a board error so a mistyped token is visible.
 - Honour `job_sources.rate_limit_per_minute` between requests in the worker.
-- **Accept:** pytest cases with mocked HTTP for each.
+- Normalizes Lever `on-site` to the DB enum `onsite`, surfaces provider 404s and paces every request using the approved registry rate limit.\n- Mocked pytest coverage; PR #23 CI and DB workflows passed before merge.
 
 ### T-08 — Application status history · `Next`
 - New `tracked_job_events` table: append-only, owner `select` only, filled by a trigger when `tracked_jobs.status` changes.
