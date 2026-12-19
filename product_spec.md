@@ -8,7 +8,7 @@
 |---|---|---|
 | A — Onboarding | Sign-up/sign-in, profile, preferences, career facts | Guided flow, completeness checklist, CV upload |
 | B — Daily discovery | Connectors + shared storage + worker (PR #16) | Discover page (T-04), schedule (T-05), filters, match breakdown (T-10) |
-| C — CV library | — | Everything (T-09, T-12) |
+| C — CV library | T-09 private upload/library and short-lived download implementation in review; no hosted migration or web secret configured | Account-wide export/delete, malware scanning, preview, AI tailoring and version lineage (T-09 follow-ups, T-12) |
 | D — Assisted application | — | Everything (T-12) |
 | E — Optional auto-apply | — | Out of scope until much later |
 | F — Tracking | Manual tracker with 6 statuses, search, status filter | Status history (T-08), notes editing, reminders |
