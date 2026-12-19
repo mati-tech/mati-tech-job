@@ -280,6 +280,8 @@ def run_ingestion() -> dict[str, int | str]:
                 row for item in raw_jobs
                 if (row := normalize_job(source["provider"], item, source)) is not None
             ]
+            if raw_jobs and not normalized:
+                raise RuntimeError("board returned listings but none matched the supported schema; refusing to expire existing jobs")
             for row in normalized:
                 row["last_seen_at"] = started_iso
             fetched_count += len(raw_jobs)
