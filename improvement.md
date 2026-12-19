@@ -383,3 +383,12 @@ Append a dated entry for every review. Do not erase previous results.
 - **Current commit:** `504739566cabafe2b475b6e522d24c852982ac5c`.
 - **Verification status:** Fresh push and pull-request workflows have been queued/running; no pass is claimed yet. Frontend typecheck/build and API tests passed on the immediately preceding commit, but must be rerun on the latest commit.
 - **Release boundary:** PR #10 remains a draft and is not merged. The tracked_jobs migration has not been applied to hosted Supabase.
+
+
+### Review entry — 2026-12-19 (PR #10 latest-head CI and database verification)
+- **Commit tested:** `fdccc44009a6173b2a48a829c3fea30821a4ccc7`.
+- **PR CI:** run `50433891374` completed successfully; web typecheck/build and API tests both passed.
+- **Database CI:** run `50433891380` completed successfully; isolated Supabase startup, migrations and pgTAP/RLS tests passed. All 36 planned assertions executed.
+- **Review metadata:** PR #10 is still open and draft; no review threads or review submissions were returned by GitHub at this check.
+- **Remaining verification:** Browser smoke tests for adding a job, duplicate URL handling, search/status filters, status update, delete and cross-account isolation. CI uses an isolated local Supabase stack; hosted development Supabase remains unchanged.
+- **Risk/release boundary:** Do not merge or deploy based on CI alone. Keep PR #10 draft until browser acceptance is recorded and owner explicitly approves release.
