@@ -69,12 +69,16 @@ test("signup sends a local confirmation email and confirmation opens the workspa
   let confirmationUrl = "";
   await expect.poll(async () => {
     const mailbox = email.split("@")[0];
-    const response = await request.get(`${inboxUrl}/api/v1/mail/${encodeURIComponent(mailbox)}`);
+    const response = await request.get(`${inboxUrl}/api/v1/mailbox/${encodeURIComponent(mailbox)}`);
     if (!response.ok()) return "";
-    const messages = await response.json() as Array<{ html?: string; text?: string }>;
-    const message = messages.at(-1);
-    const body = `${message?.html ?? ""} ${message?.text ?? ""}`;
-    const match = body.match(/https?:\\?\/\\?\/[^\s"'<>]+/);
+    const messages = await response.json() as Array<{ id: string }>;
+    const latest = messages.at(-1);
+    if (!latest) return "";
+    const detailResponse = await request.get(`${inboxUrl}/api/v1/mailbox/${encodeURIComponent(mailbox)}/${encodeURIComponent(latest.id)}`);
+    if (!detailResponse.ok()) return "";
+    const message = await detailResponse.json() as { body?: { html?: string; text?: string } };
+    const body = `${message.body?.html ?? ""} ${message.body?.text ?? ""}`;
+    const match = body.match(/https?:[^\s"'<>]+/);
     confirmationUrl = match?.[0]?.replaceAll("&amp;", "&").replaceAll("\\/", "/") ?? "";
     return confirmationUrl;
   }, { timeout: 20_000 }).not.toBe("");
