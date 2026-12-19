@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable, Protocol
 
 from app.discovery.repository import FetchableBoard, SupabaseDiscoveryRepository
-from app.discovery.sources import DiscoveredJob, SourceFetchError, fetch_board_jobs
+from app.discovery.sources import DiscoveredJob, fetch_board_jobs
 
 logger = logging.getLogger("mati.discovery")
 Fetcher = Callable[..., Awaitable[list[DiscoveredJob]]]
