@@ -287,7 +287,7 @@ Status values:
 - Node's native test runner covers all-unknown, partial-data, mismatch, ambiguous-location and conservative-seniority cases.
 - **Accept:** unit tests cover unknown and known evidence without inventing a positive match.
 
-### T-11 — End-to-end smoke tests · `In progress`
+### T-11 — End-to-end smoke tests · `In progress (PR #28)`
 - Playwright in CI, against local Supabase and `next start`, covering:
   - unauthenticated dashboard redirect;
   - sign-up through local email confirmation;
