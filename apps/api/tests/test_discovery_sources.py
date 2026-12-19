@@ -102,3 +102,69 @@ def test_rejects_untrusted_apply_urls() -> None:
 def test_board_identifier_is_validated() -> None:
     with pytest.raises(ValueError):
         BoardConfig("greenhouse", "../other-board")  # type: ignore[arg-type]
+
+
+def test_greenhouse_404_is_reported_as_a_board_error() -> None:
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda request: httpx.Response(404))
+        ) as client:
+            return await fetch_board_jobs(BoardConfig("greenhouse", "missing-board"), client)
+
+    with pytest.raises(SourceFetchError, match="board not found"):
+        asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("provider_value", "expected"),
+    [
+        ("on-site", "onsite"),
+        ("onsite", "onsite"),
+        ("remote", "remote"),
+        ("hybrid", "hybrid"),
+        ("unspecified", None),
+    ],
+)
+def test_lever_workplace_type_uses_database_enum_values(provider_value, expected) -> None:
+    from app.discovery.sources import _lever_workplace_type
+
+    assert _lever_workplace_type(provider_value) == expected
+
+
+def test_lever_pagination_honors_source_request_rate_limit(monkeypatch) -> None:
+    from app.discovery import sources
+
+    sources._REQUEST_NEXT_ALLOWED.clear()
+    delays: list[float] = []
+
+    async def record_sleep(delay: float) -> None:
+        delays.append(delay)
+
+    monkeypatch.setattr(sources.asyncio, "sleep", record_sleep)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.params.get("skip") == "0":
+            return httpx.Response(
+                200,
+                json=[
+                    {
+                        "id": f"job-{index}",
+                        "text": "Engineer",
+                        "hostedUrl": f"https://jobs.lever.co/example/job-{index}",
+                    }
+                    for index in range(100)
+                ],
+            )
+        return httpx.Response(200, json=[])
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(
+                BoardConfig("lever", "rate-limit-test", rate_limit_per_minute=6000),
+                client,
+            )
+
+    jobs = asyncio.run(run())
+    assert len(jobs) == 100
+    assert len(delays) == 1
+    assert delays[0] > 0

@@ -8,11 +8,12 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 | Works today | In review | Not built yet |
 |---|---|---|
-| Email/password sign-up and sign-in | | Scheduled discovery, Discover page, matching |
-| Vetted employer-board registry, shared job storage, one-shot ingestion worker | | |
+| Email/password sign-up and sign-in | | Scheduled discovery, matching |
+| Vetted employer-board registry, shared job storage, one-shot ingestion worker | Discover page merged; hosted migrations and source approvals remain pending | |
 | Private profile, career facts, job preferences | | CV storage, AI drafting, application materials |
-| Manual job tracker with statuses, search and filters | | Lint, frontend tests, E2E tests |
-| Greenhouse and Lever read connectors | | |
+| Reproducible npm installs, ESLint and Ruff CI | | |
+| Manual job tracker with statuses, search and filters | | Frontend unit tests and E2E tests |
+| Greenhouse and Lever read connectors | Connector hardening in review | |
 
 The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). There is no production deployment.
 

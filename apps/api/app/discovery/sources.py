@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -17,10 +18,13 @@ class BoardConfig:
     identifier: str
     company: str | None = None
     region: Literal["global", "eu"] = "global"
+    rate_limit_per_minute: int | None = None
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[A-Za-z0-9._-]{1,120}", self.identifier):
             raise ValueError("Invalid ATS board identifier")
+        if self.rate_limit_per_minute is not None and self.rate_limit_per_minute < 1:
+            raise ValueError("rate_limit_per_minute must be positive")
 
 
 @dataclass(frozen=True)
@@ -43,6 +47,7 @@ class SourceFetchError(RuntimeError):
 
 USER_AGENT = "MatiTechJobDiscovery/0.1 (+https://github.com/mati-tech/mati-tech-job)"
 TIMEOUT = httpx.Timeout(20.0, connect=5.0)
+_REQUEST_NEXT_ALLOWED: dict[str, float] = {}
 
 
 def _text(value: Any) -> str | None:
@@ -75,6 +80,43 @@ def _safe_url(value: Any, allowed_hosts: set[str]) -> str:
     return url or ""
 
 
+async def _get(
+    http: httpx.AsyncClient,
+    endpoint: str,
+    *,
+    params: dict[str, str | int],
+    board: BoardConfig,
+) -> httpx.Response:
+    """Issue a provider request while honoring its configured requests-per-minute cap.
+
+    The worker scans boards serially, and the shared provider key preserves pacing
+    between boards as well as between pages of a paginated response.
+    """
+    limit = board.rate_limit_per_minute
+    if limit is not None:
+        key = f"{board.provider}:{board.region if board.provider == 'lever' else 'global'}"
+        loop = asyncio.get_running_loop()
+        now = loop.time()
+        next_allowed = _REQUEST_NEXT_ALLOWED.get(key, now)
+        delay = max(0.0, next_allowed - now)
+        if delay:
+            await asyncio.sleep(delay)
+        _REQUEST_NEXT_ALLOWED[key] = max(loop.time(), next_allowed) + 60.0 / limit
+    return await http.get(endpoint, params=params)
+
+
+def _lever_workplace_type(value: Any) -> str | None:
+    workplace = _text(value)
+    if workplace is None or workplace.casefold() == "unspecified":
+        return None
+    normalized = workplace.casefold()
+    if normalized in ("on-site", "onsite"):
+        return "onsite"
+    if normalized in ("remote", "hybrid"):
+        return normalized
+    return workplace
+
+
 async def fetch_board_jobs(
     board: BoardConfig,
     client: httpx.AsyncClient | None = None,
@@ -96,9 +138,11 @@ async def fetch_board_jobs(
                 "https://boards-api.greenhouse.io/v1/boards/"
                 f"{quote(board.identifier, safe='')}/jobs"
             )
-            response = await http.get(endpoint, params={"content": "true"})
+            response = await _get(http, endpoint, params={"content": "true"}, board=board)
             if response.status_code == 404:
-                return []
+                raise SourceFetchError(
+                    "Greenhouse board not found; check the employer board identifier"
+                )
             response.raise_for_status()
             payload = response.json()
             items = payload.get("jobs", []) if isinstance(payload, dict) else None
@@ -112,12 +156,16 @@ async def fetch_board_jobs(
             jobs: list[DiscoveredJob] = []
             skip = 0
             while skip < 10_000:
-                response = await http.get(
+                response = await _get(
+                    http,
                     endpoint,
                     params={"mode": "json", "skip": skip, "limit": 100},
+                    board=board,
                 )
                 if response.status_code == 404:
-                    return jobs
+                    raise SourceFetchError(
+                        "Lever board not found; check the employer board identifier"
+                    )
                 response.raise_for_status()
                 payload = response.json()
                 if not isinstance(payload, list):
@@ -168,7 +216,7 @@ def _lever_job(item: dict[str, Any], board: BoardConfig, api_host: str) -> Disco
         title=_text(item.get("text")) or "Untitled role",
         company=board.company or board.identifier,
         location=_text(location),
-        workplace_type=_text(item.get("workplaceType")),
+        workplace_type=_lever_workplace_type(item.get("workplaceType")),
         description=_text(item.get("descriptionPlain")),
         canonical_url=_safe_url(
             item.get("hostedUrl"),
