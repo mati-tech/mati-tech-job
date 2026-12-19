@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(36);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -19,6 +19,10 @@ values ('10000000-0000-4000-8000-000000000001', 'skill', '{"name":"SQL"}'),
 insert into public.user_preferences (user_id, target_roles, work_modes)
 values ('10000000-0000-4000-8000-000000000001', array['Backend Engineer'], array['remote']),
        ('20000000-0000-4000-8000-000000000002', array['Designer'], array['hybrid']);
+
+insert into public.tracked_jobs (user_id, title, company, original_url)
+values ('10000000-0000-4000-8000-000000000001', 'Backend Engineer', 'Example A', 'https://jobs.example.test/a'),
+       ('20000000-0000-4000-8000-000000000002', 'Frontend Engineer', 'Example B', 'https://jobs.example.test/b');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
@@ -41,6 +45,16 @@ select throws_ok($$update public.profile_facts set verification_status = 'verifi
 select lives_ok($$update public.user_preferences set target_roles = array['Platform Engineer'] where user_id = auth.uid()$$, 'User A can update own preferences');
 select is((select target_roles[1] from public.user_preferences where user_id = auth.uid()), 'Platform Engineer', 'User A preference update is persisted');
 select is((select count(*) from public.user_preferences where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'User A cannot see User B preferences');
+
+select is((select count(*) from public.tracked_jobs), 1::bigint, 'User A reads only their tracked jobs');
+select lives_ok($insert into public.tracked_jobs (user_id, title, company, original_url) values (auth.uid(), 'Platform Engineer', 'Example C', 'https://jobs.example.test/c')$, 'User A can add a tracked job');
+select throws_ok($insert into public.tracked_jobs (user_id, title, company, original_url) values ('20000000-0000-4000-8000-000000000002', 'Private role', 'Example B', 'https://jobs.example.test/private')$, '42501', null, 'User A cannot add a job for User B');
+select is((select count(*) from public.tracked_jobs where user_id = '20000000-0000-4000-8000-000000000002'), 0::bigint, 'User A cannot read User B tracked jobs');
+select lives_ok($update public.tracked_jobs set status = 'applied' where original_url = 'https://jobs.example.test/a'$, 'User A can update own job status');
+select is((select status from public.tracked_jobs where original_url = 'https://jobs.example.test/a'), 'applied', 'Tracked job status update is persisted');
+select throws_ok($insert into public.tracked_jobs (user_id, title, company, original_url) values (auth.uid(), 'Duplicate role', 'Example A', 'https://jobs.example.test/a')$, '23505', null, 'Duplicate job URL is rejected per user');
+select throws_ok($insert into public.tracked_jobs (user_id, title, company, original_url, status) values (auth.uid(), 'Invalid role', 'Example', 'https://jobs.example.test/invalid', 'auto_submitted')$, '23514', null, 'Unsupported job status is rejected');
+
 select throws_ok($$update public.user_preferences set work_modes = array['anywhere'] where user_id = auth.uid()$$, '23514', null, 'Invalid work mode is rejected');
 
 select set_config('request.jwt.claim.sub', '20000000-0000-4000-8000-000000000002', true);
@@ -48,13 +62,16 @@ select set_config('request.jwt.claims', '{"sub":"20000000-0000-4000-8000-0000000
 select is((select count(*) from public.user_profiles), 1::bigint, 'User B reads only their profile');
 select is((select count(*) from public.profile_facts), 1::bigint, 'User B reads only their facts');
 select is((select count(*) from public.user_preferences), 1::bigint, 'User B reads only their preferences');
+select is((select count(*) from public.tracked_jobs), 1::bigint, 'User B reads only their tracked jobs');
 
 reset role;
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select throws_ok($$select * from public.user_profiles$$, '42501', null, 'Anonymous role cannot read profiles');
-select throws_ok($$select * from public.profile_facts$$, '42501', null, 'Anonymous role cannot read profile facts');
+select throws_ok($select * from public.profile_facts$, '42501', null, 'Anonymous role cannot read profile facts');
+select throws_ok($select * from public.tracked_jobs$, '42501', null, 'Anonymous role cannot read tracked jobs');
+select throws_ok($insert into public.tracked_jobs (user_id, title, company, original_url) values ('10000000-0000-4000-8000-000000000001', 'Anon role', 'Example', 'https://jobs.example.test/anon')$, '42501', null, 'Anonymous role cannot add tracked jobs');
 select throws_ok($$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000001')$$, '42501', null, 'Anonymous role cannot write preferences');
 
 reset role;
