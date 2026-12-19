@@ -91,9 +91,7 @@ def board_payload(
         "source_id": source_id,
         "identifier": identifier,
         "company_name": company_name.strip(),
-        "official_careers_url": validate_https_url(
-            official_careers_url, "official_careers_url"
-        ),
+        "official_careers_url": validate_https_url(official_careers_url, "official_careers_url"),
         "evidence_url": validate_https_url(evidence_url, "evidence_url"),
         "discovery_method": discovery_method,
         "access_review": "review_required",
@@ -233,10 +231,7 @@ def main(argv: list[str] | None = None) -> int:
                 region=args.region,
             )
             record = registry.add_board(payload)
-            print(
-                f"Registered board {record.get('company_name')} "
-                "(disabled; review required)."
-            )
+            print(f"Registered board {record.get('company_name')} (disabled; review required).")
     except (ValueError, httpx.HTTPError, RuntimeError) as exc:
         print(f"Registry operation failed: {exc}", file=sys.stderr)
         return 1
