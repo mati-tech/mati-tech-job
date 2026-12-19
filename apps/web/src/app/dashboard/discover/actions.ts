@@ -47,6 +47,7 @@ export async function saveDiscoveredJob(formData: FormData) {
 
   const { error } = await supabase.from("tracked_jobs").insert({
     user_id: userId,
+    discovered_job_id: listing.id,
     title: listing.title,
     company: listing.company_name,
     original_url: url.toString(),
