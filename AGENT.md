@@ -27,30 +27,27 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences (DB + UI) | ✅ on `main` | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
-| Manual job tracker (`/dashboard/jobs`) | ✅ on `main`; migration applied to the hosted dev database | `src/app/dashboard/jobs/*`, migration `20261219025707` |
-| Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12) | `apps/api/app/discovery/sources.py`, `catalog.py` |
-| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migration **not** applied to the hosted DB. Registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migration `20261219040000` |
-| Scheduled discovery | ❌ none active | — |
-| Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted discovery migrations remain unapplied to hosted Supabase. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
-| Matching / scoring | 🟡 baseline implementation in draft PR #26; deterministic scoring, unknown-aware breakdown and Best match sort. Final CI confirmation pending. | `apps/web/src/lib/matching.ts`, Discover page |
-| CV storage | ✅ implementation merged to `main` (PR #24); dev migration applied. Private bucket, validated server-only writes, owner RLS and 60-second downloads. Account-wide Storage cleanup, export, retention and malware scanning remain production blockers; service-role env configuration still needs verification. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
+| Manual job tracker and status history | ✅ on `main` (PRs #10 and #25); append-only events, owner-only reads and set-once `applied_at`. Dev migrations applied. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migrations `20261219025707`, `20261219080000` |
+| Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
+| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
+| Scheduled discovery | ❌ none active; no source boards are enabled | — |
+| Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
+| Matching / scoring | 🟡 baseline implementation in draft PR #26; deterministic scoring, unknown-aware breakdown and Best match sort. Web/API and DB checks passed on the recorded PR head; later location-accuracy fixes are included. | `apps/web/src/lib/matching.ts`, Discover page |
+| CV storage | ✅ implementation merged to `main` (PR #24); dev migration applied. Private bucket, validated server-only writes, owner RLS and 60-second downloads. Account-wide Storage cleanup, export, retention and malware scanning remain production blockers; service-role env configuration needs verification. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000` |
 | AI drafting, application materials, submission | ❌ not built | — |
-| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21; web ESLint/typecheck/build, API Ruff/pytest, DB CI green). Vitest and Playwright remain absent. | `apps/web/package-lock.json`, `eslint.config.mjs`, `apps/api/pyproject.toml` |
-| Hosting | 🟡 Render **free** dev-preview web + API services; both have `autoDeploy=yes` on `main`. Verified live web commit is PR #22 (`3ce95ed`); verified live API commit is PR #23 (`992fe93`). Supabase project `mati-tech-job-dev` (Frankfurt); no separate production environment verified. A merge affecting `apps/web` or `apps/api` can deploy automatically. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
-| FastAPI service | 🟡 deployed, but only serves `/health` and `/api/v1`. The web app talks to Supabase directly. | `apps/api/app/main.py` |
+| Reproducible installs and lint / formatting | ✅ merged to `main` (PR #21; web ESLint/typecheck/build, API Ruff/pytest, DB CI green). Node unit tests are in PR #26; Playwright E2E remains absent. | `apps/web/package-lock.json`, `eslint.config.mjs`, `apps/api/pyproject.toml` |
+| Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
+| FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs you must know about.** Run `gh api repos/mati-tech/mati-tech-job/pulls` before starting so you don't duplicate work.
+**Open PRs you must know about.** Check the GitHub PR list before starting so you don't duplicate work.
 
 | PR | Status | Action |
 |---|---|---|
-| #26 Explainable matching (T-10) | Open draft; final accuracy fixes and CI evidence recorded | Review baseline ranking and unknown handling |
-| #27 Registry CLI (T-06) | Open draft; final CI running on current head | Review disabled-by-default registry registration and tests |
-| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; leave open until replacement is accepted |
+| #26 Explainable matching (T-10) | Open draft; deterministic baseline and tests implemented; CI passed on recorded head before the final small accuracy edits | Review baseline ranking and unknown handling |
+| #27 Registry CLI (T-06) | Open draft; API lint, Ruff formatting and pytest passed; final web/database CI still running on latest docs-updated head | Review disabled-by-default registry registration and tests |
+| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; close after confirming no unique work remains |
 
-**Rough progress estimate:** about 35–40 % of the MVP in `product_spec.md` §10.
-- Real: foundation, auth, profile, tracking.
-- Half-built: discovery.
-- Not started: matching, CVs, AI.
+**Rough progress estimate:** not re-estimated; avoid relying on the previous 35–40% estimate. Foundation, profile, tracker, discovery UI and CV library implementation are on `main`; live discovery, browser E2E, remaining CV privacy controls and application assistance are incomplete.
 
 > Naming note: older PR titles and logs used conflicting phase labels ("P4 profile UI", "P5 tracker", "P6 discovery"). Ignore them. Use the **task IDs in §8** from now on.
 
