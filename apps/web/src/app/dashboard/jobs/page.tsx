@@ -9,6 +9,21 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ q?: string; status?: string; saved?: string; error?: string }>;
 type TrackedJobEvent = { id: string; tracked_job_id: string; from_status: string | null; to_status: string; created_at: string };
+type TrackedJob = {
+  id: string;
+  title: string;
+  company: string;
+  original_url: string;
+  location: string | null;
+  work_mode: string | null;
+  status: string;
+  notes: string | null;
+  next_action: string | null;
+  follow_up_on: string | null;
+  applied_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
 const STATUSES = ["saved", "applied", "interviewing", "offer", "rejected", "withdrawn"] as const;
 const STATUS_LABELS: Record<string, string> = {
   saved: "Saved",
@@ -32,12 +47,35 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
   const userId = authData?.claims?.sub;
   if (authError || typeof userId !== "string" || !userId) redirect("/login");
 
-  const { data, error } = await supabase
+  const primaryResult = await supabase
     .from("tracked_jobs")
     .select("id, title, company, original_url, location, work_mode, status, notes, next_action, follow_up_on, applied_at, created_at, updated_at")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .limit(200);
+
+  let error = primaryResult.error;
+  let followUpSchemaReady = true;
+  let data = primaryResult.data as unknown as TrackedJob[] | null;
+
+  // Keep core tracker access working if a deployment reaches a database before
+  // its additive follow-up migration. Never treat missing follow-up fields as
+  // real empty plans: hide those queues and forms until the schema is ready.
+  if (error && ["42703", "PGRST204"].includes(error.code)) {
+    const legacyResult = await supabase
+      .from("tracked_jobs")
+      .select("id, title, company, original_url, location, work_mode, status, notes, applied_at, created_at, updated_at")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false })
+      .limit(200);
+    error = legacyResult.error;
+    followUpSchemaReady = false;
+    data = (legacyResult.data ?? []).map((job) => ({
+      ...job,
+      next_action: null,
+      follow_up_on: null,
+    })) as unknown as TrackedJob[];
+  }
 
   const jobs = data ?? [];
   const { data: eventData, error: eventsError } = jobs.length
@@ -118,7 +156,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
           <div><strong>{counts.offer}</strong><span>Offers</span></div>
         </section>
 
-        <section className="application-overview" aria-label="Application overview">
+        {followUpSchemaReady ? <section className="application-overview" aria-label="Application overview">
           <div className="profile-section-heading">
             <div>
               <div className="eyebrow">YOUR NEXT STEPS</div>
@@ -140,7 +178,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
               {overview.missingNextAction.length ? <ul>{overview.missingNextAction.slice(0, 5).map((job) => <li key={job.id}><Link href={`#tracked-job-${job.id}`}>{job.title} — {job.company}</Link><span>{STATUS_LABELS[job.status] ?? job.status}</span></li>)}</ul> : <p className="application-overview-empty">Every active application has a next action.</p>}
             </section>
           </div>
-        </section>
+        </section> : <p className="profile-alert error" role="status">Follow-up planning is temporarily unavailable while the database update is pending. Your existing tracked jobs remain available.</p>}
 
         <section className="profile-section jobs-add-section">
           <div className="profile-section-heading">
@@ -206,7 +244,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                       <button className="secondary-button" type="submit">Save preparation notes</button>
                     </div>
                   </form>
-                  <form action={updateTrackedJobFollowUp} className="application-follow-up-form">
+                  {followUpSchemaReady ? <form action={updateTrackedJobFollowUp} className="application-follow-up-form">
                     <input type="hidden" name="job_id" value={job.id} />
                     <label className="profile-field">
                       <span>Next action</span>
@@ -220,7 +258,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                       <span>Planning only — no messages or reminders are sent automatically.</span>
                       <button className="secondary-button" type="submit">Save follow-up plan</button>
                     </div>
-                  </form>
+                  </form> : null}
                   <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
                   {history.length ? (
                     <ol className="tracked-job-history" aria-label="Application status history">
