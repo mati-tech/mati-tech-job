@@ -6,9 +6,9 @@
 
 | Journey | Built | Missing / in progress |
 |---|---|---|
-| A — Onboarding | Sign-up/sign-in, profile, preferences and career facts | Guided flow; profile completeness checklist is in progress (T-13) |
+| A — Onboarding | Sign-up/sign-in, profile, preferences, career facts and six-item profile completeness checklist (PR #34) | Richer guided flow and additional optional profile fields |
 | B — Daily discovery | Greenhouse/Lever connectors, shared storage, one-shot worker, Discover UI, source attribution/freshness, tracker save and explainable baseline matching with unknown-aware reasons (PRs #16, #22, #26) | Registry is empty; reviewed source/board activation and scheduled ingestion are not live. |
-| C — CV library | Private CV upload/library, owner-scoped access and short-lived downloads merged in PR #24; dev migration applied | Verify web service-role configuration; account-wide Storage cleanup, export, retention, malware scanning, preview and AI tailoring |
+| C — CV library | Private CV upload/library, owner-scoped access, short-lived downloads, account export (PR #32) and password-confirmed account deletion with verified Storage cleanup (PR #35) | Verify web service-role configuration, retention, malware scanning, backup/restore, JWT expiry, preview and AI tailoring |
 | D — Assisted application | — | Everything (T-12) |
 | E — Optional auto-apply | — | Out of scope until much later |
 | F — Tracking | Manual tracker with 6 statuses, search, filters and append-only status history (PR #25) | Notes editing, reminders and browser E2E verification (T-11 in progress) |

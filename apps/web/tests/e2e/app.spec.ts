@@ -311,3 +311,68 @@ test("account deletion reauthenticates and removes private CV files before delet
   const deletedAccount = await admin.auth.admin.getUserById(account.id);
   expect(deletedAccount.error).toBeTruthy();
 });
+
+
+test("Discover renders untrusted descriptions as text and fits mobile and tablet viewports", async ({ page }) => {
+  const sourceProvider = `e2e-security-${randomUUID()}`;
+  const externalJobId = `xss-${randomUUID()}`;
+  const maliciousDescription = '<img src=x onerror="alert(1)"><script>alert("xss")</script>Platform Engineer';
+
+  const { data: source, error: sourceError } = await admin
+    .from("job_sources")
+    .insert({ provider: sourceProvider })
+    .select("id")
+    .single();
+  expect(sourceError).toBeNull();
+  expect(source?.id).toBeTruthy();
+
+  let jobId: string | undefined;
+  try {
+    const { data: job, error: jobError } = await admin
+      .from("discovered_jobs")
+      .insert({
+        source_id: source!.id,
+        external_job_id: externalJobId,
+        title: "E2E Security Engineer",
+        company_name: "Example Security Systems",
+        location: "Remote",
+        workplace_type: "remote",
+        description: maliciousDescription,
+        canonical_url: `https://example.test/jobs/${externalJobId}`,
+        listing_status: "active",
+        redistribution_allowed: true,
+        is_published: true,
+      })
+      .select("id")
+      .single();
+    expect(jobError).toBeNull();
+    expect(job?.id).toBeTruthy();
+    jobId = job!.id;
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    await signIn(page, accounts[0].email);
+    await page.goto("/dashboard/discover");
+
+    const card = page.locator(".tracked-job-card").filter({ hasText: "E2E Security Engineer" });
+    await expect(card).toBeVisible();
+    const description = card.locator(".tracked-job-notes");
+    await expect(description).toContainText('alert("xss") Platform Engineer');
+    await expect(description.locator("script, img")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+
+    await page.goto("/dashboard");
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(page.getByRole("heading", { name: /build your career profile/i })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  } finally {
+    if (jobId) {
+      const { error } = await admin.from("discovered_jobs").delete().eq("id", jobId);
+      expect(error).toBeNull();
+    }
+    const { error } = await admin.from("job_sources").delete().eq("id", source!.id);
+    expect(error).toBeNull();
+  }
+});
