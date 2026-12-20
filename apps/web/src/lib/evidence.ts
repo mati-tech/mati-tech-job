@@ -53,49 +53,49 @@ const PROJECT_REVIEW_PENDING = {
 };
 
 /**
- * Public artefacts checked in docs/cv-evidence-inventory.md.
- * They are candidate evidence only: repository visibility does not prove
- * authorship or personal contribution, so none is CV-claim eligible yet.
+ * Public artefacts checked in the linked mati-tech account. The commit
+ * histories show commits authored by the mati-tech GitHub login, but that
+ * does not establish the user's exact contribution, scope or outcomes.
  */
 export const INITIAL_PROJECT_EVIDENCE: EvidenceRecord[] = [
   {
-    id: "voice-command-parser",
-    title: "Voice command parser",
-    sourceReference: "github:Programming-with-Mati/voice-command-parser",
-    sourceUrl: "https://github.com/Programming-with-Mati/voice-command-parser",
-    summary: "Java Kafka Streams topology with confidence-based routing and TopologyTestDriver tests; external speech and translation clients are mocked.",
-    skills: ["Java", "Kafka Streams", "event processing", "JUnit 5", "Mockito"],
-    roleFamilies: ["software_engineering", "quality_engineering", "data_engineering"],
+    id: "bitcollector-android",
+    title: "BitCollector Android DCA tracker",
+    sourceReference: "github:mati-tech/BitCollector",
+    sourceUrl: "https://github.com/mati-tech/BitCollector",
+    summary: "Native Android crypto-position tracker with buy/sell trade history, average-cost and profit/loss calculations, MEXC price lookup, account flows and local Room persistence; README describes an accompanying Kotlin backend.",
+    skills: ["Kotlin", "Android", "MVVM", "Room", "Retrofit", "REST APIs", "financial calculations"],
+    roleFamilies: ["software_engineering", "application_development", "data_engineering"],
     ...PROJECT_REVIEW_PENDING,
   },
   {
-    id: "bank-transactions",
-    title: "Bank transactions stream processing",
-    sourceReference: "github:Programming-with-Mati/bank-transactions",
-    sourceUrl: "https://github.com/Programming-with-Mati/bank-transactions",
-    summary: "Java Kafka Streams stateful aggregation, materialized state store and automated topology tests.",
-    skills: ["Java", "Kafka Streams", "stateful stream processing", "aggregation", "JUnit 5"],
-    roleFamilies: ["software_engineering", "data_engineering", "quality_engineering"],
+    id: "bitcollector-ktor-backend",
+    title: "BitCollector Ktor backend",
+    sourceReference: "github:mati-tech/BitCollectorServer",
+    sourceUrl: "https://github.com/mati-tech/BitCollectorServer",
+    summary: "Ktor backend with user registration/login, JWT-authenticated routes, position and position-detail CRUD, repository/DAO layers, PostgreSQL/Exposed configuration and Docker packaging.",
+    skills: ["Kotlin", "Ktor", "JWT", "BCrypt", "PostgreSQL", "Exposed", "Docker", "REST APIs"],
+    roleFamilies: ["software_engineering", "cloud_platform", "data_engineering"],
     ...PROJECT_REVIEW_PENDING,
   },
   {
-    id: "kafka-streams-word-count",
-    title: "Kafka Streams word count",
-    sourceReference: "github:Programming-with-Mati/kafka-streams-word-count",
-    sourceUrl: "https://github.com/Programming-with-Mati/kafka-streams-word-count",
-    summary: "Java Kafka Streams pipeline that tokenizes input, groups by token, maintains counts and writes updates to an output topic.",
-    skills: ["Java", "Kafka Streams", "stream processing", "state stores"],
-    roleFamilies: ["software_engineering", "data_engineering"],
+    id: "storely-android",
+    title: "Storely Android applications",
+    sourceReference: "github:mati-tech/Storely",
+    sourceUrl: "https://github.com/mati-tech/Storely",
+    summary: "Repository contains Android application and Jetpack Compose application modules alongside a Kotlin server and database project; the commit history includes iterative UI, theme and app integration work.",
+    skills: ["Kotlin", "Android", "Jetpack Compose", "Android UI", "application architecture"],
+    roleFamilies: ["software_engineering", "application_development"],
     ...PROJECT_REVIEW_PENDING,
   },
   {
-    id: "restaurants-spring-data",
-    title: "Restaurants Spring application",
-    sourceReference: "github:Programming-with-Mati/restaurants-spring-data",
-    sourceUrl: "https://github.com/Programming-with-Mati/restaurants-spring-data",
-    summary: "Spring Boot application scaffold with a JUnit 5 context-load test; deeper persistence and API behavior are not established by the inspected files.",
-    skills: ["Java", "Spring Boot", "JUnit 5"],
-    roleFamilies: ["software_engineering", "quality_engineering"],
+    id: "storely-ktor-backend",
+    title: "Storely Ktor e-commerce backend",
+    sourceReference: "github:mati-tech/storely_ktor_server",
+    sourceUrl: "https://github.com/mati-tech/storely_ktor_server",
+    summary: "Ktor server with PostgreSQL/Exposed integration and repository layers for products, users, baskets, favourites, orders, order items and payments; application wiring configures JWT authentication.",
+    skills: ["Kotlin", "Ktor", "PostgreSQL", "Exposed", "JWT", "REST APIs", "repository pattern", "Docker"],
+    roleFamilies: ["software_engineering", "data_engineering", "cloud_platform"],
     ...PROJECT_REVIEW_PENDING,
   },
 ];
