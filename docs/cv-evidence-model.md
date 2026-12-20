@@ -23,9 +23,9 @@ The linked GitHub account is `mati-tech`. The default-branch commit histories ch
 
 These commit counts cover the complete returned history for each listed repository (each had fewer than 100 commits on the inspected default branch). The broader repository audit covered 100 repositories accessible to the linked account; for repositories with more than 100 commits, only the first 100 default-branch commits were sampled, so absence of the `mati-tech` login in that sample is not proof of no historical contribution. Many sampled repositories were upstream projects or forks whose visible commits were authored by other GitHub accounts; repository ownership alone is not treated as authorship.
 
-## Separate GitHub identity requiring confirmation
+## Excluded separate GitHub identity
 
-Four public repositories under `Programming-with-Mati` were also inspected because they appeared in an earlier candidate inventory: `voice-command-parser`, `bank-transactions`, `kafka-streams-word-count` and `restaurants-spring-data`. Their returned commits are authored by the separate GitHub login `matiasdsalerno` (commit author name: Matias Salerno), not by the linked `mati-tech` login. They are deliberately excluded from `INITIAL_PROJECT_EVIDENCE` until the user confirms whether that account is also theirs. Do not attribute those projects to the user based only on the similar organisation/name.
+Four public repositories under `Programming-with-Mati` were inspected because they appeared in an earlier candidate inventory: `voice-command-parser`, `bank-transactions`, `kafka-streams-word-count` and `restaurants-spring-data`. Their returned commits are authored by the separate GitHub login `matiasdsalerno` (commit author name: Matias Salerno), not by the linked `mati-tech` login. The user explicitly confirmed that `matiasdsalerno` is **not** their account. These repositories are excluded from this user's CV evidence inventory and must not be attributed to them. Do not re-open this identity question unless the user independently supplies new, contradictory evidence.
 
 ## Initial candidate evidence
 
