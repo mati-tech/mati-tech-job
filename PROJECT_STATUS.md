@@ -16,7 +16,7 @@ PROJECT FOUNDATION & CORE APPLICATION JOURNEY
 
 **Estimated completion: 80%**
 
-This is the existing repository estimate for the agreed foundation and core application-management journey—not a measured percentage of every possible product feature, and not a production-readiness score. The remaining 20% includes unfinished core product capabilities and release gates. Live job ingestion, application assistance, and several privacy/security/operations checks remain incomplete. Update this estimate when the agreed scope or evidence changes.
+This is the existing repository estimate for the agreed foundation and core application-management journey—not a measured percentage of every possible product feature, and not a production-readiness score. The remaining 20% includes unfinished core product capabilities and release gates. Live job ingestion, application assistance, and several privacy/security/operations checks remain incomplete. Malware scanning is tracked as in progress but deferred for the current personal-use scope. Update this estimate when the agreed scope or evidence changes.
 
 ## Delivered
 
@@ -50,7 +50,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 | Priority | Work | Current position / constraint |
 |---|---|---|
 | High | Verify Render service-role secret wiring | Confirm that the web service receives `SUPABASE_SERVICE_ROLE_KEY` through the correct environment group. Verify presence only; never expose or change its value without approval. |
-| High | CV malware scanning | Not implemented. Design and add scanning before treating CV upload as production-ready. |
+| In progress (deferred) | CV malware scanning | Not implemented. Intentionally deferred while the platform is for the owner's personal use only; revisit before allowing other users to upload CVs or opening public access. Existing extension/MIME/size/signature checks are not malware scanning. |
 | High | CV privacy and recovery assurance | Verify backup retention/restore and document access-token lifetime. Provider-managed backup deletion behavior is not verified. |
 | High | Source compliance and live discovery | Review terms, attribution, retention and rate limits for each source; approve boards explicitly before enabling ingestion. |
 | Medium | Supabase migration history | OPS-003: hosted dev ledger version `20261220150736` differs from repository migration filename `20261220160000`. Do not manually edit the ledger or run hosted migrations until a supported repair is confirmed. |
