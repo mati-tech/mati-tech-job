@@ -155,6 +155,10 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(page.getByRole("status")).toContainText("Your next action and follow-up date were saved.");
   await expect(page.getByRole("textbox", { name: "Next action for E2E Platform Engineer at Example Systems" })).toHaveValue("Send a follow-up email to the hiring team");
   await expect(page.getByLabel("Follow-up date for E2E Platform Engineer at Example Systems")).toHaveValue("2026-12-28");
+  const dueSoonPanel = page.getByRole("region", { name: "Due in the next 7 days" });
+  await expect(dueSoonPanel.getByRole("link", { name: "E2E Platform Engineer — Example Systems" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Application overview" })).toContainText("Due in the next 7 days");
+
 
 
   await page.getByLabel("Job title *").fill("Duplicate Platform Engineer");
