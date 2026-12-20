@@ -21,7 +21,7 @@
 | Hosted dev `mati-tech-job-dev` (Frankfurt, ref `bfiolhsfzjsknxixvunm`) | `20261218181131`, `20261218181143`, `20261218181219`, `20261219025707`, `20261219040000`, `20261219050000`, `20261219070000`, `20261219080000` | `20261220160000` (T-18 follow-up fields) |
 | Production | none (no production project) | All migrations |
 
-The hosted dev migration ledger was checked on 2026-12-20. The T-18 migration `20261220160000` is **not applied** there. The current tracker page selects `next_action` and `follow_up_on`, so do not deploy or rely on that UI against the hosted dev database until the owner approves and applies the migration. Re-check the ledger after applying and update this table only after verification.
+The hosted dev migration ledger was checked on 2026-12-20. The T-18 migration `20261220160000` is **not applied** there. The tracker page has a compatibility fallback (PR #45): existing tracked jobs remain accessible when those columns are absent, while follow-up planning and the application attention overview are hidden. Do not apply the migration to hosted dev until the owner explicitly approves it; after approval, verify the ledger, columns, RLS and grants before marking planning available. Re-check the ledger after applying and update this table only after verification.
 
 ## Writing a migration
 
