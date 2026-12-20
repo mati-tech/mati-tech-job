@@ -14,7 +14,7 @@ test("maps all 76 role paths to a known role family", () => {
   const assessments = assessAllRolePaths();
   assert.equal(assessments.length, 76);
   assert.ok(assessments.every((item) => item.roleFamily !== null));
-  assert.ok(assessments.every((item) => ROLE_FAMILIES.includes(item.roleFamily!)));
+  assert.ok(assessments.every((item) => item.roleFamily !== null && ROLE_FAMILIES.includes(item.roleFamily)));
 });
 
 test("keeps the general Start in tech path outside role-family coverage", () => {
