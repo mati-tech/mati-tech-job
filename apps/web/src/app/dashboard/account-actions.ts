@@ -88,7 +88,8 @@ export async function deleteAccount(formData: FormData) {
     redirect("/dashboard?accountError=confirmation");
   }
 
-  const password = field(formData, "password");
+  const passwordValue = formData.get("password");
+  const password = typeof passwordValue === "string" ? passwordValue : "";
   if (password.length < 10 || password.length > 128) {
     redirect("/dashboard?accountError=reauth");
   }
