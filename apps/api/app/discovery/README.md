@@ -38,7 +38,7 @@ The worker needs three things before it produces any listings:
 - approved source and board records in the registry (it starts empty);
 - a scheduler.
 
-None of these exist in a hosted environment yet. Each needs owner approval (see `AGENT.md` §6 rule 13).
+The discovered-jobs migration is applied to the hosted development project. The registry remains empty and no scheduler is active, so ingestion is currently inactive. Applying any additional hosted migration, enabling source/board records, or activating a scheduler requires explicit owner approval (see `AGENT.md` §6 rule 13).
 
 ## Rules for changing this package
 
@@ -49,6 +49,5 @@ None of these exist in a hosted environment yet. Each needs owner approval (see 
 
 ## Next tasks (from `AGENT.md` §8)
 
-- **T-07**: correct the Lever `workplaceType` mapping, report a Greenhouse 404 as a board error, honour `rate_limit_per_minute`.
-- **T-06**: registry CLI that can only create disabled, `review_required` records.
-- **T-05**: daily scheduled run (GitHub Actions, disabled by default).
+- **Completed:** T-06 registry CLI creates disabled, review-required records only; T-07 connector hardening maps Lever workplace values, reports provider 404s and honours configured rate limits.
+- **Remaining:** T-05 scheduled ingestion is not implemented/active. Any scheduler must remain disabled until explicitly authorized; the registry is empty and no employer board is enabled.

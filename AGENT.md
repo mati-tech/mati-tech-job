@@ -27,7 +27,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
-| Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40, #41 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and a compatibility fallback when the hosted schema lacks the T-18 columns. Existing tracked jobs remain accessible; follow-up planning is hidden until the migration is applied. Hosted dev schema still awaits owner approval. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration `20261220160000`; see OPS-003 and `supabase/README.md` |
+| Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40–#42 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning, an application attention overview and a compatibility fallback when the hosted schema lacks the T-18 columns. Existing tracked jobs remain accessible; follow-up planning and its overview are hidden until the migration is applied. Hosted dev schema still awaits owner approval. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration `20261220160000`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
@@ -43,7 +43,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #41–#45 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs and PR #45 tracker schema compatibility. Hosted T-18 migration remains owner-approval gated. |
+| #41–#46 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker schema compatibility and PR #46 documentation reconciliation. Hosted T-18 migration remains owner-approval gated. |
+| #47 | Open | T-23 full Markdown documentation reconciliation; routine docs PR, checks pending. |
+| #37 | Open; needs triage | Earlier curated role-to-skill roadmap proposal. PR #39 separately added user-controlled skill goals; assess whether this complementary UI is still wanted and compatible before merging or closing. |
 | #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: hosted dev schema is awaiting owner-approved T-18 migration; live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete.
@@ -165,13 +167,12 @@ Target stack additions **not yet installed** (add them only when a task needs th
 12. Every schema change ships with pgTAP tests in `supabase/tests/`. Cover own-row access, cross-user denial, anonymous denial and constraint rejection. Set that file's `plan(N)` to the exact assertion count.
 
 ### Operations: owner approval required (stop and ask in the PR)
-13. Prepare the change, then let the owner approve any of the following:
-    - merging to `main`;
+13. Routine, scoped code and documentation PRs may be merged after review and required checks pass; the owner has authorized routine implementation and merging. Stop and ask before:
     - applying migrations to hosted Supabase;
-    - deploying or changing Render services;
-    - enabling a schedule, a source or a board;
-    - changing Supabase project settings;
-    - anything that costs money.
+    - manually deploying or changing Render services (Render auto-deploys `main`; do not trigger manual deploys);
+    - enabling a schedule, a source or an employer board;
+    - changing hosted Supabase project settings;
+    - adding paid services, subscriptions or other spend.
 
 ## 7. How to work
 
@@ -190,14 +191,14 @@ Target stack additions **not yet installed** (add them only when a task needs th
    ## DB / deploy notes
    New migration? Needs hosted apply? Needs env vars?
    ## Owner approval needed for
-   - merge / hosted migration / deploy / none
+   - hosted migration, manual Render service changes/deploys, source or schedule activation, hosted Supabase settings, paid spend, or none
    ```
 6. **Docs in the same PR:**
    - Update §2 and the task's status in §8.
    - Add or close findings in `improvement.md`.
    - Add one line to `docs/CHANGELOG.md` when merged.
-   - Update `README.md` only if setup or commands changed.
-7. Both CI workflows must be green on the final head commit before you ask for a merge.
+   - Update `README.md` when user-visible capabilities, setup or commands change.
+7. Both CI workflows must be green on the final head commit before merge when applicable. For docs-only changes, run markdown/link checks where available and verify the diff carefully; do not claim a workflow ran if GitHub skipped it.
 
 ### Definition of done
 - The task's acceptance criteria are met and demonstrated.
@@ -348,14 +349,20 @@ Status values:
 - Keep date classification deterministic using ISO calendar dates and test overdue/today/seven-day boundaries.
 - Do not send notifications or contact employers; overview is a read-only planning surface.
 
-### T-20 — Supabase migration readiness and deployment preflight · `In progress`
+### T-20 — Supabase migration readiness and deployment preflight · `Done (PRs #43–#46; hosted migration still gated)`
 - Reconcile the repository migration sequence with the hosted development project's recorded migration ledger; distinguish applied, pending and production-not-configured states.
 - Identify schema-dependent application features that must not be deployed before their migrations are applied.
 - Document owner-approved migration procedure and post-migration verification (ledger, columns, RLS, grants and Supabase issues).
 - Do not apply hosted migrations or change hosted Auth settings without explicit owner approval.
-- **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task.
+- **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task. PR #45 also keeps the tracker usable while the hosted schema is behind.
+
+### T-23 — Full Markdown documentation reconciliation · `In progress (PR)`
+- Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
+- Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
+- **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
 
 ### Open owner decisions
+- Decide whether PR #37's curated role-to-skill roadmap is still wanted alongside PR #39's user-controlled skill goals; do not merge until compatibility is reviewed.
 - Close superseded draft PRs #6 and #11.
 - Scheduler: GitHub Actions (free) or Render Cron (paid).
 - Keep, repurpose or suspend the FastAPI web service (it serves only health checks).
