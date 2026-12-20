@@ -32,6 +32,12 @@ function safeJobUrl(value: string) {
   }
 }
 
+function validIsoDate(value: string) {
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 export async function addTrackedJob(formData: FormData) {
   const { supabase, userId } = await getUserContext();
   const title = field(formData, "title");
@@ -107,6 +113,34 @@ export async function updateTrackedJobNotes(formData: FormData) {
   if (error) redirect("/dashboard/jobs?error=notes");
   revalidatePath("/dashboard/jobs");
   redirect("/dashboard/jobs?saved=notes");
+}
+
+export async function updateTrackedJobFollowUp(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const id = field(formData, "job_id");
+  const nextAction = field(formData, "next_action");
+  const followUpOn = field(formData, "follow_up_on");
+
+  if (
+    !id ||
+    nextAction.length > 300 ||
+    (followUpOn && (!nextAction || !validIsoDate(followUpOn)))
+  ) {
+    redirect("/dashboard/jobs?error=followup");
+  }
+
+  const { error } = await supabase
+    .from("tracked_jobs")
+    .update({
+      next_action: nextAction || null,
+      follow_up_on: followUpOn || null,
+    })
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (error) redirect("/dashboard/jobs?error=followup");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=followup");
 }
 
 export async function deleteTrackedJob(formData: FormData) {
