@@ -391,3 +391,27 @@ h3 { margin: 0; font-size: 13px; font-weight: 650; }
   .account-delete-form .profile-form-footer { align-items: stretch; }
   .account-delete-form .danger-button { width: 100%; }
 }
+
+
+/* Transparent, user-controlled career skill roadmap */
+.career-development { margin: 20px 0 28px; }
+.career-development .profile-section-heading p { max-width: 720px; }
+.career-guidance-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.career-guidance-card { min-width: 0; padding: 15px; border: 1px solid var(--border); border-radius: 10px; background: rgba(8, 15, 29, .45); }
+.career-guidance-card h3 { margin: 0 0 10px; color: #e3e9f7; font-size: 13px; }
+.career-guidance-card ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.career-guidance-card li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); color: #aebbd1; font-size: 11px; }
+.career-guidance-card li > span:first-child { min-width: 0; }
+.career-guidance-card form { flex: 0 0 auto; }
+.career-goal-add { border: 0; background: transparent; color: #b9a7ff; padding: 3px 0; font-size: 9px; white-space: nowrap; }
+.career-goal-add:hover { text-decoration: underline; }
+.career-goal-saved { color: #79d9a7; font-size: 9px; text-align: right; }
+.career-guidance-note { margin: 12px 0 0; color: #7f8da7; font-size: 10px; line-height: 1.6; }
+.light .career-guidance-card { background: #f8f9fd; }
+.light .career-guidance-card h3 { color: #28334d; }
+.light .career-guidance-card li { color: #53617a; }
+@media (max-width: 640px) {
+  .career-guidance-list { grid-template-columns: 1fr; }
+  .career-guidance-card li { align-items: flex-start; flex-direction: column; }
+  .career-guidance-card form { align-self: flex-start; }
+}
