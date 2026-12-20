@@ -119,6 +119,15 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(completeness).toHaveAttribute("aria-valuenow", "2");
   await expect(page.getByRole("link", { name: "Choose target roles" })).toBeVisible();
 
+  await page.getByLabel("Target roles").fill("Backend Engineer");
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page).toHaveURL(/saved=preferences/);
+  await expect(page.getByRole("heading", { name: "Skills you want to build" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Backend Engineer" })).toBeVisible();
+  await page.getByRole("button", { name: "Add skill goal: API design" }).click();
+  await expect(page).toHaveURL(/saved=fact/);
+  await expect(page.getByText("API design", { exact: true })).toBeVisible();
+
   await expect(page.getByRole("link", { name: "Export data" })).toBeVisible();
   const exportResponse = await page.request.get("/api/account/export");
   expect(exportResponse.status()).toBe(200);
