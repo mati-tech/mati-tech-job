@@ -36,16 +36,12 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Owner-approved retention rule is documented: keep CVs until user-initiated deletion, with no automatic expiry. Malware scanning is tracked as in progress but intentionally deferred while the platform remains personal-use only; it is required before other users can upload CVs or public rollout. Backup/restore, access-token expiry review and Render service-role secret verification remain open release checks. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs, lint and browser tests | ✅ merged to `main` (PRs #21, #28, #30); web ESLint/unit/typecheck/build, API Ruff/pytest, local-Supabase Playwright and DB migration/RLS workflows pass. | `apps/web/package-lock.json`, `apps/web/tests/e2e/app.spec.ts`, `.github/workflows/ci.yml` |
-| Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment is live on commit `7afd858`; PR #45 compatibility fix is deployed; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
+| Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs you must know about.** Check the GitHub PR list before starting so you don't duplicate work.
+**Open PRs:** None at the last repository check. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
-| PR | Status | Action |
-|---|---|---|
-| #41–#49 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker compatibility, PR #46–#48 documentation and PR #49 disabled discovery workflow. T-18 schema is applied to hosted development only; ledger/filename mismatch remains OPS-003. |
-| #37 | Open; revision recommended | Complementary curated role suggestions, but incompatible as-is: PR #37 stores `skill_goal`; PR #39 uses `target_skill` and exact-match evidence review. Keep open only for a revision that integrates suggestions into the existing `target_skill` flow; do not merge current head. |
-| #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
+**Recent merged work:** PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete; the T-18 migration is applied to hosted development only, with migration-history reconciliation still open.
 
@@ -226,7 +222,7 @@ Status values:
 
 ### T-02 — Auth lifecycle database tests · `Done (existing pgTAP coverage; CI green)`
 - `profile_rls.test.sql` already tests four Auth-user deletion cascades and confirms profile backfill uses `ON CONFLICT DO NOTHING`.
-- Database workflow `50480863876` passed. Public HTTP signup/session lifecycle remains a T-11 E2E follow-up.
+- Database workflow `50480863876` passed. Public signup, email confirmation, sign-out and protected-session behavior are covered by isolated T-11 browser E2E; explicit expiry-boundary coverage remains a separate follow-up.
 
 ### T-03 — Honest landing page · `Done (PR #20; browser acceptance follow-up)`
 - On `/`, replace the sample vacancies and invented match percentages with a product explanation and Sign in / Create account calls to action. No fabricated job or score anywhere public.
@@ -291,9 +287,9 @@ Status values:
 - Node's native test runner covers all-unknown, partial-data, mismatch, ambiguous-location and conservative-seniority cases.
 - **Accept:** unit tests cover unknown and known evidence without inventing a positive match.
 
-### T-11 — End-to-end smoke tests · `Done (PRs #28, #30)`
+### T-11 — End-to-end smoke tests · `Done (PRs #28, #30; follow-up coverage in #53)`
 - Playwright CI job uses local Supabase and `next start`; no hosted project or data is touched.
-- Browser coverage includes unauthenticated redirect, email-confirmed signup, profile save, sign-out/session protection, tracker add/duplicate/search/status/delete, and two-account profile/tracker isolation.
+- Browser coverage includes unauthenticated redirect, email-confirmed signup, profile save, sign-out/session protection, tracker add/duplicate/search/status/delete, two-account profile/tracker isolation, and CV upload rejection for a misleading PDF signature and oversized file (PR #53).
 - The app typecheck excludes the Playwright config; a separate E2E TypeScript config checks the browser suite after installing Playwright in CI.
 - **Accept:** web/API/DB workflows and browser tests are green on the final PR head; resolve all browser failures before merge.
 

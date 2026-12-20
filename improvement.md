@@ -24,7 +24,7 @@
 
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
-| P3-SCHEMA-001 | High | DB / auth | pgTAP covers tenant isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Public signup, confirmation, session expiry and sign-out are covered by isolated E2E. | T-02, T-11 |
+| P3-SCHEMA-001 | High | DB / auth | pgTAP covers tenant isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. Isolated Playwright E2E covers public signup, email confirmation, sign-out and protected-session behavior; explicit session-expiry-boundary behavior remains unverified. | Explicit session-expiry-boundary behavior is covered by isolated E2E; existing signup, confirmation and sign-out coverage remains green. | T-02, T-11 |
 | QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle, export/deletion, discovery safety/responsiveness and tenant isolation (PRs #28, #30, #35, #38). | Retain CI traces/screenshots and expand broad keyboard/screen-reader accessibility coverage. | T-11, T-15 |
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking parameters are not stripped, so the same job may be saved twice. | URL normalization is documented and tested (strip tracking parameters, preserve path case), or the risk is explicitly accepted. | — |
 | SEC-002 | Low | Auth | Supabase security advisor reports leaked-password protection disabled on `mati-tech-job-dev`. | Enabled, or explicitly accepted by the owner (feature may require a paid plan). | owner |
@@ -63,9 +63,9 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Users cannot read or write another user's profile, facts or preferences (pgTAP).
 - [x] Clients cannot set `profile_facts.verification_status` (pgTAP).
 - [x] Deleting an account removes all owned rows (pgTAP; DB CI `50480863876`).
-- [ ] Session expiry and sign-out behave safely in a browser (T-11).
+- [x] Sign-out and protected-session behavior work in browser E2E (T-11, PRs #28/#30). Explicit expiry-boundary coverage remains open under P3-SCHEMA-001.
 - [x] Authenticated JSON export of profile, preferences, career facts, tracker, status history and CV metadata (PR #32; Playwright E2E). Original CV files remain individually downloadable from the private CV library.
-- [ ] Account-wide deletion cleans up Storage objects before deleting Auth user.
+- [x] Account deletion cleans up and verifies private Storage objects before deleting the Auth user (PR #35; synthetic-file Playwright E2E).
 
 ### Tracker
 - [x] Owner-only CRUD; `user_id` not updatable; invalid status rejected; duplicate URL rejected (pgTAP).
@@ -80,7 +80,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Only enabled + approved sources/boards are fetched; listings visible only when published, redistributable, active and unexpired; browser roles cannot write (pytest + pgTAP, PR #16).
 - [x] A failing board does not stop other boards, and its listings are left untouched (pytest, PR #16).
 - [x] Provider-specific rate limits honoured (PR #23; mocked pytest and CI passed).
-- [ ] Listing HTML cannot execute in the UI (T-04).
+- [x] Listing HTML cannot execute in the UI; rendered as inert text in Playwright (PR #38).
 - [x] Every listing shows source name, original link and freshness (PR #22; CI + DB workflows green).
 - [x] Missing salary/visa/location shown as Unknown (PR #22; CI + DB workflows green).
 
@@ -92,7 +92,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Private bucket, owner-scoped paths and read policies; no browser write policies (PR #24 migration + pgTAP).
 - [x] Upload extension/MIME/size/signature checks and 60-second owner-checked signed downloads (PR #24 implementation; follow-up validates canonical UUIDv4 IDs).
 - [ ] Originals never overwritten; every generated claim traceable to a user fact.
-- [ ] Account deletion cleans up Storage objects; retention policy documented and tested.
+- [x] Account deletion cleans up Storage objects (PR #35); user-controlled retention until deletion is documented (PR #52).
 
 ### Applications (T-12 and later)
 - [ ] Nothing is submitted without explicit per-application approval.

@@ -4,6 +4,10 @@ One line per merged PR, newest first: date · PR · merge commit · summary · v
 
 | Date | PR | Merge commit | Summary | Verification |
 |---|---:|---|---|---|
+| 2026-12-20 | #53 | `774dd42` | Added CV upload E2E rejection tests for misleading PDF signatures and oversized files | CI and DB workflows passed on PR head |
+| 2026-12-20 | #52 | `552da28` | Documented CV retention until user-initiated deletion; no automatic expiry | Docs-only PR |
+| 2026-12-20 | #51 | `d1df1ca` | Integrated curated role-to-skill suggestions into the existing `target_skill` workflow | CI and DB checks passed before merge |
+| 2026-12-20 | #50 | `3d2c9d9` | Recorded hosted development T-18 migration verification and OPS-003 migration-ledger mismatch | Hosted dev schema verified; docs-only PR |
 | 2026-12-20 | #49 | `27bcf7f` | Added disabled-by-default scheduled discovery workflow; no source/board/secret activation | CI `50641355852` and DB `50641355847` green |
 | 2026-12-20 | #48 | `e82ce06` | Recorded T-23 closeout and PR #47 documentation reconciliation | Docs-only PR |
 | 2026-12-20 | #47 | `11501e1` | Reconciled all 11 repository Markdown files, corrected stale feature/privacy/operations claims and normalized the merged-PR changelog | Relative Markdown links checked; no broken links; docs-only PR, no successful CI run claimed |
