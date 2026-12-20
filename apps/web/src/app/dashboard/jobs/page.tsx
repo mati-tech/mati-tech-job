@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
-import { addTrackedJob, deleteTrackedJob, updateTrackedJobStatus } from "./actions";
+import { addTrackedJob, deleteTrackedJob, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +66,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     added: "Job saved to your tracker.",
     updated: "Application status updated.",
     deleted: "Job removed from your tracker.",
+    notes: "Your application preparation notes were saved.",
   };
   const errorMessages: Record<string, string> = {
     invalid: "Check the required fields and try again.",
@@ -73,6 +74,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     save: "The job could not be saved. Please try again.",
     update: "The status could not be updated.",
     delete: "The job could not be deleted.",
+    notes: "Your preparation notes could not be saved. Please try again.",
   };
 
   return (
@@ -157,7 +159,24 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                     <span className={"tracked-job-status status-" + job.status}>{STATUS_LABELS[job.status] ?? job.status}</span>
                   </div>
                   <p className="tracked-job-company">{job.company}{job.location ? " · " + job.location : ""}{job.work_mode ? " · " + job.work_mode : ""}</p>
-                  {job.notes ? <p className="tracked-job-notes">{job.notes}</p> : null}
+                  <form action={updateTrackedJobNotes} className="application-prep-form">
+                    <input type="hidden" name="job_id" value={job.id} />
+                    <label className="profile-field">
+                      <span>Application preparation notes</span>
+                      <textarea
+                        name="notes"
+                        rows={4}
+                        maxLength={4000}
+                        defaultValue={job.notes ?? ""}
+                        aria-label={`Application preparation notes for ${job.title} at ${job.company}`}
+                        placeholder="Evidence for key requirements; examples and achievements; questions for the employer; points to clarify before applying or interviewing."
+                      />
+                    </label>
+                    <div className="profile-form-footer">
+                      <span>Use accurate examples from your own experience. These notes stay private.</span>
+                      <button className="secondary-button" type="submit">Save preparation notes</button>
+                    </div>
+                  </form>
                   <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
                   {history.length ? (
                     <ol className="tracked-job-history" aria-label="Application status history">
