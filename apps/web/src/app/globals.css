@@ -305,6 +305,15 @@ h3 { margin: 0; font-size: 13px; font-weight: 650; }
 .tracked-job-title-row h3 { font-size: 15px; }
 .tracked-job-company { margin: 7px 0 0; color: #9ba8c0; font-size: 12px; }
 .tracked-job-notes { color: #c0c9d9; font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+.application-prep-form { display: grid; gap: 8px; margin-top: 14px; padding: 13px; border: 1px solid rgba(159,177,211,.12); border-radius: 9px; background: rgba(255,255,255,.025); }
+.application-prep-form .profile-field { display: grid; gap: 7px; }
+.application-prep-form .profile-field span { color: #aebbd2; font-size: 11px; }
+.application-prep-form textarea { width: 100%; min-height: 88px; resize: vertical; border: 1px solid rgba(159,177,211,.2); border-radius: 8px; background: #0d1526; color: #eef3ff; padding: 10px 12px; font: inherit; font-size: 12px; line-height: 1.5; }
+.application-prep-form .profile-form-footer { align-items: center; gap: 10px; }
+.application-prep-form .profile-form-footer span { color: #8290a9; font-size: 10px; }
+.light .application-prep-form { background: #f7f8fc; border-color: #e1e5ee; }
+.light .application-prep-form .profile-field span { color: #45516a; }
+.light .application-prep-form textarea { background: #fff; color: #1d2740; border-color: #d9dfeb; }
 .tracked-job-meta { margin-top: 11px; color: #7786a1; font-size: 10px; }
 .tracked-job-history { display: grid; gap: 6px; margin: 12px 0 0; padding: 10px 12px; list-style: none; border-left: 2px solid rgba(159,177,211,.2); background: rgba(255,255,255,.02); }
 .tracked-job-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; color: #aab7ce; font-size: 10px; }

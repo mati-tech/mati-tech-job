@@ -331,6 +331,11 @@ Status values:
 - Playwright covers adding an explicit skill fact, adding a matching goal and a goal that needs manual review.
 - **Accept:** unit and browser tests cover normalization, exact matches, unrelated facts and review prompts; authenticated profile UI displays goals and review prompts.
 
+### T-17 — Application preparation notes · `In progress (PR #40)`
+- Add editable private notes per tracked job for evidence, achievements, employer questions and points to clarify.
+- Keep notes user-authored, owner-scoped and capped at 4,000 characters; no generated claims or external sharing.
+- Browser E2E covers save and reload; no schema migration.
+
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
 - Scheduler: GitHub Actions (free) or Render Cron (paid).

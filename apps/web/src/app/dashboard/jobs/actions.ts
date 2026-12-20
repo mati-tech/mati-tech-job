@@ -89,6 +89,26 @@ export async function updateTrackedJobStatus(formData: FormData) {
   redirect("/dashboard/jobs?saved=updated");
 }
 
+export async function updateTrackedJobNotes(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const id = field(formData, "job_id");
+  const notes = field(formData, "notes");
+
+  if (!id || notes.length > 4000) {
+    redirect("/dashboard/jobs?error=notes");
+  }
+
+  const { error } = await supabase
+    .from("tracked_jobs")
+    .update({ notes: notes || null })
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (error) redirect("/dashboard/jobs?error=notes");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=notes");
+}
+
 export async function deleteTrackedJob(formData: FormData) {
   const { supabase, userId } = await getUserContext();
   const id = field(formData, "job_id");
