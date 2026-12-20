@@ -20,7 +20,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | ADR-002 | Hybrid applications | Discovery, ranking and drafting may be automated. **Submitting** anything requires explicit per-application approval from the user. Optional auto-submit is far in the future: opt-in, per source, and only where the source's terms allow it. |
 | ADR-003 | Provider-agnostic AI | Any AI call goes through an adapter interface. Deterministic rules (eligibility, permissions, validation) stay outside the LLM. No AI integration exists yet. |
 
-## 2. Current state (verified 2026-12-19; update this table when reality changes)
+## 2. Current state (verified 2026-12-20; update this table when reality changes)
 
 | Area | State | Evidence / where |
 |---|---|---|
