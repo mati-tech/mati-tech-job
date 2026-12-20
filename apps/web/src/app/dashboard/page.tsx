@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 import { deleteAccount } from "./account-actions";
+import { hasSkillEvidence } from "@/lib/career-development";
 import {
   addProfileFact,
   deleteProfileFact,
@@ -82,6 +83,7 @@ export default async function DashboardPage({
     preferred_languages?: string[] | null;
   };
   const facts = factsResult.data ?? [];
+  const skillGoals = facts.filter((fact) => fact.fact_key.trim().toLocaleLowerCase() === "target_skill");
   const checklist = [
     {
       label: "Add a professional headline",
@@ -356,6 +358,56 @@ export default async function DashboardPage({
               <div className="profile-empty-state">
                 <strong>No profile facts yet</strong>
                 <span>Add your skills, experience or qualifications above. Facts are private to your account.</span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="profile-section" id="career-development" aria-labelledby="career-development-title">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">04 / CAREER DEVELOPMENT</div>
+              <h2 id="career-development-title">Skills you want to build</h2>
+              <p>Set your own skill goals. We compare them only with profile facts you have explicitly labelled as skill, using exact text matches.</p>
+            </div>
+          </div>
+          <form action={addProfileFact} className="profile-form">
+            <input type="hidden" name="fact_key" value="target_skill" />
+            <div className="profile-field-grid">
+              <label className="profile-field profile-field-wide">
+                <span>Skill goal</span>
+                <input name="fact_value" maxLength={4000} required placeholder="e.g. Kubernetes" />
+              </label>
+            </div>
+            <div className="profile-form-footer">
+              <span>Goals are private and remain unverified until reviewed through a trusted process.</span>
+              <button className="primary-button" type="submit">Add skill goal</button>
+            </div>
+          </form>
+          <div className="profile-facts-list">
+            {skillGoals.length ? skillGoals.map((goal) => {
+              const goalValue = typeof goal.fact_value === "string" ? goal.fact_value : displayValue(goal.fact_value);
+              const listed = hasSkillEvidence(goalValue, facts);
+              return (
+                <article className="profile-fact-row" key={goal.id}>
+                  <div className="profile-fact-copy">
+                    <strong>{goalValue}</strong>
+                    <span>{listed ? "Already listed in your skill facts" : "Not yet listed in your skill facts — review manually"}</span>
+                    <small>This is a text comparison, not an assessment of your ability.</small>
+                  </div>
+                  <div className="profile-fact-actions">
+                    <span className="fact-status">{listed ? "Listed" : "Review"}</span>
+                    <form action={deleteProfileFact}>
+                      <input type="hidden" name="fact_id" value={goal.id} />
+                      <button className="fact-delete" type="submit" aria-label={`Delete skill goal ${goalValue}`}>Delete</button>
+                    </form>
+                  </div>
+                </article>
+              );
+            }) : (
+              <div className="profile-empty-state">
+                <strong>No skill goals yet</strong>
+                <span>Add a skill you want to develop or demonstrate for your target roles.</span>
               </div>
             )}
           </div>

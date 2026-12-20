@@ -42,6 +42,10 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
+| IMP-011 User-controlled skill goals | 2026-12-20 | T-16 adds private, user-authored target skills and exact comparisons only against explicitly labelled skill facts; absence is shown as a manual review prompt, not a skill-gap verdict. |
+
+| ID | Closed | Resolution |
+|---|---|---|
 | DATA-002 Application status history | 2026-12-19 | PR #25 added append-only `tracked_job_events`, owner-only reads, trigger-recorded status changes and set-once `applied_at`; pgTAP/CI passed and the dev migration was applied. |
 |---|---|---|
 | AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |
