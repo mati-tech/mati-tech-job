@@ -336,11 +336,17 @@ Status values:
 - Keep notes user-authored, owner-scoped and capped at 4,000 characters; no generated claims or external sharing.
 - Browser E2E covers save and reload; uses the existing `tracked_jobs.notes` column.
 
-### T-18 — Next actions and follow-up planning · `In progress`
+### T-18 — Next actions and follow-up planning · `Done (PR #41 merged; CI + DB green before merge)`
 - Let users record one private next action (max 300 characters) and an optional follow-up date for each tracked job.
 - Enforce owner-scoped writes, database length/date dependency constraints and column-level grants; keep the fields user-authored.
 - Do not send email, notifications or calendar invites automatically; this is a planning aid only.
 - Add pgTAP coverage for persistence, validation, anonymous denial and tenant isolation, plus Playwright save/reload coverage.
+
+### T-19 — Application overview and attention queue · `In progress`
+- Summarise overdue follow-ups, follow-ups due in the next seven calendar days and active applications missing a next action.
+- Link every queue item directly to its tracked application; exclude terminal statuses from active queues.
+- Keep date classification deterministic using ISO calendar dates and test overdue/today/seven-day boundaries.
+- Do not send notifications or contact employers; overview is a read-only planning surface.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
