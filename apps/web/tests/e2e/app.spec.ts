@@ -109,9 +109,15 @@ test("signup sends a local confirmation email and confirmation opens the workspa
 
 test("profile can be saved and tracker supports add, duplicate, filter, status and delete", async ({ page }) => {
   await signIn(page, accounts[0].email);
+  const completeness = page.getByRole("progressbar", { name: "Profile completeness" });
+  await expect(completeness).toHaveAttribute("aria-valuenow", "0");
   await page.getByLabel("Display name").fill("E2E Example User");
+  await page.getByLabel("Professional headline").fill("Platform Engineer");
+  await page.getByLabel("Professional summary").fill("E2E test summary with verified example experience.");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toContainText("Your profile details were saved.");
+  await expect(completeness).toHaveAttribute("aria-valuenow", "2");
+  await expect(page.getByRole("link", { name: "Choose target roles" })).toBeVisible();
 
   await expect(page.getByRole("link", { name: "Export data" })).toBeVisible();
   const exportResponse = await page.request.get("/api/account/export");
