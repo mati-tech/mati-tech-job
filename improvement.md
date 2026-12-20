@@ -76,6 +76,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Add / duplicate / filter / status / delete verified in a browser (Playwright E2E, CI green on PR #38).
 - [x] Status history retained (append-only events; PR #25, pgTAP and CI passed).
 - [x] Per-job private preparation notes can be edited and reloaded (T-17 Playwright E2E).
+- [ ] Per-job next actions and optional follow-up dates persist, validate and remain owner-only (T-18 pgTAP + Playwright).
 
 ### Discovery
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
