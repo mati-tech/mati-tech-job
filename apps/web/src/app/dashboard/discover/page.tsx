@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { saveDiscoveredJob } from "./actions";
 import { scoreJobMatch } from "@/lib/matching";
+import { CAREER_PATHS, getCareerPath, matchesCareerPath } from "@/lib/career-paths";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ type SearchParams = Promise<{
   saved?: string;
   error?: string;
   sort?: string;
+  career_path?: string;
 }>;
 
 const WORK_MODES = ["remote", "hybrid", "onsite", "unspecified"] as const;
@@ -75,13 +77,15 @@ export default async function DiscoverPage({
   const selectedMode = WORK_MODES.includes(params.work_mode as (typeof WORK_MODES)[number])
     ? params.work_mode
     : "";
+  const selectedCareerPath = getCareerPath(params.career_path);
   const filteredJobs = jobs.filter((job) => {
     const searchable = [job.title, job.company_name, job.location ?? "", job.description ?? ""]
       .join(" ")
       .toLocaleLowerCase();
     const matchesQuery = !q || searchable.includes(q);
     const mode = job.workplace_type ?? "unspecified";
-    return matchesQuery && (!selectedMode || mode === selectedMode);
+    return matchesQuery && (!selectedMode || mode === selectedMode) &&
+      matchesCareerPath(selectedCareerPath, job);
   });
   const rankedJobs = filteredJobs.map((job) => ({
     job,
@@ -167,6 +171,15 @@ export default async function DiscoverPage({
                 </select>
               </label>
               <label className="profile-field">
+                <span>Career path</span>
+                <select name="career_path" defaultValue={selectedCareerPath?.slug ?? ""}>
+                  <option value="">All 77 career paths</option>
+                  {CAREER_PATHS.map((path) => (
+                    <option key={path.slug} value={path.slug}>{path.title} · {path.area}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="profile-field">
                 <span>Work mode</span>
                 <select name="work_mode" defaultValue={selectedMode}>
                   <option value="">All work modes</option>
@@ -176,7 +189,7 @@ export default async function DiscoverPage({
                 </select>
               </label>
               <button className="secondary-button" type="submit">Filter</button>
-              {(q || selectedMode || params.sort) ? (
+              {(q || selectedMode || selectedCareerPath || params.sort) ? (
                 <Link className="secondary-button" href="/dashboard/discover">Clear</Link>
               ) : null}
             </form>

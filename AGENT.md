@@ -32,6 +32,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker now fails clearly rather than reporting a successful zero-board run (T-25 pending PR). | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
+| Academy career-path filtering | 🟡 implemented in PR #59; 77-path catalogue and Discover filter are awaiting final CI and merge. | `src/lib/career-paths.ts`, `src/app/dashboard/discover/page.tsx` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
 | CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Owner-approved retention rule is documented: keep CVs until user-initiated deletion, with no automatic expiry. Malware scanning is tracked as in progress but intentionally deferred while the platform remains personal-use only; it is required before other users can upload CVs or public rollout. Backup/restore, access-token expiry review and Render service-role secret verification remain open release checks. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
@@ -351,6 +352,13 @@ Status values:
 - Document owner-approved migration procedure and post-migration verification (ledger, columns, RLS, grants and Supabase issues).
 - Do not apply hosted migrations or change hosted Auth settings without explicit owner approval.
 - **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task. PR #45 also keeps the tracker usable while the hosted schema is behind.
+
+### T-26 — Academy career-path discovery · `In progress (PR #59)`
+- Mirror all 77 career paths from `mati-tech/mati-tech-academy/curriculum/paths.json` as a typed discovery catalogue.
+- Add a career-path filter to Discover alongside keyword, work-mode and sort filters; match selected path terms against listing titles and plain-text descriptions.
+- Keep the broad `Start in tech` path non-restrictive and do not infer candidate qualifications from a selected path.
+- Add unit tests for taxonomy completeness, unique slugs, lookup and matching behaviour.
+- **Accept:** web lint, unit tests, typecheck, build, browser E2E and API/DB CI pass on the final PR head; document catalogue sync requirements. No sources, schedules, hosted services or migrations are activated.
 
 ### T-25 — Empty-registry discovery guard · `In progress (PR #56)`
 - Fail the one-shot worker with a clear, actionable error when there are no approved/fetchable employer boards.
