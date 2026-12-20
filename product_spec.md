@@ -11,7 +11,7 @@
 | C — CV library | Private CV upload/library, owner-scoped access, short-lived downloads, account export (PR #32) and password-confirmed account deletion with verified Storage cleanup (PR #35) | Verify web service-role configuration, retention, malware scanning, backup/restore, JWT expiry, preview and AI tailoring |
 | D — Assisted application | — | Everything (T-12) |
 | E — Optional auto-apply | — | Out of scope until much later |
-| F — Tracking | Manual tracker with 6 statuses, search, filters and append-only status history (PR #25) | Notes editing, reminders and browser E2E verification (T-11 in progress) |
+| F — Tracking | Manual tracker with 6 statuses, search, filters, append-only status history (PR #25), private per-job application preparation notes (T-17) and browser E2E for core tracker flows | Follow-up reminders and richer pipeline stages |
 
 The tracker's current database statuses are `saved, applied, interviewing, offer, rejected, withdrawn`. Status changes are recorded in an append-only event history (PR #25). The richer pipeline in Journey F (Shortlisted, Drafting, Ready for review) remains future work alongside application materials. Extend the status check constraint in a new migration when adding those states.
 
