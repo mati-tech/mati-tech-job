@@ -43,8 +43,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #41–#46 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker schema compatibility and PR #46 documentation reconciliation. Hosted T-18 migration remains owner-approval gated. |
-| #47 | Open | T-23 full Markdown documentation reconciliation; routine docs PR, checks pending. |
+| #41–#47 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker compatibility, PR #46 deployment-state docs and PR #47 full Markdown reconciliation. Hosted T-18 migration remains owner-approval gated. |
 | #37 | Open; needs triage | Earlier curated role-to-skill roadmap proposal. PR #39 separately added user-controlled skill goals; assess whether this complementary UI is still wanted and compatible before merging or closing. |
 | #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
 
@@ -356,7 +355,7 @@ Status values:
 - Do not apply hosted migrations or change hosted Auth settings without explicit owner approval.
 - **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task. PR #45 also keeps the tracker usable while the hosted schema is behind.
 
-### T-23 — Full Markdown documentation reconciliation · `In progress (PR)`
+### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
 - Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
 - **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.

@@ -4,6 +4,7 @@ One line per merged PR, newest first: date · PR · merge commit · summary · v
 
 | Date | PR | Merge commit | Summary | Verification |
 |---|---:|---|---|---|
+| 2026-12-20 | #47 | `11501e1` | Reconciled all 11 repository Markdown files, corrected stale feature/privacy/operations claims and normalized the merged-PR changelog | Relative Markdown links checked; no broken links; docs-only PR, no successful CI run claimed |
 | 2026-12-20 | #46 | `95fd4f4` | Reconciled tracker compatibility and deployment state | Docs-only; no CI workflow was triggered for the documentation head |
 | 2026-12-20 | #45 | `7afd858` | Kept tracker usable before hosted T-18 migration; safely hid schema-dependent planning UI | CI `50638419854`, DB `50638419834` green; Render web live |
 | 2026-12-20 | #44 | `1a112b3` | Reconciled current tracker and deployment state | Documentation PR |
