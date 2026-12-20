@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
-import { addTrackedJob, deleteTrackedJob, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
+import { addTrackedJob, deleteTrackedJob, updateTrackedJobFollowUp, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
 
   const { data, error } = await supabase
     .from("tracked_jobs")
-    .select("id, title, company, original_url, location, work_mode, status, notes, applied_at, created_at, updated_at")
+    .select("id, title, company, original_url, location, work_mode, status, notes, next_action, follow_up_on, applied_at, created_at, updated_at")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .limit(200);
@@ -67,6 +67,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     updated: "Application status updated.",
     deleted: "Job removed from your tracker.",
     notes: "Your application preparation notes were saved.",
+    followup: "Your next action and follow-up date were saved.",
   };
   const errorMessages: Record<string, string> = {
     invalid: "Check the required fields and try again.",
@@ -75,6 +76,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     update: "The status could not be updated.",
     delete: "The job could not be deleted.",
     notes: "Your preparation notes could not be saved. Please try again.",
+    followup: "Your follow-up plan could not be saved. Check the action and date.",
   };
 
   return (
@@ -177,7 +179,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                       <button className="secondary-button" type="submit">Save preparation notes</button>
                     </div>
                   </form>
-                  <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
+                  <form action={updateTrackedJobFollowUp} className="application-follow-up-form">\n                    <input type="hidden" name="job_id" value={job.id} />\n                    <label className="profile-field">\n                      <span>Next action</span>\n                      <input name="next_action" maxLength={300} defaultValue={job.next_action ?? ""} aria-label={`Next action for ${job.title} at ${job.company}`} placeholder="e.g. Send a follow-up email" />\n                    </label>\n                    <label className="profile-field">\n                      <span>Follow-up date (optional)</span>\n                      <input name="follow_up_on" type="date" defaultValue={job.follow_up_on ?? ""} aria-label={`Follow-up date for ${job.title} at ${job.company}`} />\n                    </label>\n                    <div className="profile-form-footer">\n                      <span>Planning only — no messages or reminders are sent automatically.</span>\n                      <button className="secondary-button" type="submit">Save follow-up plan</button>\n                    </div>\n                  </form>\n                  <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
                   {history.length ? (
                     <ol className="tracked-job-history" aria-label="Application status history">
                       {history.slice(0, 5).map((event) => (
