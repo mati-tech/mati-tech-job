@@ -8,7 +8,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 | Works on `main` | In progress | Remaining work |
 |---|---|---|
-| Email/password auth; private profile, career facts, preferences and guided completeness checklist (PR #34) | | Live employer-board ingestion after source review |
+| Email/password auth; private profile, career facts, preferences and guided completeness checklist (PR #34) | Career skill roadmap and user-controlled learning goals (T-15) | Live employer-board ingestion after source review |
 | Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | | Reviewed/approved employer boards and scheduled ingestion |
 | Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Retention policy, malware scanning, backup/restore and access-token expiry verification |
 | Private CV library, UUIDv4 validation, browser lifecycle/isolation, authenticated JSON account export and password-confirmed account deletion with verified CV cleanup (PRs #24, #29, #30, #32, #35) | | AI-assisted application materials and application workflow |
