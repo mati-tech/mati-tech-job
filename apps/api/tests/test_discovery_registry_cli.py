@@ -8,6 +8,8 @@ import pytest
 from app.discovery.registry_cli import (
     RegistryClient,
     board_payload,
+    build_review_report,
+    format_review_report,
     source_payload,
 )
 
@@ -155,3 +157,89 @@ def test_registry_client_posts_disabled_source_and_board() -> None:
 def test_registry_client_rejects_invalid_supabase_url() -> None:
     with pytest.raises(ValueError, match="HTTPS"):
         RegistryClient(supabase_url="http://project.supabase.co", service_role_key="key")
+
+
+
+def test_review_report_lists_blockers_without_approving_records() -> None:
+    sources = [
+        {
+            "id": "source-123",
+            "provider": "greenhouse",
+            "official_docs_url": "https://docs.example.test",
+            "terms_url": "https://terms.example.test",
+            "access_status": "review_required",
+            "commercial_use_allowed": False,
+            "rate_limit_per_minute": 20,
+            "retention_days": 30,
+            "enabled": False,
+        }
+    ]
+    boards = [
+        {
+            "source_id": "source-123",
+            "identifier": "acme",
+            "company_name": "Acme Ltd",
+            "official_careers_url": "https://acme.example/careers",
+            "evidence_url": "https://acme.example/careers",
+            "access_review": "review_required",
+            "enabled": False,
+            "job_sources": sources[0],
+        }
+    ]
+
+    report = build_review_report(sources, boards)
+
+    assert len(report) == 1
+    assert report[0]["status"] == "blocked"
+    assert "source access review is not approved" in report[0]["blockers"]
+    assert "commercial reuse is not explicitly allowed" in report[0]["blockers"]
+    assert "board review timestamp is missing" in report[0]["blockers"]
+    assert boards[0]["enabled"] is False
+    assert sources[0]["enabled"] is False
+    rendered = format_review_report(report)
+    assert "read-only" in rendered
+    assert "BLOCKED:" in rendered
+
+
+def test_review_report_marks_fully_reviewed_disabled_board_without_enabling_it() -> None:
+    source = {
+        "id": "source-123",
+        "provider": "greenhouse",
+        "official_docs_url": "https://docs.example.test",
+        "terms_url": "https://terms.example.test",
+        "access_status": "approved",
+        "commercial_use_allowed": True,
+        "rate_limit_per_minute": 20,
+        "retention_days": 30,
+        "enabled": False,
+    }
+    board = {
+        "source_id": "source-123",
+        "identifier": "acme",
+        "company_name": "Acme Ltd",
+        "official_careers_url": "https://acme.example/careers",
+        "evidence_url": "https://acme.example/evidence",
+        "access_review": "approved",
+        "access_reviewed_at": "2026-12-20T10:00:00Z",
+        "reviewer": "owner",
+        "last_verified_at": "2026-12-20T10:00:00Z",
+        "enabled": False,
+        "job_sources": source,
+    }
+
+    report = build_review_report([source], [board])
+
+    assert report[0]["status"] == "approved; disabled"
+    assert report[0]["blockers"] == []
+    assert source["enabled"] is False
+    assert board["enabled"] is False
+
+
+def test_review_report_shows_sources_without_employer_boards() -> None:
+    report = build_review_report(
+        [{"id": "source-123", "provider": "lever", "enabled": False}],
+        [],
+    )
+
+    assert report[0]["status"] == "source only"
+    assert "no employer board is registered for this source" in report[0]["blockers"]
