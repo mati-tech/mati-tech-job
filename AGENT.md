@@ -43,7 +43,6 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; close after confirming no unique work remains |
 | #41–#45 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs and PR #45 tracker schema compatibility. Hosted T-18 migration remains owner-approval gated. |
 | #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
 
