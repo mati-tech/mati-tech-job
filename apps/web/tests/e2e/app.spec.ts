@@ -141,6 +141,12 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(page.getByRole("status")).toContainText("Job saved to your tracker.");
   await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toBeVisible();
 
+  const prepNotes = page.getByRole("textbox", { name: "Application preparation notes for E2E Platform Engineer at Example Systems" });
+  await prepNotes.fill("Evidence: shipped a reliable API. Interview question: how is on-call handled?");
+  await page.getByRole("button", { name: "Save preparation notes" }).click();
+  await expect(page.getByRole("status")).toContainText("Your application preparation notes were saved.");
+  await expect(page.getByRole("textbox", { name: "Application preparation notes for E2E Platform Engineer at Example Systems" })).toHaveValue("Evidence: shipped a reliable API. Interview question: how is on-call handled?");
+
   await page.getByLabel("Job title *").fill("Duplicate Platform Engineer");
   await page.getByLabel("Company *").fill("Example Systems");
   await page.getByLabel("Original job URL *").fill("https://example.test/jobs/e2e-platform-engineer#details");
