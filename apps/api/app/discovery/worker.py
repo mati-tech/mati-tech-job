@@ -64,6 +64,10 @@ async def run_discovery_once(
         raise ValueError("now must be timezone-aware")
 
     boards = await repository.list_fetchable_boards()
+    if not boards:
+        raise RuntimeError(
+            "No approved employer boards are configured; discovery did not run"
+        )
     scans: list[BoardScanResult] = []
     for board in boards:
         try:
