@@ -9,7 +9,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 | Works on `main` | In progress / gated | Remaining work |
 |---|---|---|
 | Email/password auth; private profile, career facts, preferences and guided completeness checklist (PR #34) | | Live employer-board ingestion after source review |
-| Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | GitHub Actions discovery workflow prepared but disabled by default (PR #49) | Reviewed/approved employer boards and scheduled ingestion |
+| Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | GitHub Actions discovery workflow merged (PR #49), disabled by default | Reviewed/approved employer boards and scheduled ingestion |
 | Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Retention policy, malware scanning, backup/restore and access-token expiry verification |
 | Private CV library, UUIDv4 validation, browser lifecycle/isolation, authenticated JSON account export and password-confirmed account deletion with verified CV cleanup (PRs #24, #29, #30, #32, #35) | | AI-assisted application materials and application workflow |
 | Manual job tracker, search, filters, append-only status history, private preparation notes, next actions and follow-up overview (PRs #25, #40–#42, #45) | Hosted T-18 schema applied and verified on development; migration-history timestamp mismatch remains documented in `supabase/README.md` | Broader accessibility coverage and production release review |
