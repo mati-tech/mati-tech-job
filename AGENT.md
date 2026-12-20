@@ -316,12 +316,19 @@ Status values:
 - **Residual:** Supabase access JWTs remain valid until their expiry after session revocation. Confirm JWT lifetime and test deletion in local Supabase before release.
 - **Accept:** CI proves cleanup-before-delete, fail-closed behavior and synthetic-file deletion; CI run `50617708304` and DB run `50617708343` passed. Production rollout remains gated by retention, malware scanning, backup, JWT expiry and secret verification.
 
-### T-15 — Responsive discovery and untrusted-description browser checks · `In progress`
+### T-15 — Responsive discovery and untrusted-description browser checks · `Done (PR #38 merged; CI + DB green)`
 - Seed an isolated synthetic listing with HTML/script payload in local Supabase E2E only.
 - Verify Discover renders the description as text (no executable script or image element) and fits 360px mobile and 768px tablet viewports.
 - Verify the profile page has no horizontal overflow at 360px.
 - Clean up the synthetic listing and source in a `finally` block; never touch hosted data.
-- **Accept:** browser E2E passes on the final PR head and test fixtures are removed even when assertions fail.
+- **Accept:** browser E2E passes on the final PR head and test fixtures are removed even when assertions fail. CI `50619716696` and DB `50619716663` passed.
+
+### T-16 — User-controlled career skill goals · `In progress`
+- Let users add private target-skill goals without a new database table or migration, using existing owner-scoped `profile_facts` rows with `fact_key = target_skill`.
+- Compare goals only against facts explicitly labelled `skill`, `skills` or `technical_skill`; use exact normalized text matching, not fuzzy inference.
+- Clearly label a non-match as “not yet listed in your skill facts”, never as a missing qualification or ability verdict.
+- Keep goals user-authored, deletable and unverified; do not send profile data to an AI provider.
+- **Accept:** unit tests cover normalization, exact matches, unrelated facts and false negatives; authenticated profile UI displays goals and review prompts.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
