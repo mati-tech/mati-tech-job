@@ -1,6 +1,6 @@
 # Personal-data threat model and handling plan
 
-**Scope:** the current profile, career facts, preferences, tracker, and the T-09 CV library. This is an engineering control document, not a legal privacy notice or a claim of certification.
+**Scope:** the current profile, career facts, preferences, tracker (including preparation notes and follow-up plans), account export/deletion, and the T-09 CV library. This is an engineering control document, not a legal privacy notice or a claim of certification.
 
 ## Data classification
 
@@ -36,9 +36,9 @@
 
 | Threat | Current mitigation | Residual work |
 |---|---|---|
-| Cross-account read or download (IDOR) | RLS on metadata and Storage; download re-checks user ID before signing | Two-user pgTAP; browser E2E still pending |
+| Cross-account read or download (IDOR) | RLS on metadata and Storage; download re-checks user ID before signing | Two-user pgTAP and browser E2E are present; continue regression coverage |
 | Leaked download link | 60-second signed URL; no-store redirect; no public bucket | Signed URLs cannot be individually revoked before expiry; deletion/rename or signing-key rotation invalidates access |
-| Direct browser upload bypassing validation | Browser roles have no Storage INSERT policy; server action uploads through server-only admin client | Verify policy behavior in local Supabase CI |
+| Direct browser upload bypassing validation | Browser roles have no Storage INSERT policy; server action uploads through server-only admin client | Covered by local Supabase policy tests; retain regression coverage |
 | Malformed or malicious documents | Size/MIME allowlist, extension and magic-byte checks, download-only attachment flow | Magic bytes are not malware scanning or full format validation; add scanning before any server-side parsing/preview |
 | Service-role compromise | Key server-only, scoped to CV action module, never passed to browser | Configure in Render only after owner approval; rotate if exposed; keep server-side code paths narrow |
 | Failed delete / partial write | Upload cleanup if metadata insert fails; delete reports failure if either operation fails | Add a reconciliation job for orphaned Storage objects; no scheduler exists |
@@ -50,7 +50,7 @@
 ## Retention, export and deletion plan
 
 - **Individual CV deletion (T-09):** owner-authorized action removes the Storage object, then its metadata. If either step fails, report an error and retain the row for retry rather than claim deletion succeeded.
-- **Account deletion (implemented in PR #35; local CI verification pending):** require current verified claims, exact `DELETE MY ACCOUNT` confirmation and password reauthentication. Enumerate the user's `cv-documents` Storage subtree using paginated Storage API calls, recursively collect file paths, remove in batches, verify no files remain, revoke all refresh sessions, then delete the Auth user so relational rows cascade. Any enumeration/removal/verification failure stops before Auth deletion. Never delete `storage.objects` rows directly with SQL. This currently covers the only app bucket; future user-owned buckets must be added before use.
+- **Account deletion (implemented in PR #35; synthetic browser E2E and CI verified):** require current verified claims, exact `DELETE MY ACCOUNT` confirmation and password reauthentication. Enumerate the user's `cv-documents` Storage subtree using paginated Storage API calls, recursively collect file paths, remove in batches, verify no files remain, revoke all refresh sessions, then delete the Auth user so relational rows cascade. Any enumeration/removal/verification failure stops before Auth deletion. Never delete `storage.objects` rows directly with SQL. This currently covers the only app bucket; future user-owned buckets must be added before use.
 - **Export (implemented, PR #32):** the authenticated `/api/account/export` endpoint returns paginated profile, facts, preferences, tracked jobs, status history and CV metadata as a private no-store JSON attachment. CV binary files are not embedded; users download originals individually from the private CV library. No public links are created.
 - **Retention:** retain user CVs until the user deletes them or an owner-approved retention policy is implemented. No automatic expiry is currently configured.
 - **Backups:** confirm the actual Supabase plan, backup retention, restore capability and deletion implications with the owner before making a compliance claim.
@@ -61,5 +61,5 @@ T-09 is not production-ready until all of the following are complete:
 1. CI passes web lint/typecheck/build and local Supabase migrations/pgTAP.
 2. An isolated dev project has the migration applied only after explicit owner approval, and a two-account upload/download/delete test is completed without using real CV content.
 3. The Render web service receives SUPABASE_SERVICE_ROLE_KEY through its secret manager after explicit owner approval; verify it is absent from client bundles and logs.
-4. Browser E2E covers authentication, upload validation, two-user isolation, signed download expiry behavior, and delete.
+4. Browser E2E covers authentication, upload validation, two-user isolation, signed download flow and deletion; signed-link expiry timing remains a manual/automated verification gap.
 5. Account deletion and private CV cleanup pass synthetic browser E2E (PR #35; CI `50617708304`); retention policy, malware scanning and backup/restore settings are documented or explicitly accepted as pre-launch blockers. Verify Render secret configuration and access-token expiry before production.
