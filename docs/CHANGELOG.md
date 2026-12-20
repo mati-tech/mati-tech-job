@@ -1,3 +1,4 @@
+| 2026-12-20 | #45 | `7afd858` | Keep existing tracked applications usable while hosted dev awaits the T-18 follow-up migration; hide schema-dependent planning UI until available | CI `50638419854`, DB `50638419834` green; Render web deployment live |
 # Changelog
 
 One line per merged PR, newest first: `date · PR · merge commit · summary · verification`.
