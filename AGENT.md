@@ -117,7 +117,8 @@ Browser ──► Next.js (server components / server actions) ──► Supabas
                                                                  ▲
 Disabled GitHub Actions schedule (owner opt-in required) ──► python -m app.discovery.worker ──────────┘  (service role, REST upsert)
                           └─► Greenhouse / Lever public APIs (approved boards only)
-FastAPI web service: health only today; reserve it for future authenticated endpoints.```
+FastAPI web service: health only today; reserve it for future authenticated endpoints.
+```
 
 Tables (all in `public`):
 
@@ -236,7 +237,8 @@ Status values:
 - Implemented `/dashboard/discover` page, server-rendered from `discovered_jobs` (RLS already filters the rows). It includes:
   - search by title, company or location, plus a workplace filter;
   - "posted / last seen" freshness;
-  - a safe source label, published date, last-seen freshness and original employer link on every card;  - empty and migration-not-applied states with no sample vacancies.
+  - a safe source label, published date, last-seen freshness and original employer link on every card;
+  - empty and migration-not-applied states with no sample vacancies.
 - "Save to tracker":
   - Migration `20261219050000_discovery_tracker_link.sql` adds a nullable `tracked_jobs.discovered_job_id` reference and a safe `discovered_jobs.source_name` label.
   - The ingestion worker writes the provider label. A server action re-reads the listing through RLS and copies its title, company, URL and location into the current user’s tracker. Existing URL uniqueness handles duplicates.
@@ -355,7 +357,8 @@ Status values:
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
-- Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.- **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
+- Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
+- **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
 
 ### Open owner decisions
 - Decide whether PR #37's curated role-to-skill roadmap is still wanted alongside PR #39's user-controlled skill goals; do not merge until compatibility is reviewed.
