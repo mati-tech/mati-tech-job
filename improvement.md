@@ -76,7 +76,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Application overview correctly groups overdue, upcoming and missing-next-action jobs and links to each application (T-19 unit + Playwright E2E, PR #42).
 
 ### Discovery
-- [ ] Academy career-path catalogue (77 paths) is exposed as a Discover filter; title/description matching and taxonomy completeness tests are included in PR #59. Mark complete only after CI passes; catalogue is currently a code mirror of `mati-tech-tech-academy/curriculum/paths.json` and must be refreshed when that source changes.
+- [ ] Academy career-path catalogue (77 paths) is exposed as a Discover filter; title/description matching and taxonomy completeness tests are included in PR #59. Mark complete only after CI passes; catalogue is currently a code mirror of `mati-tech-academy/curriculum/paths.json` and must be refreshed when that source changes.
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
 - [x] Only enabled + approved sources/boards are fetched; listings visible only when published, redistributable, active and unexpired; browser roles cannot write (pytest + pgTAP, PR #16).
 - [x] A failing board does not stop other boards, and its listings are left untouched (pytest, PR #16).
