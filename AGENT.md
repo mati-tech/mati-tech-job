@@ -30,7 +30,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40–#42 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning, an application attention overview and a compatibility fallback when the hosted schema lacks the T-18 columns. Existing tracked jobs remain accessible; follow-up planning and its overview are hidden until the migration is applied. Hosted dev schema still awaits owner approval. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration `20261220160000`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
-| Scheduled discovery | ❌ none active; no source boards are enabled | — |
+| Scheduled discovery | 🟡 GitHub Actions workflow prepared but disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
 | CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Retention policy, malware scanning, backup/restore, access-token expiry review and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
@@ -75,7 +75,7 @@ supabase/
   migrations/                  timestamped SQL; filenames match the versions recorded in hosted Supabase
   tests/                       pgTAP suites (each file has its own plan(N))
   config.toml                  local stack config used by CI
-.github/workflows/             ci.yml (web + api), db-tests.yml (local Supabase + pgTAP)
+.github/workflows/             ci.yml (web + api), db-tests.yml (local Supabase + pgTAP), job-discovery.yml (disabled by default)
 render.yaml                    Render Blueprint (free plan web + api)
 docs/CHANGELOG.md              one line per merged PR
 ```
@@ -115,10 +115,9 @@ If you cannot run a command (no Docker, no network), say so in the PR and rely o
 ```
 Browser ──► Next.js (server components / server actions) ──► Supabase (Postgres + Auth, RLS)
                                                                  ▲
-Scheduler (not yet) ──► python -m app.discovery.worker ──────────┘  (service role, REST upsert)
+Disabled GitHub Actions schedule (owner opt-in required) ──► python -m app.discovery.worker ──────────┘  (service role, REST upsert)
                           └─► Greenhouse / Lever public APIs (approved boards only)
-FastAPI web service: health only today; reserve it for future authenticated endpoints.
-```
+FastAPI web service: health only today; reserve it for future authenticated endpoints.```
 
 Tables (all in `public`):
 
@@ -237,8 +236,7 @@ Status values:
 - Implemented `/dashboard/discover` page, server-rendered from `discovered_jobs` (RLS already filters the rows). It includes:
   - search by title, company or location, plus a workplace filter;
   - "posted / last seen" freshness;
-  - a safe source label, published date, last-seen freshness and original employer link on every card;
-  - empty and migration-not-applied states with no sample vacancies.
+  - a safe source label, published date, last-seen freshness and original employer link on every card;  - empty and migration-not-applied states with no sample vacancies.
 - "Save to tracker":
   - Migration `20261219050000_discovery_tracker_link.sql` adds a nullable `tracked_jobs.discovered_job_id` reference and a safe `discovered_jobs.source_name` label.
   - The ingestion worker writes the provider label. A server action re-reads the listing through RLS and copies its title, company, URL and location into the current user’s tracker. Existing URL uniqueness handles duplicates.
@@ -247,15 +245,15 @@ Status values:
 - pgTAP covers source-label visibility and saving an allowed listing with its discovery reference; CI and DB workflows passed. Manual narrow-screen and malicious-description browser checks remain open.
 - **Accept:** pgTAP passes; the page works with zero rows and when the migration is absent; no HTML injection is possible.
 
-### T-05 — Scheduled discovery (prepared, disabled) · `Blocked (T-00, owner)`
-- Add `.github/workflows/job-discovery.yml` with:
+### T-05 — Scheduled discovery (prepared, disabled) · `Prepared (PR #49); owner activation gated`
+- Added `.github/workflows/job-discovery.yml` with:
   - a daily `schedule` plus `workflow_dispatch`;
   - `if: vars.JOB_DISCOVERY_ENABLED == 'true'`;
   - a `concurrency` group and `timeout-minutes: 20`;
   - Python 3.12, `pip install .`, then `python -m app.discovery.worker`;
   - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` from repository **secrets**.
-- GitHub Actions is the free option. Render Cron Jobs are not on Render's free tier. The owner chooses.
-- **Accept:** the workflow stays inert until the owner sets the variable and secrets; documented in the README.
+- GitHub Actions is the no-cost prepared option; Render Cron Jobs are not on Render's free tier. The workflow is inert until the owner sets `JOB_DISCOVERY_ENABLED=true` and configures the two repository secrets. Do not set these or activate sources/boards without explicit approval.
+- **Accept:** workflow remains inert by default; no source, board, secret or variable was enabled by this PR. Activation remains a separate owner decision after source permission review.
 
 ### T-06 — Registry tooling · `Done (PR #27 merged)`
 - Added `python -m app.discovery.registry_cli add-source` and `add-board`; both create disabled, review-required records only.
@@ -357,13 +355,12 @@ Status values:
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
-- Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
-- **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
+- Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.- **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
 
 ### Open owner decisions
 - Decide whether PR #37's curated role-to-skill roadmap is still wanted alongside PR #39's user-controlled skill goals; do not merge until compatibility is reviewed.
 - Close superseded draft PRs #6 and #11.
-- Scheduler: GitHub Actions (free) or Render Cron (paid).
+- Discovery activation: owner must separately approve source/board access, set `JOB_DISCOVERY_ENABLED=true` and configure worker secrets. The workflow itself is committed but disabled by default.
 - Keep, repurpose or suspend the FastAPI web service (it serves only health checks).
 - Enable Supabase leaked-password protection (may need a paid plan).
 - Focus: a personal tool first, or public SaaS polish (this affects onboarding, quotas and legal pages).
