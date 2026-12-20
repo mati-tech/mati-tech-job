@@ -244,7 +244,7 @@ export default async function DashboardPage({
           </form>
         </section>
 
-        <section className="profile-section">
+        <section className="profile-section" id="job-preferences">
           <div className="profile-section-heading">
             <div>
               <div className="eyebrow">02 / JOB SEARCH</div>
@@ -296,7 +296,7 @@ export default async function DashboardPage({
           </form>
         </section>
 
-        <section className="profile-section">
+        <section className="profile-section" id="career-facts">
           <div className="profile-section-heading">
             <div>
               <div className="eyebrow">03 / CAREER FACTS</div>
