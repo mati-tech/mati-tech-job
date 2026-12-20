@@ -35,7 +35,7 @@ Tests mock HTTP with `httpx.MockTransport` and never reach the network or a real
 | Variable | Needed by |
 |---|---|
 | `WEB_ORIGIN` | FastAPI CORS (comma-separated origins) |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | discovery worker only (secret; never commit) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | discovery worker; the web app also uses the service-role key server-side for private CV upload/delete operations (secret; never commit) |
 | `DISCOVERY_STALE_AFTER_DAYS` (default 14), `LOG_LEVEL` | discovery worker |
 
 Pin dependency versions in `pyproject.toml`. Python is restricted to `>=3.12,<3.13`.
