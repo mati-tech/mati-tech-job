@@ -18,10 +18,10 @@
 
 | Environment | Applied versions | Pending |
 |---|---|---|
-| Hosted dev `mati-tech-job-dev` (Frankfurt, ref `bfiolhsfzjsknxixvunm`) | `20261218181131`, `20261218181143`, `20261218181219`, `20261219025707`, `20261219040000`, `20261219050000`, `20261219070000`, `20261219080000` | `20261220160000` (T-18 follow-up fields) |
+| Hosted dev `mati-tech-job-dev` (Frankfurt, ref `bfiolhsfzjsknxixvunm`) | `20261218181131`, `20261218181143`, `20261218181219`, `20261219025707`, `20261219040000`, `20261219050000`, `20261219070000`, `20261219080000`, `20261220150736` (T-18 follow-up fields) | Schema is applied; repository filename/version reconciliation remains pending (OPS-003) |
 | Production | none (no production project) | All migrations |
 
-The hosted dev migration ledger was checked on 2026-12-20. The T-18 migration `20261220160000` is **not applied** there. The tracker page has a compatibility fallback (PR #45): existing tracked jobs remain accessible when those columns are absent, while follow-up planning and the application attention overview are hidden. Do not apply the migration to hosted dev until the owner explicitly approves it; after approval, verify the ledger, columns, RLS and grants before marking planning available. Re-check the ledger after applying and update this table only after verification.
+On 2026-12-20 the owner explicitly approved applying T-18 to hosted development project `mati-tech-job-dev` only. Supabase applied the SQL and recorded version `20261220150736` (`tracked_job_follow_up`). Verification confirmed both columns, the date-requires-action constraint, RLS enabled, all four owner-scoped policies, and authenticated column grants for the new fields; no `anon` grants were added. The original merged repository migration remains `20261220160000_tracked_job_follow_up.sql`, so its filename does not match the hosted ledger version. This is an outstanding migration-history reconciliation item: do not rename/edit the merged migration, manually alter the ledger, or run a future hosted `db push` until a supported repair procedure is confirmed. The PR #45 compatibility fallback remains useful for environments where the fields are not yet present. Production has not been configured or changed.
 
 ## Writing a migration
 
