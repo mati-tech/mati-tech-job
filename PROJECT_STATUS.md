@@ -1,0 +1,69 @@
+# Project status — Mati-Tech Jobs
+
+**Last reviewed:** 2026-12-20  
+**Repository:** [mati-tech/mati-tech-job](https://github.com/mati-tech/mati-tech-job)  
+**Development preview:** [Web app](https://mati-tech-jobs-web-4brd.onrender.com) · [API](https://mati-tech-jobs-api-4brd.onrender.com)
+
+> This is a progress snapshot, not a production-readiness certification. The authoritative engineering state, contributor rules and prioritised backlog remain in [AGENT.md](AGENT.md); confirmed findings are tracked in [improvement.md](improvement.md).
+
+## Overall progress
+
+The repository's existing estimate is **approximately 80% of the agreed foundation and core application-management journey implemented**. This is not 80% of a finished product and does not mean production-ready. Live job ingestion, application assistance, and several privacy/security/operations release gates remain incomplete.
+
+## Delivered
+
+- **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching. The registry is currently empty; no live listings are being ingested.
+- **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates and application attention overview.
+- **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
+- **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative E2E coverage for a misleading PDF filename and oversized PDF; all required checks passed before merge.
+- **Operational documentation:** product, privacy, migration and contributor guidance maintained in the repository.
+
+## Recent merged work
+
+| PR | Result |
+|---|---|
+| [#49](https://github.com/mati-tech/mati-tech-job/pull/49) | Disabled-by-default scheduled discovery workflow |
+| [#50](https://github.com/mati-tech/mati-tech-job/pull/50) | Merged; see PR for details |
+| [#51](https://github.com/mati-tech/mati-tech-job/pull/51) | Curated role-to-skill suggestions integrated into the existing target-skill workflow |
+| [#52](https://github.com/mati-tech/mati-tech-job/pull/52) | Documented user-initiated CV retention/deletion policy |
+| [#53](https://github.com/mati-tech/mati-tech-job/pull/53) | Added CV upload validation E2E tests; merged as `774dd420e6f798e7598711821f19d4ecf23ced05` |
+
+## Hosting and environments
+
+- The Render web development preview is reported live at the URL above. Render auto-deploys from `main`; do not manually deploy.
+- The API service is deployed separately.
+- Supabase project `mati-tech-job-dev` is the hosted development database.
+- **No production Supabase project or separate production environment is configured/verified.** Do not describe the development preview as production.
+- Discovery remains disabled by default; no employer board/source has been enabled.
+
+## Open work and release gates
+
+| Priority | Work | Current position / constraint |
+|---|---|---|
+| High | Verify Render service-role secret wiring | Confirm that the web service receives `SUPABASE_SERVICE_ROLE_KEY` through the correct environment group. Verify presence only; never expose or change its value without approval. |
+| High | CV malware scanning | Not implemented. Design and add scanning before treating CV upload as production-ready. |
+| High | CV privacy and recovery assurance | Verify backup retention/restore and document access-token lifetime. Provider-managed backup deletion behavior is not verified. |
+| High | Source compliance and live discovery | Review terms, attribution, retention and rate limits for each source; approve boards explicitly before enabling ingestion. |
+| Medium | Supabase migration history | OPS-003: hosted dev ledger version `20261220150736` differs from repository migration filename `20261220160000`. Do not manually edit the ledger or run hosted migrations until a supported repair is confirmed. |
+| Medium | Auth security | Leaked-password protection is disabled on dev. Review and obtain owner approval before changing Auth settings. |
+| Medium | Database performance | Review three unindexed foreign keys reported by the advisor; do not add/remove indexes without evidence and a reviewed migration. |
+| Medium | Quality and accessibility | Expand keyboard/screen-reader coverage and test session expiry/sign-out; review remaining checklist items in `improvement.md`. |
+| Product | Application assistance | AI drafting/materials and application workflow are not built. Any submission must require explicit per-application user approval. |
+
+## Guardrails
+
+- Development/test data only; never use production data for tests.
+- No hosted Supabase migration without explicit owner approval for the exact target and migration.
+- Do not change Supabase Auth settings, secrets, or discovery activation without approval.
+- Never enable job sources/boards until source terms and permissions are reviewed.
+- Never auto-send employer communications or submit applications without explicit per-application approval.
+- Never claim production-ready until security, privacy, recovery and release checks have evidence.
+
+## How to keep this current
+
+After each substantial merged task, update this snapshot and the relevant detailed source:
+- Add one merged-PR line to [docs/CHANGELOG.md](docs/CHANGELOG.md).
+- Update the current-state table/backlog in [AGENT.md](AGENT.md).
+- Update or close confirmed findings in [improvement.md](improvement.md).
+- Keep this file as the concise project overview; do not copy secrets or personal data here.
