@@ -119,6 +119,17 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(completeness).toHaveAttribute("aria-valuenow", "2");
   await expect(page.getByRole("link", { name: "Choose target roles" })).toBeVisible();
 
+  await page.getByLabel("Fact name").fill("skill");
+  await page.getByLabel("Fact value").fill("TypeScript");
+  await page.getByRole("button", { name: "Add fact" }).click();
+  await expect(page.getByRole("status")).toContainText("Your profile fact was added.");
+  await page.getByLabel("Skill goal").fill("typescript");
+  await page.getByRole("button", { name: "Add skill goal" }).click();
+  await expect(page.getByText("Already listed in your skill facts")).toBeVisible();
+  await page.getByLabel("Skill goal").fill("Kubernetes");
+  await page.getByRole("button", { name: "Add skill goal" }).click();
+  await expect(page.getByText("Not yet listed in your skill facts — review manually")).toBeVisible();
+
   await expect(page.getByRole("link", { name: "Export data" })).toBeVisible();
   const exportResponse = await page.request.get("/api/account/export");
   expect(exportResponse.status()).toBe(200);
