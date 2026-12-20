@@ -27,10 +27,10 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
-| Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40–#42 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning, an application attention overview and a compatibility fallback when the hosted schema lacks the T-18 columns. Existing tracked jobs remain accessible; follow-up planning and its overview are hidden until the migration is applied. Hosted dev schema still awaits owner approval. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration `20261220160000`; see OPS-003 and `supabase/README.md` |
+| Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40–#42 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and an application attention overview. The hosted development schema now has the T-18 fields; the planning UI is available there. Hosted ledger version `20261220150736` differs from the original merged migration filename `20261220160000`; see OPS-003 before any future remote migration push. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration file `20261220160000_tracked_job_follow_up.sql`; hosted ledger entry `20261220150736`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
-| Scheduled discovery | 🟡 GitHub Actions workflow prepared but disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
+| Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
 | CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Retention policy, malware scanning, backup/restore, access-token expiry review and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
@@ -43,11 +43,11 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 | PR | Status | Action |
 |---|---|---|
-| #41–#47 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker compatibility, PR #46 deployment-state docs and PR #47 full Markdown reconciliation. Hosted T-18 migration remains owner-approval gated. |
-| #37 | Open; needs triage | Earlier curated role-to-skill roadmap proposal. PR #39 separately added user-controlled skill goals; assess whether this complementary UI is still wanted and compatible before merging or closing. |
+| #41–#49 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker compatibility, PR #46–#48 documentation and PR #49 disabled discovery workflow. T-18 schema is applied to hosted development only; ledger/filename mismatch remains OPS-003. |
+| #37 | Open; revision recommended | Complementary curated role suggestions, but incompatible as-is: PR #37 stores `skill_goal`; PR #39 uses `target_skill` and exact-match evidence review. Keep open only for a revision that integrates suggestions into the existing `target_skill` flow; do not merge current head. |
 | #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
 
-**Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: hosted dev schema is awaiting owner-approved T-18 migration; live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete.
+**Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete; the T-18 migration is applied to hosted development only, with migration-history reconciliation still open.
 
 > Naming note: older PR titles and logs used conflicting phase labels ("P4 profile UI", "P5 tracker", "P6 discovery"). Ignore them. Use the **task IDs in §8** from now on.
 
@@ -75,7 +75,7 @@ supabase/
   migrations/                  timestamped SQL; filenames match the versions recorded in hosted Supabase
   tests/                       pgTAP suites (each file has its own plan(N))
   config.toml                  local stack config used by CI
-.github/workflows/             ci.yml (web + api), db-tests.yml (local Supabase + pgTAP), job-discovery.yml (disabled by default)
+.github/workflows/             ci.yml (web + api), db-tests.yml (local Supabase + pgTAP), job-discovery.yml (merged, disabled by default)
 render.yaml                    Render Blueprint (free plan web + api)
 docs/CHANGELOG.md              one line per merged PR
 ```
@@ -115,7 +115,7 @@ If you cannot run a command (no Docker, no network), say so in the PR and rely o
 ```
 Browser ──► Next.js (server components / server actions) ──► Supabase (Postgres + Auth, RLS)
                                                                  ▲
-Disabled GitHub Actions schedule (owner opt-in required) ──► python -m app.discovery.worker ──────────┘  (service role, REST upsert)
+Disabled GitHub Actions schedule (PR #49; owner opt-in required) ──► python -m app.discovery.worker ──────────┘  (service role, REST upsert)
                           └─► Greenhouse / Lever public APIs (approved boards only)
 FastAPI web service: health only today; reserve it for future authenticated endpoints.
 ```
@@ -247,7 +247,7 @@ Status values:
 - pgTAP covers source-label visibility and saving an allowed listing with its discovery reference; CI and DB workflows passed. Manual narrow-screen and malicious-description browser checks remain open.
 - **Accept:** pgTAP passes; the page works with zero rows and when the migration is absent; no HTML injection is possible.
 
-### T-05 — Scheduled discovery (prepared, disabled) · `Prepared (PR #49); owner activation gated`
+### T-05 — Scheduled discovery (prepared, disabled) · `Prepared (PR #49 merged); owner activation gated`
 - Added `.github/workflows/job-discovery.yml` with:
   - a daily `schedule` plus `workflow_dispatch`;
   - `if: vars.JOB_DISCOVERY_ENABLED == 'true'`;
@@ -283,7 +283,7 @@ Status values:
 - Follow-up hardening validates document IDs as canonical UUIDv4 values at upload-delete and download boundaries.
 - PR #32 adds authenticated, owner-scoped, paginated JSON export for profile, preferences, profile facts, tracked jobs, status events and CV metadata. Original CV binaries remain separate downloads from the private library.
 - PR #35 adds password-confirmed account deletion, paginated recursive Storage cleanup, removal verification, global refresh-session revocation and Auth-user deletion. Synthetic browser tests cover wrong-password rejection and fail-closed cleanup.
-- **Not ready to ship:** retention policy, malware scanning, hosted migration, backup/restore, JWT expiry review and Render secret configuration remain gated.
+- **Not ready to ship:** retention policy, malware scanning, backup/restore, JWT expiry review and Render secret configuration remain gated.
 
 ### T-10 — Explainable baseline matching · `Done (PR #26 merged)`
 - Deterministic weighted role, work-mode, country and seniority factors; unknown or ambiguous factors are excluded from the denominator.
@@ -336,10 +336,11 @@ Status values:
 - Keep notes user-authored, owner-scoped and capped at 4,000 characters; no generated claims or external sharing.
 - Browser E2E covers save and reload; uses the existing `tracked_jobs.notes` column.
 
-### T-18 — Next actions and follow-up planning · `Done (PR #41 merged; CI + DB green before merge)`
+### T-18 — Next actions and follow-up planning · `Done (PR #41 merged; CI + DB green; hosted dev applied and verified 2026-12-20)`
 - Let users record one private next action (max 300 characters) and an optional follow-up date for each tracked job.
 - Enforce owner-scoped writes, database length/date dependency constraints and column-level grants; keep the fields user-authored.
 - Do not send email, notifications or calendar invites automatically; this is a planning aid only.
+- Hosted dev migration ledger records version `20261220150736`; the original merged SQL file remains named `20261220160000_tracked_job_follow_up.sql`. Do not rename or edit the merged migration; resolve the history mismatch before a future hosted `db push`.
 - Add pgTAP coverage for persistence, validation, anonymous denial and tenant isolation, plus Playwright save/reload coverage.
 
 ### T-19 — Application overview and attention queue · `Done (PR #42 merged; CI + DB passed on PR head)`
@@ -348,7 +349,7 @@ Status values:
 - Keep date classification deterministic using ISO calendar dates and test overdue/today/seven-day boundaries.
 - Do not send notifications or contact employers; overview is a read-only planning surface.
 
-### T-20 — Supabase migration readiness and deployment preflight · `Done (PRs #43–#46; hosted migration still gated)`
+### T-20 — Supabase migration readiness and deployment preflight · `Done (PRs #43–#46; T-18 applied to hosted dev; ledger mismatch tracked in OPS-003)`
 - Reconcile the repository migration sequence with the hosted development project's recorded migration ledger; distinguish applied, pending and production-not-configured states.
 - Identify schema-dependent application features that must not be deployed before their migrations are applied.
 - Document owner-approved migration procedure and post-migration verification (ledger, columns, RLS, grants and Supabase issues).
@@ -361,7 +362,7 @@ Status values:
 - **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
 
 ### Open owner decisions
-- Decide whether PR #37's curated role-to-skill roadmap is still wanted alongside PR #39's user-controlled skill goals; do not merge until compatibility is reviewed.
+- PR #37 review: keep open for revision; integrate its curated role suggestions into PR #39's `target_skill` workflow before considering merge.
 - Close superseded draft PRs #6 and #11.
 - Discovery activation: owner must separately approve source/board access, set `JOB_DISCOVERY_ENABLED=true` and configure worker secrets. The workflow itself is committed but disabled by default.
 - Keep, repurpose or suspend the FastAPI web service (it serves only health checks).
