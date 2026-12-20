@@ -276,7 +276,26 @@ test("account deletion reauthenticates and removes private CV files before delet
   await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
   await page.getByRole("button", { name: "Permanently delete account" }).click();
   await expect(page).toHaveURL(/accountError=reauth/);
-  await expect(page.getByRole("alert")).toContainText("Your account is unchanged.");
+  await expect(page.locator(".profile-alert.error[role=\"alert\"]")).toContainText("Your account is unchanged.");
+
+  const nestedOrphanPath = `${account.id}/unexpected/level-one/level-two/level-three/orphan.pdf`;
+  const { error: orphanUploadError } = await admin.storage.from("cv-documents").upload(
+    nestedOrphanPath,
+    pdfBytes,
+    { contentType: "application/pdf", upsert: false },
+  );
+  expect(orphanUploadError).toBeNull();
+
+  await page.getByLabel("Current password").fill(password);
+  await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
+  await page.getByRole("button", { name: "Permanently delete account" }).click();
+  await expect(page).toHaveURL(/accountError=cleanup/);
+  await expect(page.locator(".profile-alert.error[role=\"alert\"]")).toContainText("Your account was not deleted");
+  const accountAfterCleanupFailure = await admin.auth.admin.getUserById(account.id);
+  expect(accountAfterCleanupFailure.data.user?.id).toBe(account.id);
+
+  const { error: orphanRemoveError } = await admin.storage.from("cv-documents").remove([nestedOrphanPath]);
+  expect(orphanRemoveError).toBeNull();
 
   await page.getByLabel("Current password").fill(password);
   await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
