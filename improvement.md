@@ -42,6 +42,10 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
+| IMP-011 User-controlled skill goals | 2026-12-20 | T-16 adds private, user-authored target skills and exact comparisons only against explicitly labelled skill facts; absence is shown as a manual review prompt, not a skill-gap verdict. |
+
+| ID | Closed | Resolution |
+|---|---|---|
 | DATA-002 Application status history | 2026-12-19 | PR #25 added append-only `tracked_job_events`, owner-only reads, trigger-recorded status changes and set-once `applied_at`; pgTAP/CI passed and the dev migration was applied. |
 | UX-017 Private application preparation notes | 2026-12-20 | T-17 adds owner-scoped editing of per-job preparation notes and Playwright coverage for persistence; prompts users to record their own evidence and questions without generated claims. |
 |---|---|---|
