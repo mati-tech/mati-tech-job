@@ -25,7 +25,7 @@
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
 | P3-SCHEMA-001 | High | DB / auth | pgTAP covers two-user isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Cascade and backfill pgTAP cases pass in CI; HTTP signup covered by E2E | T-02, T-11 |
-| QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle and tenant isolation (PRs #28, #30). | Core browser suite passes against local Supabase and `next start`; retain failure traces and screenshots. Remaining broad accessibility coverage is tracked separately. | T-11, T-15 |
+| QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle, export/deletion, discovery safety/responsiveness and tenant isolation (PRs #28, #30, #35, #38). | Core browser suite passes against local Supabase and `next start`; retain failure traces and screenshots. Remaining broad accessibility coverage is tracked separately. | T-11, T-15 |
 
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
 
