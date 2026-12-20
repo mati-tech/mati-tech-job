@@ -8,7 +8,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 | Works on `main` | In progress | Remaining work |
 |---|---|---|
-| Email/password auth; private profile, career facts and preferences | Core Playwright browser suite merged (T-11), including CV upload/download/delete isolation | Guided onboarding and completeness checklist |
+| Email/password auth; private profile, career facts, preferences and guided completeness checklist (PR #34) | Core Playwright browser suite merged (T-11), including CV upload/download/delete isolation | Live employer-board ingestion after source review |
 | Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | Verify local signup confirmation and account-isolation E2E in CI | Reviewed/approved employer boards and scheduled ingestion |
 | Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Storage cleanup on account deletion, retention and malware scanning |
 | Private CV library, UUIDv4 ID validation, browser lifecycle/isolation tests and authenticated JSON account export (PRs #24, #29, #30, #32) | | AI-assisted application materials and application workflow |
