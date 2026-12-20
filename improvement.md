@@ -92,7 +92,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 ### CVs and generated documents (T-09, T-12)
 - [x] Private bucket, owner-scoped paths and read policies; no browser write policies (PR #24 migration + pgTAP).
 - [x] Upload extension/MIME/size/signature checks and 60-second owner-checked signed downloads (PR #24 implementation; follow-up validates canonical UUIDv4 IDs).
-- [ ] Originals never overwritten; every generated claim traceable to a user fact.
+- [ ] Originals never overwritten; every generated claim traceable to a user-confirmed fact or checked project artefact with confirmed personal contribution. T-24 introduces a provenance gate; actual CV generation remains unbuilt.
 - [x] Account deletion cleans up Storage objects (PR #35); user-controlled retention until deletion is documented (PR #52).
 
 ### Applications (T-12 and later)

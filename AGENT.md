@@ -34,13 +34,14 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Academy career-path filtering | ✅ merged in PR #59; all 77 Academy paths are available as a Discover filter. Final-head web, API, browser E2E and DB/RLS CI passed. Catalogue is a code mirror and must be refreshed when Academy `paths.json` changes. | `src/lib/career-paths.ts`, `src/app/dashboard/discover/page.tsx` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
+| CV evidence foundation | 🟡 typed provenance model and role-family mapping implemented in the T-24 PR; final CI pending. Repository artefacts remain unusable for first-person CV claims until the user confirms contribution. | `src/lib/evidence.ts`, `docs/cv-evidence-model.md` |
 | CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Owner-approved retention rule is documented: keep CVs until user-initiated deletion, with no automatic expiry. Malware scanning is tracked as in progress but intentionally deferred while the platform remains personal-use only; it is required before other users can upload CVs or public rollout. Backup/restore, access-token expiry review and Render service-role secret verification remain open release checks. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs, lint and browser tests | ✅ merged to `main` (PRs #21, #28, #30); web ESLint/unit/typecheck/build, API Ruff/pytest, local-Supabase Playwright and DB migration/RLS workflows pass. | `apps/web/package-lock.json`, `apps/web/tests/e2e/app.spec.ts`, `.github/workflows/ci.yml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #55 contains a separate documentation-only CV evidence inventory; PR #56 covers the discovery empty-registry guard. Re-check GitHub before starting new work. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #60 implements the typed CV evidence model; PR #55 contains the initial CV evidence inventory; PR #57 reconciles T-25 documentation; PR #58 is a Germany job-source shortlist. PR #56 is merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
 **Recent merged work:** PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
@@ -360,7 +361,14 @@ Status values:
 - Add unit tests for taxonomy completeness, unique slugs, lookup and matching behaviour.
 - **Accept:** web lint, unit tests, typecheck, build, browser E2E and API/DB CI pass on the final PR head; document catalogue sync requirements. No sources, schedules, hosted services or migrations are activated.
 
-### T-25 — Empty-registry discovery guard · `In progress (PR #56)`
+### T-24 — Evidence-backed role CV foundation · `In progress (PR for typed evidence model)`
+- Audit the Academy role catalogue and public project artefacts; keep repository evidence separate from user-confirmed work history, education and Academy completion.
+- Map all 76 role paths to role families and surface only candidate evidence for review; unsupported paths remain explicitly marked.
+- Require both a traceable source reference and explicit user confirmation of contribution before evidence can support a first-person CV claim.
+- Keep project claims conservative: repository presence does not prove authorship, production use or measurable impact.
+- **Accept:** tests cover role-family mapping, pending/confirmed/declined provenance and unsupported paths; no CV claim can use unconfirmed evidence. No CV generation, DB writes or employer actions in this slice.
+
+### T-25 — Empty-registry discovery guard · `Done (PR #56 merged; DB green; CI evidence tracked in PR #57)`
 - Fail the one-shot worker with a clear, actionable error when there are no approved/fetchable employer boards.
 - Do not interpret an empty registry as a successful discovery run; keep the schedule and source activation controls unchanged.
 - Add a regression test proving that no upsert or stale-listing reconciliation occurs when the registry is empty.
