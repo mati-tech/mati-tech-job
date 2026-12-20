@@ -248,3 +248,47 @@ test("CV library uploads, downloads, deletes and isolates private documents", as
   await owner.close();
   await other.close();
 });
+
+
+test("account deletion reauthenticates and removes private CV files before deleting the user", async ({ page }) => {
+  const account = accounts[1];
+  const fileName = "E2E-Account-Deletion.pdf";
+  const pdfBytes = Buffer.from("%PDF-1.4\\n% E2E account deletion fixture\\n%%EOF\\n");
+
+  await signIn(page, account.email);
+  await page.goto("/dashboard/cv");
+  await page.getByLabel("CV file").setInputFiles({
+    name: fileName,
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await page.getByRole("button", { name: "Upload CV" }).click();
+  await expect(page).toHaveURL(/\\/dashboard\\/cv\\?saved=upload/);
+
+  const { data: storedBefore } = await admin.storage.from("cv-documents").list(account.id, {
+    limit: 100,
+    offset: 0,
+  });
+  expect(storedBefore?.some((entry) => entry.id === null)).toBeTruthy();
+
+  await page.goto("/dashboard");
+  await page.getByLabel("Current password").fill("incorrect-password-42!");
+  await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
+  await page.getByRole("button", { name: "Permanently delete account" }).click();
+  await expect(page).toHaveURL(/accountError=reauth/);
+  await expect(page.getByRole("alert")).toContainText("Your account is unchanged.");
+
+  await page.getByLabel("Current password").fill(password);
+  await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
+  await page.getByRole("button", { name: "Permanently delete account" }).click();
+  await expect(page).toHaveURL(/\\/login\\?message=account-deleted/);
+  await expect(page.getByRole("status")).toContainText("Your account and private CV files have been deleted.");
+
+  const { data: storedAfter } = await admin.storage.from("cv-documents").list(account.id, {
+    limit: 100,
+    offset: 0,
+  });
+  expect(storedAfter ?? []).toHaveLength(0);
+  const deletedAccount = await admin.auth.admin.getUserById(account.id);
+  expect(deletedAccount.error).toBeTruthy();
+});
