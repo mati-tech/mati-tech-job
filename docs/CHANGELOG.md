@@ -5,7 +5,7 @@ Detailed agent activity logs from 2026-12-18/19 were removed from `AGENT.md`, `i
 
 | Date | PR | Commit | Summary | Verification |
 |---|---|---|---|---|
-| 2026-12-20 | #35 | pending | Password-confirmed account deletion; paginated recursive private CV Storage cleanup, removal verification, global refresh-session revocation and Auth-user deletion | CI + DB + synthetic CV deletion E2E pending |
+| 2026-12-20 | #35 | `26aabe9` | Password-confirmed account deletion; paginated recursive private CV Storage cleanup, fail-closed verification, global refresh-session revocation and Auth-user deletion | CI `50617708304`, DB `50617708343` green; synthetic CV deletion + fail-closed Playwright test |
 | 2026-12-20 | #34 | `cc67434` | Guided profile completeness checklist with accessible progress and actionable profile-section links | CI and DB run `50616316748` / `50616316764` green |
 | 2026-12-20 | #33 | `89da90d` | Reconciled privacy/export status across project docs and threat model | CI/DB documentation checks green |
 | 2026-12-20 | #32 | `a128a78` | Authenticated, owner-scoped paginated JSON export for account profile, career facts, preferences, tracker, status history and CV metadata | CI `50524188801`, DB `50524188761` green; Playwright export assertion |
