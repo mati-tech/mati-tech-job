@@ -4,6 +4,7 @@ One line per merged PR, newest first: date · PR · merge commit · summary · v
 
 | Date | PR | Merge commit | Summary | Verification |
 |---|---:|---|---|---|
+| 2026-12-20 | #60 | `27b485f` | Added provenance-aware CV evidence model, 76-path role mapping and 13 pending project records | Final-head web/API/E2E and DB/RLS workflows passed |
 | 2026-12-20 | #59 | `4faff19` | Added Academy's 77 career paths as a Discover filter with taxonomy/matching tests | Final-head web, API, browser E2E and DB/RLS workflows passed |
 | 2026-12-20 | #53 | `774dd42` | Added CV upload E2E rejection tests for misleading PDF signatures and oversized files | CI and DB workflows passed on PR head |
 | 2026-12-20 | #52 | `552da28` | Documented CV retention until user-initiated deletion; no automatic expiry | Docs-only PR |
