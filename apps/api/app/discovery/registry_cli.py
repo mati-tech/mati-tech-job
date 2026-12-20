@@ -199,7 +199,9 @@ def build_review_report(
     """Summarise review blockers without changing source or board state."""
     source_by_id = {str(source.get("id")): source for source in sources}
     report: list[dict[str, Any]] = []
+    used_source_ids: set[str] = set()
     for board in boards:
+        used_source_ids.add(str(board.get("source_id")))
         source = board.get("job_sources")
         if isinstance(source, list):
             source = source[0] if source else None
@@ -242,6 +244,18 @@ def build_review_report(
                 "attribution_required": source.get("attribution_required") is True,
             }
         )
+    for source in sources:
+        if str(source.get("id")) not in used_source_ids:
+            report.append(
+                {
+                    "company_name": "No employer board registered",
+                    "provider": str(source.get("provider") or "unknown"),
+                    "identifier": "—",
+                    "status": "source only",
+                    "blockers": ["no employer board is registered for this source"],
+                    "attribution_required": source.get("attribution_required") is True,
+                }
+            )
     return report
 
 
@@ -259,7 +273,7 @@ def format_review_report(report: list[dict[str, Any]]) -> str:
             lines.append(f"  - BLOCKED: {blocker}")
     lines.append("")
     lines.append("This report is read-only; it never approves or enables a source or board.")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def build_parser() -> argparse.ArgumentParser:
