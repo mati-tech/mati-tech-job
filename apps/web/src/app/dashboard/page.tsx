@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
+import { getCareerSkillSuggestions } from "@/lib/career-guidance";
 import { deleteAccount } from "./account-actions";
 import {
   addProfileFact,
@@ -82,6 +83,13 @@ export default async function DashboardPage({
     preferred_languages?: string[] | null;
   };
   const facts = factsResult.data ?? [];
+  const careerSuggestions = getCareerSkillSuggestions(preferences.target_roles);
+  const learningGoals = new Set(
+    facts
+      .filter((fact) => ["skill_goal", "learning_goal"].includes(fact.fact_key.toLocaleLowerCase()))
+      .map((fact) => displayValue(fact.fact_value).trim().toLocaleLowerCase())
+      .filter(Boolean),
+  );
   const checklist = [
     {
       label: "Add a professional headline",
@@ -213,6 +221,52 @@ export default async function DashboardPage({
                 </li>
               ))}
             </ul>
+          </section>
+        ) : null}
+
+        {careerSuggestions.length ? (
+          <section className="profile-section career-development" aria-labelledby="career-development-title">
+            <div className="profile-section-heading">
+              <div>
+                <div className="eyebrow">CAREER DEVELOPMENT</div>
+                <h2 id="career-development-title">Explore skills for your target roles</h2>
+                <p>These are broad areas commonly associated with the role titles you selected. They are ideas to explore, not job requirements or an assessment of your current ability.</p>
+              </div>
+            </div>
+            <div className="career-guidance-list">
+              {careerSuggestions.map((suggestion) => (
+                <article className="career-guidance-card" key={suggestion.role}>
+                  <h3>{suggestion.role}</h3>
+                  <ul>
+                    {suggestion.areas.map((area) => {
+                      const alreadyPlanned = learningGoals.has(area.toLocaleLowerCase());
+                      return (
+                        <li key={area}>
+                          <span>{area}</span>
+                          {alreadyPlanned ? (
+                            <span className="career-goal-saved">On your learning plan</span>
+                          ) : (
+                            <form action={addProfileFact}>
+                              <input type="hidden" name="fact_key" value="skill_goal" />
+                              <input type="hidden" name="fact_value" value={area} />
+                              <input type="hidden" name="evidence_source" value={`Career exploration idea for ${suggestion.role}`} />
+                              <button className="career-goal-add" type="submit" aria-label={`Add learning goal: ${area}`}>＋ Add learning goal</button>
+                            </form>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </article>
+              ))}
+            </div>
+            <p className="career-guidance-note">Only add a goal if it is relevant to your plans. A suggested topic is not recorded as a skill or qualification; learning goals stay separate from your career evidence.</p>
+          </section>
+        ) : preferences.target_roles?.length ? (
+          <section className="profile-section career-development" aria-labelledby="career-development-title">
+            <div className="eyebrow">CAREER DEVELOPMENT</div>
+            <h2 id="career-development-title">Your target roles</h2>
+            <p>We do not yet have a curated skill guide for these role titles. You can still add your own learning goals in the profile facts section.</p>
           </section>
         ) : null}
 
