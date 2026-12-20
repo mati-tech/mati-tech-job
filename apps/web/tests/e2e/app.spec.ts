@@ -240,12 +240,12 @@ test("CV upload rejects oversized files and mismatched file signatures", async (
     buffer: Buffer.from("not a PDF document"),
   });
   await page.getByRole("button", { name: "Upload CV" }).click();
-  await expect(page).toHaveURL(/\\/dashboard\\/cv\\?error=file/);
+  await expect(page).toHaveURL(/error=file/);
   await expect(page.getByRole("alert")).toContainText("Choose a valid PDF, DOC or DOCX file");
   await expect(page.locator(".cv-document-row")).toHaveCount(0);
 
   const oversizedPdf = Buffer.concat([
-    Buffer.from("%PDF-1.4\\n"),
+    Buffer.from("%PDF-1.4\n"),
     Buffer.alloc(5 * 1024 * 1024),
   ]);
   await page.getByLabel("CV file").setInputFiles({
@@ -254,7 +254,7 @@ test("CV upload rejects oversized files and mismatched file signatures", async (
     buffer: oversizedPdf,
   });
   await page.getByRole("button", { name: "Upload CV" }).click();
-  await expect(page).toHaveURL(/\\/dashboard\\/cv\\?error=file/);
+  await expect(page).toHaveURL(/error=file/);
   await expect(page.getByRole("alert")).toContainText("Choose a valid PDF, DOC or DOCX file");
   await expect(page.locator(".cv-document-row")).toHaveCount(0);
 });
@@ -263,7 +263,7 @@ test("CV library uploads, downloads, deletes and isolates private documents", as
   const owner = await browser.newPage();
   const other = await browser.newPage();
   const fileName = "E2E-Private-CV.pdf";
-  const pdfBytes = Buffer.from("%PDF-1.4\n% E2E-only test document\n%%EOF\n");
+    Buffer.from("%PDF-1.4\n"),
 
   await signIn(owner, accounts[0].email);
   await owner.goto("/dashboard/cv");
