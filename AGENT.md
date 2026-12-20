@@ -27,6 +27,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
+| Career development guidance | 🟡 T-15 adds curated, transparent skill areas for selected target roles and user-controlled learning goals; verification pending | `src/lib/career-guidance.ts`, profile dashboard |
 | Manual job tracker and status history | ✅ on `main` (PRs #10 and #25); append-only events, owner-only reads and set-once `applied_at`. Dev migrations applied. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migrations `20261219025707`, `20261219080000` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
@@ -314,6 +315,14 @@ Status values:
 - Scope currently covers the app's only Storage bucket (`cv-documents`); any future user-owned bucket must be added to this cleanup workflow before use.
 - **Residual:** Supabase access JWTs remain valid until their expiry after session revocation. Confirm JWT lifetime and test deletion in local Supabase before release.
 - **Accept:** CI proves cleanup-before-delete, fail-closed behavior and synthetic-file deletion; CI run `50617708304` and DB run `50617708343` passed. Production rollout remains gated by retention, malware scanning, backup, JWT expiry and secret verification.
+
+### T-15 — User-controlled career skill roadmap · `In progress`
+- Use only the target roles explicitly selected by the user to surface curated, broad skill areas to explore.
+- Let users add selected topics as `skill_goal` profile facts; never mark them as current skills, qualifications or verified evidence.
+- Explain that suggestions are role-family ideas, not mandatory job requirements or a skills assessment. Unknown role titles receive no invented roadmap.
+- No AI provider, external data feed or paid service is required.
+- Add pure unit tests and Playwright coverage for adding a learning goal.
+- **Accept:** suggestions follow saved target roles, goals remain separate from career evidence, and browser/unit/CI checks pass.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
