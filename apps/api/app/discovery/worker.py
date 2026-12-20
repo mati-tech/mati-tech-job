@@ -28,7 +28,9 @@ class DiscoveryRepository(Protocol):
         self, *, board: FetchableBoard, jobs: list[DiscoveredJob], now: datetime
     ) -> int: ...
 
-    async def mark_aged_listings_stale(self, *, board_id: str, older_than: datetime) -> None: ...
+    async def mark_aged_listings_stale(
+        self, *, board_id: str, older_than: datetime
+    ) -> None: ...
 
 
 @dataclass(frozen=True)
