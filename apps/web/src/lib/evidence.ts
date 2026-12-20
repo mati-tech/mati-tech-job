@@ -36,7 +36,8 @@ const ROLE_FAMILY_BY_AREA: Record<string, RoleFamily> = {
 export type EvidenceRecord = {
   id: string;
   title: string;
-  sourceUrl: string;
+  sourceReference: string;
+  sourceUrl?: string;
   summary: string;
   skills: string[];
   roleFamilies: RoleFamily[];
@@ -60,6 +61,7 @@ export const INITIAL_PROJECT_EVIDENCE: EvidenceRecord[] = [
   {
     id: "voice-command-parser",
     title: "Voice command parser",
+    sourceReference: "github:Programming-with-Mati/voice-command-parser",
     sourceUrl: "https://github.com/Programming-with-Mati/voice-command-parser",
     summary: "Java Kafka Streams topology with confidence-based routing and TopologyTestDriver tests; external speech and translation clients are mocked.",
     skills: ["Java", "Kafka Streams", "event processing", "JUnit 5", "Mockito"],
@@ -69,6 +71,7 @@ export const INITIAL_PROJECT_EVIDENCE: EvidenceRecord[] = [
   {
     id: "bank-transactions",
     title: "Bank transactions stream processing",
+    sourceReference: "github:Programming-with-Mati/bank-transactions",
     sourceUrl: "https://github.com/Programming-with-Mati/bank-transactions",
     summary: "Java Kafka Streams stateful aggregation, materialized state store and automated topology tests.",
     skills: ["Java", "Kafka Streams", "stateful stream processing", "aggregation", "JUnit 5"],
@@ -78,6 +81,7 @@ export const INITIAL_PROJECT_EVIDENCE: EvidenceRecord[] = [
   {
     id: "kafka-streams-word-count",
     title: "Kafka Streams word count",
+    sourceReference: "github:Programming-with-Mati/kafka-streams-word-count",
     sourceUrl: "https://github.com/Programming-with-Mati/kafka-streams-word-count",
     summary: "Java Kafka Streams pipeline that tokenizes input, groups by token, maintains counts and writes updates to an output topic.",
     skills: ["Java", "Kafka Streams", "stream processing", "state stores"],
@@ -87,6 +91,7 @@ export const INITIAL_PROJECT_EVIDENCE: EvidenceRecord[] = [
   {
     id: "restaurants-spring-data",
     title: "Restaurants Spring application",
+    sourceReference: "github:Programming-with-Mati/restaurants-spring-data",
     sourceUrl: "https://github.com/Programming-with-Mati/restaurants-spring-data",
     summary: "Spring Boot application scaffold with a JUnit 5 context-load test; deeper persistence and API behavior are not established by the inspected files.",
     skills: ["Java", "Spring Boot", "JUnit 5"],
@@ -113,7 +118,7 @@ export function getRoleFamily(path: CareerPath): RoleFamily | null {
  * after the user confirms both the contribution and the evidence record.
  */
 export function canUseEvidenceForCvClaim(evidence: EvidenceRecord): boolean {
-  return Boolean(evidence.sourceUrl.trim()) &&
+  return Boolean(evidence.sourceReference.trim()) &&
     evidence.reviewStatus === "confirmed" &&
     evidence.contributionConfirmed;
 }
