@@ -26,11 +26,11 @@
 |---|---|---|---|---|---|
 | P3-SCHEMA-001 | High | DB / auth | pgTAP covers two-user isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Cascade and backfill pgTAP cases pass in CI; HTTP signup covered by E2E | T-02, T-11 |
 | QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle and tenant isolation (PRs #28, #30). | Core browser suite passes against local Supabase and `next start`; retain failure traces and screenshots. Remaining broad accessibility coverage is tracked separately. | T-11, T-15 |
-| PROC-001 | Medium | Process | Parallel agents opened three competing ingestion implementations (#6, #11, #12–#16) with different migrations. PR #5 (CV storage) went stale. | #16 merged; #6 and #11 closed; agents check open PRs before starting (AGENT.md §7) | T-00 |
+
 | DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
 
-| DATA-003 | Low | Discovery | Lever's public postings API documents `on-site`, while the database enum uses `onsite`; older code lost this value. | Fixed by PR #23; CI and DB workflows passed on final head. | T-07 |
-| DATA-004 | Low | Discovery | Greenhouse 404 previously returned `[]`, making a mistyped board token look like an empty employer board. | Fixed by PR #23; provider 404s raise board errors and mocked pytest/CI passed. | T-07 |
+
+
 | SEC-001 | Medium | Discovery | Greenhouse `content` is HTML. `discovered_jobs.description` stores it raw. The Discover page strips tags and renders the remaining text as React text, never HTML. PR #38 adds a malicious-description browser fixture and verifies no script/image elements are rendered. | T-15 Playwright test passes against local Supabase and `next start`. | T-04, T-15 |
 | SEC-002 | Low | Auth | The Supabase security advisor reports that leaked-password protection is disabled on `mati-tech-job-dev`. | Enabled, or accepted by the owner (feature may require a paid plan) | owner |
 | OPS-003 | High | DB / deployment | The hosted dev migration ledger ends at `20261219080000`, while the repository includes T-18 migration `20261220160000`. The columns remain absent; PR #45 adds a legacy-query fallback and hides follow-up planning/overview until the schema is ready. | Owner-approved migration applied and verified; hosted migration ledger, columns, RLS and grants match the repository before deploying schema-dependent tracker code | T-20 |
@@ -43,6 +43,10 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
+| PROC-001 | 2026-12-20 | PR #16 consolidated the discovery implementations; superseded PRs #6 and #11 were closed. Contributor guidance now requires checking open PRs before starting work. |
+| DATA-003 | 2026-12-19 | PR #23 maps Lever `on-site` to the database `onsite` enum; mocked provider tests and CI passed. |
+| DATA-004 | 2026-12-19 | PR #23 reports Greenhouse/Lever 404s as board errors rather than successful empty scans; mocked provider tests and CI passed. |
+| SEC-001 | 2026-12-20 | PR #38 verifies untrusted listing HTML is rendered as inert text in Playwright against local Supabase. |
 | IMP-011 User-controlled skill goals | 2026-12-20 | T-16 adds private, user-authored target skills and exact comparisons only against explicitly labelled skill facts; absence is shown as a manual review prompt, not a skill-gap verdict. |
 
 | ID | Closed | Resolution |
