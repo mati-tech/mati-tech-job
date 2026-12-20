@@ -16,10 +16,17 @@ The linked GitHub account is `mati-tech`. The default-branch commit histories ch
 
 | Repository | Commits returned | Evidence observed |
 |---|---:|---|
-| [BitCollector](https://github.com/mati-tech/BitCollector) | 27 | Android DCA tracker; README describes position/trade tracking, average-cost and P/L calculations, MEXC prices, account flows and Room persistence. |
-| [BitCollectorServer](https://github.com/mati-tech/BitCollectorServer) | 6 | Ktor backend; inspected routes/models show registration/login, JWT-authenticated position and trade-detail routes, repository/DAO structure and PostgreSQL/Exposed configuration. |
-| [Storely](https://github.com/mati-tech/Storely) | 14 | Android app and Jetpack Compose modules plus Kotlin server/database directories; commit messages show UI, theme and app-integration iterations. |
-| [storely_ktor_server](https://github.com/mati-tech/storely_ktor_server) | 16 | Ktor backend with PostgreSQL/Exposed and repository modules for products, users, baskets, favourites, orders and payments; application wiring configures JWT authentication. |
+| [BitCollector](https://github.com/mati-tech/BitCollector) | 27 | Android DCA tracker; position/trade history, average-cost and P/L calculations, MEXC price lookup and Room persistence. |
+| [BitCollectorServer](https://github.com/mati-tech/BitCollectorServer) | 6 | Ktor API; registration/login, JWT-authenticated position and trade-detail routes, repository/DAO structure and PostgreSQL/Exposed. |
+| [Storely](https://github.com/mati-tech/Storely) | 14 | Private Android/Jetpack Compose app repository with Kotlin server/database project directories; commit messages show UI, theme and integration iterations. |
+| [storely_ktor_server](https://github.com/mati-tech/storely_ktor_server) | 16 | Ktor e-commerce API with PostgreSQL/Exposed repositories for products, users, baskets, favourites, orders and payments. |
+| [Mati Tech Job](https://github.com/mati-tech/mati-tech-job) | 78 | Next.js/TypeScript and FastAPI job-discovery platform with Supabase/PostgreSQL, application tracking and deterministic matching; employer ingestion remains disabled. |
+| [Mati-Tech Academy](https://github.com/mati-tech/mati-tech-academy) | 61 | Modular Python learning platform with course authoring, roles, quizzes, homework, curriculum import and student progress. |
+| [Mati-Tech Text Humanizer](https://github.com/mati-tech/mati-tech-text-humanizer) | 6 | Next.js/React and FastAPI foundation with Supabase authentication and automated web/API checks; transformation engine is not implemented. |
+| [Nova Market](https://github.com/mati-tech/nova_store) | 100 sampled | Next.js/TypeScript grocery storefront and PWA with guest Click & Collect, admin dashboard and Supabase. Exactly 100 commits were returned; history may extend beyond the sample. |
+| [Cognitive Robot Monitor](https://github.com/mati-tech/cognitive_robot_monitor) | 1 | Thesis project combining FastAPI, Flutter, PostgreSQL and a WebSocket robot simulator for natural-language missions and monitoring. |
+| [Anjoman DB](https://github.com/mati-tech/database_daneshjoyan_moscow) | 5 | Flutter Windows desktop app for offline student records, multilingual data, photos and SQLite/Drift backups. |
+| [Mati-Tech Studio](https://github.com/mati-tech/mati-tech-studio) | 5 | Bilingual static website with a Node.js prerendering toolchain. |
 
 These commit counts cover the complete returned history for each listed repository (each had fewer than 100 commits on the inspected default branch). The broader repository audit covered 100 repositories accessible to the linked account; for repositories with more than 100 commits, only the first 100 default-branch commits were sampled, so absence of the `mati-tech` login in that sample is not proof of no historical contribution. Many sampled repositories were upstream projects or forks whose visible commits were authored by other GitHub accounts; repository ownership alone is not treated as authorship.
 
@@ -29,7 +36,7 @@ Four public repositories under `Programming-with-Mati` were inspected because th
 
 ## Initial candidate evidence
 
-The code catalogue currently includes BitCollector Android, BitCollector Ktor backend, Storely Android and Storely Ktor backend. All entries remain pending user confirmation even though their commit histories show the linked `mati-tech` author login. A commit identity is useful provenance, but does not tell us which features the user personally implemented or whether the work was deployed/used.
+The code catalogue currently includes 11 project records from the linked account: the four initial BitCollector/Storely repositories plus Mati Tech Job, Mati-Tech Academy, Mati-Tech Text Humanizer, Nova Market, Cognitive Robot Monitor, Anjoman DB and Mati-Tech Studio. All entries remain pending user confirmation even though the inspected commit records show the linked `mati-tech` author login. The Storely Android repository is private; it is retained as private evidence and is not included in the public profile README. Nova Market's history check returned 100 commits, so that result is a sample rather than proof of a complete history. A commit identity is useful provenance, but does not tell us which features the user personally implemented or whether the work was deployed/used.
 
 Role-family alignment is deliberately broad and is used only to surface candidate evidence for review. It is not a qualification assessment. A role path with no candidate artefacts is labelled `not_enough_evidence`; a path with unconfirmed artefacts is labelled `needs_user_confirmation`.
 
