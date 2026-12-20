@@ -41,19 +41,19 @@ export type EvidenceRecord = {
   summary: string;
   skills: string[];
   roleFamilies: RoleFamily[];
-  provenance: "checked_public_repository_artifact" | "user_confirmed_fact" | "verified_academy_record";
+  provenance: "checked_repository_artifact" | "user_confirmed_fact" | "verified_academy_record";
   reviewStatus: EvidenceReviewStatus;
   contributionConfirmed: boolean;
 };
 
 const PROJECT_REVIEW_PENDING = {
-  provenance: "checked_public_repository_artifact" as const,
+  provenance: "checked_repository_artifact" as const,
   reviewStatus: "pending_confirmation" as const,
   contributionConfirmed: false,
 };
 
 /**
- * Public artefacts checked in the linked mati-tech account. The commit
+ * Repository artefacts checked in the linked mati-tech account. The commit
  * histories show commits authored by the mati-tech GitHub login, but that
  * does not establish the user's exact contribution, scope or outcomes.
  */
@@ -96,6 +96,76 @@ export const INITIAL_PROJECT_EVIDENCE: EvidenceRecord[] = [
     summary: "Ktor server with PostgreSQL/Exposed integration and repository layers for products, users, baskets, favourites, orders, order items and payments; application wiring configures JWT authentication.",
     skills: ["Kotlin", "Ktor", "PostgreSQL", "Exposed", "JWT", "REST APIs", "repository pattern", "Docker"],
     roleFamilies: ["software_engineering", "data_engineering", "cloud_platform"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "mati-tech-job-platform",
+    title: "Mati Tech Job Intelligence platform",
+    sourceReference: "github:mati-tech/mati-tech-job",
+    sourceUrl: "https://github.com/mati-tech/mati-tech-job",
+    summary: "Career-focused job-discovery platform with a Next.js web app, FastAPI service, Supabase authentication and PostgreSQL, private application tracking, deterministic role matching and a 77-path Academy taxonomy. Live employer ingestion remains disabled because the source registry is empty.",
+    skills: ["TypeScript", "Next.js", "React", "Python", "FastAPI", "PostgreSQL", "Supabase", "Playwright", "GitHub Actions"],
+    roleFamilies: ["software_engineering", "application_development", "data_engineering", "cloud_platform"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "mati-tech-academy-platform",
+    title: "Mati-Tech Academy learning platform",
+    sourceReference: "github:mati-tech/mati-tech-academy",
+    sourceUrl: "https://github.com/mati-tech/mati-tech-academy",
+    summary: "Course platform where teachers create courses, lessons, quizzes and homework and students enroll, learn, submit work and receive feedback; includes course roles, curriculum import, progress tracking and a modular Python backend with a JavaScript frontend.",
+    skills: ["Python", "JavaScript", "SQL", "SQLite", "PostgreSQL", "Pydantic", "web application development", "role-based access control"],
+    roleFamilies: ["software_engineering", "application_development", "data_engineering", "product_management"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "mati-tech-text-humanizer",
+    title: "Mati-Tech Text Humanizer foundation",
+    sourceReference: "github:mati-tech/mati-tech-text-humanizer",
+    sourceUrl: "https://github.com/mati-tech/mati-tech-text-humanizer",
+    summary: "Multilingual text-product foundation with a Next.js/React frontend, FastAPI/Pydantic API, Supabase authentication and automated web/API checks; the transformation engine and production deployment are not implemented.",
+    skills: ["TypeScript", "Next.js", "React", "Python", "FastAPI", "Pydantic", "Supabase", "Vitest", "Playwright", "Pytest"],
+    roleFamilies: ["software_engineering", "application_development"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "nova-market",
+    title: "Nova Market grocery storefront",
+    sourceReference: "github:mati-tech/nova_store",
+    sourceUrl: "https://github.com/mati-tech/nova_store",
+    summary: "French-language grocery storefront and installable PWA with product browsing, search, guest Click & Collect ordering, an admin dashboard and Supabase-backed catalogue/auth/storage; rollout and live database gates are documented in the repository.",
+    skills: ["TypeScript", "Next.js", "React", "Tailwind CSS", "Supabase", "PostgreSQL", "PWA", "e-commerce"],
+    roleFamilies: ["software_engineering", "application_development", "data_engineering", "product_management"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "cognitive-robot-monitor",
+    title: "Cognitive Robot Monitor thesis project",
+    sourceReference: "github:mati-tech/cognitive_robot_monitor",
+    sourceUrl: "https://github.com/mati-tech/cognitive_robot_monitor",
+    summary: "Client/server thesis project for natural-language mobile-robot missions, with a FastAPI backend, Flutter control app, WebSocket robot simulator, live telemetry/camera monitoring and network-aware AI-compute offloading.",
+    skills: ["Python", "FastAPI", "Flutter", "Dart", "PostgreSQL", "SQLAlchemy", "Alembic", "WebSockets", "robotics"],
+    roleFamilies: ["software_engineering", "application_development", "cloud_platform", "data_engineering"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "anjoman-student-database",
+    title: "Anjoman DB student management desktop app",
+    sourceReference: "github:mati-tech/database_daneshjoyan_moscow",
+    sourceUrl: "https://github.com/mati-tech/database_daneshjoyan_moscow",
+    summary: "Offline-first Windows desktop application for student records, multilingual names, student photos, local SQLite storage and scheduled local backups.",
+    skills: ["Dart", "Flutter", "Windows desktop", "SQLite", "Drift", "Material 3", "local data management"],
+    roleFamilies: ["software_engineering", "application_development", "data_engineering"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "mati-tech-studio-website",
+    title: "Mati-Tech Studio bilingual website",
+    sourceReference: "github:mati-tech/mati-tech-studio",
+    sourceUrl: "https://github.com/mati-tech/mati-tech-studio",
+    summary: "Bilingual static services website with a Node.js prerendering toolchain that generates language-specific pages, sitemap and robots metadata for search engines and link previews.",
+    skills: ["JavaScript", "Node.js", "HTML", "CSS", "static-site generation", "SEO"],
+    roleFamilies: ["software_engineering", "application_development"],
     ...PROJECT_REVIEW_PENDING,
   },
 ];
