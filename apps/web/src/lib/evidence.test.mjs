@@ -24,6 +24,13 @@ test("keeps the general Start in tech path outside role-family coverage", () => 
   assert.equal(assessRoleEvidence(path).status, "not_enough_evidence");
 });
 
+test("initial repository evidence is limited to audited linked-account repositories", () => {
+  assert.equal(INITIAL_PROJECT_EVIDENCE.length, 4);
+  assert.ok(INITIAL_PROJECT_EVIDENCE.every((item) => item.sourceReference.startsWith("github:mati-tech/")));
+  assert.ok(INITIAL_PROJECT_EVIDENCE.every((item) => item.reviewStatus === "pending_confirmation"));
+  assert.ok(INITIAL_PROJECT_EVIDENCE.every((item) => item.contributionConfirmed === false));
+});
+
 test("maps checked repository evidence to candidate role families without claiming ownership", () => {
   const path = getCareerPath("data-engineer");
   assert.ok(path);
