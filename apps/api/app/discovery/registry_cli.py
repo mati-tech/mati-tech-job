@@ -173,6 +173,94 @@ class RegistryClient:
             raise RuntimeError("Supabase did not return the created employer board")
         return rows[0]
 
+    def review_records(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        source_response = self.client.get(
+            f"{self.base_url}/job_sources",
+            params={"select": "*", "order": "provider.asc"},
+        )
+        source_response.raise_for_status()
+        board_response = self.client.get(
+            f"{self.base_url}/employer_boards",
+            params={"select": "*,job_sources(*)", "order": "company_name.asc"},
+        )
+        board_response.raise_for_status()
+        sources = source_response.json()
+        boards = board_response.json()
+        if not isinstance(sources, list) or not all(isinstance(row, dict) for row in sources):
+            raise RuntimeError("Supabase returned an invalid source review response")
+        if not isinstance(boards, list) or not all(isinstance(row, dict) for row in boards):
+            raise RuntimeError("Supabase returned an invalid board review response")
+        return sources, boards
+
+
+def build_review_report(
+    sources: list[dict[str, Any]], boards: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Summarise review blockers without changing source or board state."""
+    source_by_id = {str(source.get("id")): source for source in sources}
+    report: list[dict[str, Any]] = []
+    for board in boards:
+        source = board.get("job_sources")
+        if isinstance(source, list):
+            source = source[0] if source else None
+        if not isinstance(source, dict):
+            source = source_by_id.get(str(board.get("source_id")), {})
+        blockers: list[str] = []
+        if not source.get("official_docs_url"):
+            blockers.append("official provider documentation URL is missing")
+        if not source.get("terms_url"):
+            blockers.append("source terms URL is missing")
+        if source.get("access_status") != "approved":
+            blockers.append("source access review is not approved")
+        if source.get("commercial_use_allowed") is not True:
+            blockers.append("commercial reuse is not explicitly allowed")
+        if not isinstance(source.get("rate_limit_per_minute"), int) or source["rate_limit_per_minute"] < 1:
+            blockers.append("provider rate limit is not recorded")
+        if not isinstance(source.get("retention_days"), int) or source["retention_days"] < 1:
+            blockers.append("positive source retention period is not recorded")
+        if not board.get("official_careers_url"):
+            blockers.append("official employer careers URL is missing")
+        if not board.get("evidence_url"):
+            blockers.append("board evidence URL is missing")
+        if board.get("access_review") != "approved":
+            blockers.append("employer-board access review is not approved")
+        if not board.get("access_reviewed_at"):
+            blockers.append("board review timestamp is missing")
+        if not str(board.get("reviewer") or "").strip():
+            blockers.append("reviewer identity is missing")
+        if not board.get("last_verified_at"):
+            blockers.append("board verification timestamp is missing")
+        active = source.get("enabled") is True and board.get("enabled") is True
+        status = "active" if active and not blockers else "blocked" if blockers else "approved; disabled"
+        report.append(
+            {
+                "company_name": str(board.get("company_name") or "Unknown employer"),
+                "provider": str(source.get("provider") or "unknown"),
+                "identifier": str(board.get("identifier") or "unknown"),
+                "status": status,
+                "blockers": blockers,
+                "attribution_required": source.get("attribution_required") is True,
+            }
+        )
+    return report
+
+
+def format_review_report(report: list[dict[str, Any]]) -> str:
+    if not report:
+        return "No employer boards are registered. No sources or boards were changed."
+    lines = ["Discovery source review (read-only)", ""]
+    for item in report:
+        lines.append(
+            f"- {item['company_name']} [{item['provider']}:{item['identifier']}] — {item['status']}"
+        )
+        if item["attribution_required"]:
+            lines.append("  - Attribution is required for published listings.")
+        for blocker in item["blockers"]:
+            lines.append(f"  - BLOCKED: {blocker}")
+    lines.append("")
+    lines.append("This report is read-only; it never approves or enables a source or board.")
+    return "\\n".join(lines)
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Register disabled job-source candidates.")
@@ -193,6 +281,11 @@ def build_parser() -> argparse.ArgumentParser:
     board.add_argument("--evidence-url", required=True)
     board.add_argument("--discovery-method", choices=DISCOVERY_METHODS, default="manual")
     board.add_argument("--region", choices=("global", "eu"), default="global")
+
+    commands.add_parser(
+        "review-report",
+        help="Show source and employer-board review blockers without changing records.",
+    )
     return parser
 
 
@@ -210,7 +303,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
 
     try:
-        if args.command == "add-source":
+        if args.command == "review-report":
+            sources, boards = registry.review_records()
+            print(format_review_report(build_review_report(sources, boards)))
+        elif args.command == "add-source":
             payload = source_payload(
                 args.provider,
                 official_docs_url=args.official_docs_url,
