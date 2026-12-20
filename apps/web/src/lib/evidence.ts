@@ -1,4 +1,4 @@
-import { CAREER_PATHS, type CareerPath } from "./career-paths";
+import { CAREER_PATHS, type CareerPath } from "./career-paths.ts";
 
 export const ROLE_FAMILIES = [
   "it_support",
