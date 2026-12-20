@@ -179,7 +179,22 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                       <button className="secondary-button" type="submit">Save preparation notes</button>
                     </div>
                   </form>
-                  <form action={updateTrackedJobFollowUp} className="application-follow-up-form">\n                    <input type="hidden" name="job_id" value={job.id} />\n                    <label className="profile-field">\n                      <span>Next action</span>\n                      <input name="next_action" maxLength={300} defaultValue={job.next_action ?? ""} aria-label={`Next action for ${job.title} at ${job.company}`} placeholder="e.g. Send a follow-up email" />\n                    </label>\n                    <label className="profile-field">\n                      <span>Follow-up date (optional)</span>\n                      <input name="follow_up_on" type="date" defaultValue={job.follow_up_on ?? ""} aria-label={`Follow-up date for ${job.title} at ${job.company}`} />\n                    </label>\n                    <div className="profile-form-footer">\n                      <span>Planning only — no messages or reminders are sent automatically.</span>\n                      <button className="secondary-button" type="submit">Save follow-up plan</button>\n                    </div>\n                  </form>\n                  <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
+                  <form action={updateTrackedJobFollowUp} className="application-follow-up-form">
+                    <input type="hidden" name="job_id" value={job.id} />
+                    <label className="profile-field">
+                      <span>Next action</span>
+                      <input name="next_action" maxLength={300} defaultValue={job.next_action ?? ""} aria-label={`Next action for ${job.title} at ${job.company}`} placeholder="e.g. Send a follow-up email" />
+                    </label>
+                    <label className="profile-field">
+                      <span>Follow-up date (optional)</span>
+                      <input name="follow_up_on" type="date" defaultValue={job.follow_up_on ?? ""} aria-label={`Follow-up date for ${job.title} at ${job.company}`} />
+                    </label>
+                    <div className="profile-form-footer">
+                      <span>Planning only — no messages or reminders are sent automatically.</span>
+                      <button className="secondary-button" type="submit">Save follow-up plan</button>
+                    </div>
+                  </form>
+                  <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
                   {history.length ? (
                     <ol className="tracked-job-history" aria-label="Application status history">
                       {history.slice(0, 5).map((event) => (
