@@ -25,7 +25,7 @@ function displayValue(value: unknown) {
 }
 
 function normalizeGoal(value: string) {
-  return value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+  return value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
 
 function csv(value: unknown) {
