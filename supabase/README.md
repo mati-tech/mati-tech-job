@@ -8,17 +8,20 @@
 | `20261218181143_revoke_profile_trigger_function_execute.sql` | — | Revokes EXECUTE on trigger-only functions from `public`, `anon`, `authenticated`. |
 | `20261218181219_drop_redundant_profile_facts_index.sql` | — | Drops an index covered by `(user_id, fact_key)`. |
 | `20261219025707_tracked_jobs.sql` | `tracked_jobs` | Owner-only CRUD. Unique `(user_id, lower(trim(original_url)))`. `user_id` not updatable. Statuses: `saved, applied, interviewing, offer, rejected, withdrawn`. |
-| `20261220160000_tracked_job_follow_up.sql` | `tracked_jobs` | Adds owner-scoped `next_action` and optional `follow_up_on`; follow-up date requires a non-empty action. Column grants retain existing tracker/discovery access. |
 | `20261219040000_discovered_jobs.sql` *(PR #16)* | `job_sources`, `employer_boards`, `discovered_jobs` | Registry tables are service-role only. `discovered_jobs` is `select` for authenticated users, limited to rows that are published, redistributable, active and unexpired. Check constraints make it impossible to enable a source or board without approval fields. |
+| `20261219050000_discovery_tracker_link.sql` | `tracked_jobs` | Adds the nullable link from a saved tracker record to its discovered listing, preserving user ownership. |
+| `20261219070000_private_cv_storage.sql` | `cv_documents`, private `cv-documents` bucket | Owner-scoped metadata and private Storage access; browser writes are restricted to the authenticated owner path. |
+| `20261219080000_tracked_job_events.sql` | `tracked_job_events`, status-change trigger | Append-only, owner-scoped application status history; status events are created by the database trigger. |
+| `20261220160000_tracked_job_follow_up.sql` | `tracked_jobs` | Adds owner-scoped `next_action` and optional `follow_up_on`; follow-up date requires a non-empty action. Column grants retain existing tracker/discovery access. |
 
 ## Applied state
 
-| Environment | Applied versions |
-|---|---|
-| Hosted dev `mati-tech-job-dev` (Frankfurt, ref `bfiolhsfzjsknxixvunm`) | `20261218181131`, `20261218181143`, `20261218181219`, `20261219025707` |
-| Production | none (no production project) |
+| Environment | Applied versions | Pending |
+|---|---|---|
+| Hosted dev `mati-tech-job-dev` (Frankfurt, ref `bfiolhsfzjsknxixvunm`) | `20261218181131`, `20261218181143`, `20261218181219`, `20261219025707`, `20261219040000`, `20261219050000`, `20261219070000`, `20261219080000` | `20261220160000` (T-18 follow-up fields) |
+| Production | none (no production project) | All migrations |
 
-`20261219040000` is **not** applied anywhere hosted. Update this table whenever a migration is applied, and do so only after owner approval.
+The hosted dev migration ledger was checked on 2026-12-20. The T-18 migration `20261220160000` is **not applied** there. The current tracker page selects `next_action` and `follow_up_on`, so do not deploy or rely on that UI against the hosted dev database until the owner approves and applies the migration. Re-check the ledger after applying and update this table only after verification.
 
 ## Writing a migration
 

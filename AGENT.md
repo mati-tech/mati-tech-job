@@ -342,11 +342,18 @@ Status values:
 - Do not send email, notifications or calendar invites automatically; this is a planning aid only.
 - Add pgTAP coverage for persistence, validation, anonymous denial and tenant isolation, plus Playwright save/reload coverage.
 
-### T-19 — Application overview and attention queue · `In progress`
+### T-19 — Application overview and attention queue · `Done (PR #42 merged; CI + DB passed on PR head)`
 - Summarise overdue follow-ups, follow-ups due in the next seven calendar days and active applications missing a next action.
 - Link every queue item directly to its tracked application; exclude terminal statuses from active queues.
 - Keep date classification deterministic using ISO calendar dates and test overdue/today/seven-day boundaries.
 - Do not send notifications or contact employers; overview is a read-only planning surface.
+
+### T-20 — Supabase migration readiness and deployment preflight · `In progress`
+- Reconcile the repository migration sequence with the hosted development project's recorded migration ledger; distinguish applied, pending and production-not-configured states.
+- Identify schema-dependent application features that must not be deployed before their migrations are applied.
+- Document owner-approved migration procedure and post-migration verification (ledger, columns, RLS, grants and Supabase issues).
+- Do not apply hosted migrations or change hosted Auth settings without explicit owner approval.
+- **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.

@@ -33,6 +33,7 @@
 | DATA-004 | Low | Discovery | Greenhouse 404 previously returned `[]`, making a mistyped board token look like an empty employer board. | Fixed by PR #23; provider 404s raise board errors and mocked pytest/CI passed. | T-07 |
 | SEC-001 | Medium | Discovery | Greenhouse `content` is HTML. `discovered_jobs.description` stores it raw. The Discover page strips tags and renders the remaining text as React text, never HTML. T-15 adds a malicious-description browser fixture and verifies no script/image elements are rendered. | T-15 Playwright test passes against local Supabase and `next start`. | T-04, T-15 |
 | SEC-002 | Low | Auth | The Supabase security advisor reports that leaked-password protection is disabled on `mati-tech-job-dev`. | Enabled, or accepted by the owner (feature may require a paid plan) | owner |
+| OPS-003 | High | DB / deployment | The hosted dev migration ledger ends at `20261219080000`, while the repository includes T-18 migration `20261220160000`. The current tracker page selects `next_action` and `follow_up_on`, which are absent until that migration is applied. | Owner-approved migration applied and verified; hosted migration ledger, columns, RLS and grants match the repository before deploying schema-dependent tracker code | T-20 |
 | OPS-001 | Low | Hosting | The FastAPI Render service serves only `/health`, while the discovery worker runs as a CLI. A free-tier service sleeps and consumes free hours for no product value. | Owner decides: keep, repurpose or suspend | owner |
 | OPS-002 | Medium | Discovery | Discovery migrations are applied to the hosted dev database, but the employer-board registry is empty and no scheduler is active, so no live listings are ingested. | First boards are reviewed and explicitly approved; scheduled ingestion is implemented and remains disabled until activation is authorized | T-05, T-06 |
 | AUD-002 | High | Compliance | Each job source needs documented terms, permitted use, attribution, retention and rate limits before it is enabled. `catalog.py` records candidates only. | Every enabled `job_sources` row has `terms_url`, a review decision and a reviewer | T-06 |
@@ -77,7 +78,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Status history retained (append-only events; PR #25, pgTAP and CI passed).
 - [x] Per-job private preparation notes can be edited and reloaded (T-17 Playwright E2E).
 - [x] Per-job next actions and optional follow-up dates persist, validate and remain owner-only (T-18 pgTAP + Playwright).
-- [ ] Application overview correctly groups overdue, upcoming and missing-next-action jobs and links to each application (T-19 unit + Playwright E2E).
+- [x] Application overview correctly groups overdue, upcoming and missing-next-action jobs and links to each application (T-19 unit + Playwright E2E, PR #42).
 
 ### Discovery
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
