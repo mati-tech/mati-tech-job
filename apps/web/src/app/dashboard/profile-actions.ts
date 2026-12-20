@@ -91,18 +91,34 @@ export async function savePreferences(formData: FormData) {
     redirect("/dashboard?error=preferences");
   }
 
-  const { error } = await supabase.from("user_preferences").upsert(
-    {
-      user_id: userId,
-      target_roles: targetRoles,
-      preferred_countries: preferredCountries,
-      work_modes: workModes,
-      seniority_levels: seniorityLevels,
-      employment_types: employmentTypes,
-      preferred_languages: preferredLanguages,
-    },
-    { onConflict: "user_id" },
-  );
+  const preferences = {
+    target_roles: targetRoles,
+    preferred_countries: preferredCountries,
+    work_modes: workModes,
+    seniority_levels: seniorityLevels,
+    employment_types: employmentTypes,
+    preferred_languages: preferredLanguages,
+  };
+
+  // user_id is intentionally immutable after insert. Avoid upsert because
+  // PostgREST's conflict-update path can attempt to update that protected
+  // column even though the user owns the row.
+  const { data: existing, error: lookupError } = await supabase
+    .from("user_preferences")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (lookupError) redirect("/dashboard?error=preferences");
+
+  const { error } = existing
+    ? await supabase
+        .from("user_preferences")
+        .update(preferences)
+        .eq("user_id", userId)
+    : await supabase
+        .from("user_preferences")
+        .insert({ user_id: userId, ...preferences });
 
   if (error) redirect("/dashboard?error=preferences");
   revalidatePath("/dashboard");
