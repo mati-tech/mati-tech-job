@@ -357,6 +357,15 @@ Status values:
 - Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
 - **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
 
+### T-24 — Evidence-backed role CV foundation · `Next`
+- Audit the Academy's current role catalogue and the user's public project repositories; store a traceable role-to-evidence inventory.
+- Separate project evidence, user-confirmed work history, education, and Academy course completion. Never infer authorship, course completion, qualifications, seniority, or measurable outcomes from repository/course presence.
+- Map the 76 role paths to evidence coverage; do not generate unsupported or near-duplicate CV variants just to reach a target count.
+- First implementation slice: establish a typed evidence model and role-family mapping that can be reviewed before CV drafting. Keep originals immutable and require user review before saving generated variants.
+- Daily job discovery remains gated on source/board permission review and owner activation. No applications or employer messages may be submitted without per-action user approval.
+- Initial audit: `docs/cv-evidence-inventory.md` (77 Academy paths total: 76 roles + Start in tech; initial project evidence checked).
+- **Accept:** every proposed CV claim is traceable to user-confirmed facts or checked project artefacts; unsupported role paths are explicitly marked; tests cover evidence provenance and prevent unverified claims.
+
 ### Open owner decisions
 - PR #37 review: keep open for revision; integrate its curated role suggestions into PR #39's `target_skill` workflow before considering merge.
 - Close superseded draft PRs #6 and #11.
