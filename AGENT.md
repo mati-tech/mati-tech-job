@@ -26,14 +26,14 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 |---|---|---|
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
-| Profile, career facts, preferences and guided completeness checklist | 🟡 checklist implementation in T-13 branch; not yet merged | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
+| Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
 | Manual job tracker and status history | ✅ on `main` (PRs #10 and #25); append-only events, owner-only reads and set-once `applied_at`. Dev migrations applied. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migrations `20261219025707`, `20261219080000` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
-| CV storage | 🟡 implementation, UUIDv4 validation, two-user browser lifecycle tests and authenticated JSON account export merged (PRs #24, #29, #30, #32). Account-wide Storage cleanup, retention policy, malware scanning and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
+| CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup (PRs #24, #29, #30, #32, #35). Retention policy, malware scanning, backup/restore and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs, lint and browser tests | ✅ merged to `main` (PRs #21, #28, #30); web ESLint/unit/typecheck/build, API Ruff/pytest, local-Supabase Playwright and DB migration/RLS workflows pass. | `apps/web/package-lock.json`, `apps/web/tests/e2e/app.spec.ts`, `.github/workflows/ci.yml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
@@ -299,12 +299,21 @@ Status values:
 ### T-12 — AI drafting and application materials · `Later (owner approval: provider, cost, privacy)`
 - A provider adapter interface with typed outputs. Every generated claim links to a profile fact, and the user reviews before saving.
 
-### T-13 — Guided profile onboarding · `In progress`
+### T-13 — Guided profile onboarding · `Done (PR #34 merged)`
 - Add an accessible profile-completeness checklist to the signed-in workspace.
 - Show actionable links to headline/summary, job preferences and career facts; calculate completion only from user-entered values.
 - Do not infer qualifications, eligibility or work authorization; the checklist is guidance, not an employability score.
 - Add Playwright coverage for empty and partially completed states.
-- **Accept:** checklist updates from saved profile data, links to the relevant form sections, and browser tests pass.
+- **Accept:** checklist updates from saved profile data, links to the relevant form sections, and browser tests pass in CI.
+
+### T-14 — Account deletion and Storage cleanup · `In progress`
+- Require a signed-in user, exact typed confirmation and password reauthentication before deletion.
+- Enumerate the account's private CV bucket objects through the Storage API, remove in batches, verify no files remain, then revoke refresh sessions and delete the Auth user so relational rows cascade.
+- Fail closed if enumeration, removal or verification fails; never delete `storage.objects` rows directly with SQL.
+- Browser E2E uses synthetic CV files and verifies wrong-password rejection, Storage cleanup and Auth-user deletion.
+- Scope currently covers the app's only Storage bucket (`cv-documents`); any future user-owned bucket must be added to this cleanup workflow before use.
+- **Residual:** Supabase access JWTs remain valid until their expiry after session revocation. Confirm JWT lifetime and test deletion in local Supabase before release.
+- **Accept:** CI proves cleanup-before-delete, fail-closed behavior and two-user ownership; production rollout remains gated by retention, malware scanning, backup and secret verification.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.

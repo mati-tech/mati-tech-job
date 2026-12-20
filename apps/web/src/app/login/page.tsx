@@ -31,8 +31,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
 
         <div className="auth-forms">
-          {params.error && <p className="auth-alert error" role="alert">{params.error}</p>}
-          {params.message && <p className="auth-alert success" role="status">{params.message}</p>}
+          {params.error === "account-delete" ? <p className="auth-alert error" role="alert">Account deletion could not be completed. Your account may still exist; sign in and retry, or contact support.</p> : null}
+          {params.message === "account-deleted" ? <p className="auth-alert success" role="status">Your account and private CV files have been deleted.</p> : null}
+          {params.error && params.error !== "account-delete" ? <p className="auth-alert error" role="alert">{params.error}</p> : null}
+          {params.message && params.message !== "account-deleted" ? <p className="auth-alert success" role="status">{params.message}</p> : null}
 
           <section className="auth-card">
             <div className="auth-card-heading">

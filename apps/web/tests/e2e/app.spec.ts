@@ -248,3 +248,66 @@ test("CV library uploads, downloads, deletes and isolates private documents", as
   await owner.close();
   await other.close();
 });
+
+
+test("account deletion reauthenticates and removes private CV files before deleting the user", async ({ page }) => {
+  const account = accounts[1];
+  const fileName = "E2E-Account-Deletion.pdf";
+  const pdfBytes = Buffer.from([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0x20, 0x45, 0x32, 0x45, 0x0a, 0x25, 0x25, 0x45, 0x4f, 0x46, 0x0a]);
+
+  await signIn(page, account.email);
+  await page.goto("/dashboard/cv");
+  await page.getByLabel("CV file").setInputFiles({
+    name: fileName,
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await page.getByRole("button", { name: "Upload CV" }).click();
+  await expect(page).toHaveURL(/saved=upload/);
+
+  const { data: storedBefore } = await admin.storage.from("cv-documents").list(account.id, {
+    limit: 100,
+    offset: 0,
+  });
+  expect(storedBefore?.some((entry) => entry.id === null)).toBeTruthy();
+
+  await page.goto("/dashboard");
+  await page.getByLabel("Current password").fill(`${password}-wrong`);
+  await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
+  await page.getByRole("button", { name: "Permanently delete account" }).click();
+  await expect(page).toHaveURL(/accountError=reauth/);
+  await expect(page.locator(".profile-alert.error[role=\"alert\"]")).toContainText("Your account is unchanged.");
+
+  const nestedOrphanPath = `${account.id}/unexpected/level-one/level-two/level-three/orphan.pdf`;
+  const { error: orphanUploadError } = await admin.storage.from("cv-documents").upload(
+    nestedOrphanPath,
+    pdfBytes,
+    { contentType: "application/pdf", upsert: false },
+  );
+  expect(orphanUploadError).toBeNull();
+
+  await page.getByLabel("Current password").fill(password);
+  await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
+  await page.getByRole("button", { name: "Permanently delete account" }).click();
+  await expect(page).toHaveURL(/accountError=cleanup/);
+  await expect(page.locator(".profile-alert.error[role=\"alert\"]")).toContainText("Your account was not deleted");
+  const accountAfterCleanupFailure = await admin.auth.admin.getUserById(account.id);
+  expect(accountAfterCleanupFailure.data.user?.id).toBe(account.id);
+
+  const { error: orphanRemoveError } = await admin.storage.from("cv-documents").remove([nestedOrphanPath]);
+  expect(orphanRemoveError).toBeNull();
+
+  await page.getByLabel("Current password").fill(password);
+  await page.getByLabel("Type DELETE MY ACCOUNT to confirm").fill("DELETE MY ACCOUNT");
+  await page.getByRole("button", { name: "Permanently delete account" }).click();
+  await expect(page).toHaveURL(/account-deleted/);
+  await expect(page.getByRole("status")).toContainText("Your account and private CV files have been deleted.");
+
+  const { data: storedAfter } = await admin.storage.from("cv-documents").list(account.id, {
+    limit: 100,
+    offset: 0,
+  });
+  expect(storedAfter ?? []).toHaveLength(0);
+  const deletedAccount = await admin.auth.admin.getUserById(account.id);
+  expect(deletedAccount.error).toBeTruthy();
+});

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
+import { deleteAccount } from "./account-actions";
 import {
   addProfileFact,
   deleteProfileFact,
@@ -11,7 +12,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ saved?: string; error?: string }>;
+type SearchParams = Promise<{ saved?: string; error?: string; accountError?: string }>;
 
 function displayValue(value: unknown) {
   if (typeof value === "string") return value;
@@ -133,6 +134,13 @@ export default async function DashboardPage({
     preferences: "Your preferences could not be saved. Please try again.",
     fact: "The fact could not be saved or deleted. Check the fields and try again.",
   };
+  const accountErrorMessages: Record<string, string> = {
+    confirmation: "Type DELETE MY ACCOUNT exactly to confirm.",
+    reauth: "Your password could not be verified. Your account is unchanged.",
+    configuration: "Account deletion is temporarily unavailable. Contact support.",
+    cleanup: "We could not verify removal of every private CV file. Your account was not deleted; please retry.",
+    signout: "We could not revoke all account sessions. Your account was not deleted; please retry.",
+  };
 
   return (
     <main className="account-page profile-page">
@@ -165,6 +173,9 @@ export default async function DashboardPage({
         ) : null}
         {params.error && errorMessages[params.error] ? (
           <p className="profile-alert error" role="alert">{errorMessages[params.error]}</p>
+        ) : null}
+        {params.accountError && accountErrorMessages[params.accountError] ? (
+          <p className="profile-alert error" role="alert">{accountErrorMessages[params.accountError]}</p>
         ) : null}
         {profileResult.error || preferencesResult.error || factsResult.error ? (
           <p className="profile-alert error" role="alert">Some profile information could not be loaded. Refresh the page to try again.</p>
@@ -348,6 +359,33 @@ export default async function DashboardPage({
               </div>
             )}
           </div>
+        </section>
+
+        <section className="profile-section account-danger-zone" aria-labelledby="delete-account-title">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">ACCOUNT CONTROL</div>
+              <h2 id="delete-account-title">Delete your account</h2>
+              <p>This permanently deletes your profile, preferences, career facts, tracked jobs, application history, CV metadata and private CV files. This cannot be undone.</p>
+            </div>
+          </div>
+          <p className="account-delete-export">
+            Before continuing, <Link href="/api/account/export">export your account data</Link> and download any original CV files you want to keep from the <Link href="/dashboard/cv">CV library</Link>.
+          </p>
+          <form action={deleteAccount} className="account-delete-form">
+            <label className="profile-field">
+              <span>Current password</span>
+              <input name="password" type="password" autoComplete="current-password" minLength={10} maxLength={128} required />
+            </label>
+            <label className="profile-field">
+              <span>Type DELETE MY ACCOUNT to confirm</span>
+              <input name="confirmation" autoComplete="off" required />
+            </label>
+            <div className="profile-form-footer">
+              <span>We verify your password, remove and verify private CV files, revoke refresh sessions, then delete the account.</span>
+              <button className="danger-button" type="submit">Permanently delete account</button>
+            </div>
+          </form>
         </section>
 
         <footer className="profile-footer">

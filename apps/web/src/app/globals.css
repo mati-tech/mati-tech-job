@@ -371,3 +371,23 @@ h3 { margin: 0; font-size: 13px; font-weight: 650; }
   .profile-completeness { padding: 18px 15px; }
   .profile-checklist { grid-template-columns: 1fr; }
 }
+
+
+/* Destructive account controls */
+.account-danger-zone { margin-top: 28px; border-color: rgba(248,113,113,.38); background: linear-gradient(145deg, #241a28, #171827); }
+.account-danger-zone .profile-section-heading h2 { color: #fecaca; }
+.account-danger-zone .profile-section-heading p { max-width: 680px; color: #c29a9f; line-height: 1.7; }
+.account-delete-export { color: #9aa8c2; font-size: 11px; line-height: 1.7; }
+.account-delete-export a { color: #c4b5fd; }
+.account-delete-form { display: grid; gap: 16px; margin-top: 18px; }
+.account-delete-form .profile-form-footer { align-items: center; }
+.account-delete-form .profile-form-footer > span { max-width: 460px; }
+.danger-button { min-height: 40px; border: 1px solid #f87171; border-radius: 8px; background: #7f1d1d; color: #fff1f2; padding: 10px 14px; font-size: 11px; font-weight: 700; }
+.danger-button:hover { background: #991b1b; }
+.light .account-danger-zone { background: #fffafa; border-color: #fecaca; }
+.light .account-danger-zone .profile-section-heading h2 { color: #991b1b; }
+.light .account-danger-zone .profile-section-heading p { color: #7f5558; }
+@media (max-width: 640px) {
+  .account-delete-form .profile-form-footer { align-items: stretch; }
+  .account-delete-form .danger-button { width: 100%; }
+}
