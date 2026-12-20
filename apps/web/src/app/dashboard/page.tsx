@@ -81,6 +81,45 @@ export default async function DashboardPage({
     preferred_languages?: string[] | null;
   };
   const facts = factsResult.data ?? [];
+  const checklist = [
+    {
+      label: "Add a professional headline",
+      complete: Boolean(profile.headline?.trim()),
+      href: "#profile-details",
+      detail: "Describe your current or target role.",
+    },
+    {
+      label: "Write a career summary",
+      complete: Boolean(profile.summary?.trim()),
+      href: "#profile-details",
+      detail: "Summarise experience and strengths accurately.",
+    },
+    {
+      label: "Choose target roles",
+      complete: Boolean(preferences.target_roles?.length),
+      href: "#job-preferences",
+      detail: "Tell matching which roles you want.",
+    },
+    {
+      label: "Set preferred countries",
+      complete: Boolean(preferences.preferred_countries?.length),
+      href: "#job-preferences",
+      detail: "Add the markets you want to search.",
+    },
+    {
+      label: "Choose work modes",
+      complete: Boolean(preferences.work_modes?.length),
+      href: "#job-preferences",
+      detail: "Select remote, hybrid or on-site.",
+    },
+    {
+      label: "Add a career fact",
+      complete: facts.length > 0,
+      href: "#career-facts",
+      detail: "Add a skill, qualification or experience fact.",
+    },
+  ];
+  const completedItems = checklist.filter((item) => item.complete).length;
 
   const savedMessages: Record<string, string> = {
     profile: "Your profile details were saved.",
@@ -131,7 +170,42 @@ export default async function DashboardPage({
           <p className="profile-alert error" role="alert">Some profile information could not be loaded. Refresh the page to try again.</p>
         ) : null}
 
-        <section className="profile-section">
+        {!profileResult.error && !preferencesResult.error && !factsResult.error ? (
+          <section className="profile-completeness" aria-labelledby="profile-completeness-title">
+            <div className="profile-completeness-heading">
+              <div>
+                <div className="eyebrow">YOUR NEXT STEPS</div>
+                <h2 id="profile-completeness-title">Profile completeness</h2>
+                <p>Complete these basics to give job matching more useful information. You can update them any time.</p>
+              </div>
+              <strong>{completedItems} / {checklist.length}</strong>
+            </div>
+            <div
+              className="profile-completeness-track"
+              role="progressbar"
+              aria-label="Profile completeness"
+              aria-valuemin={0}
+              aria-valuemax={checklist.length}
+              aria-valuenow={completedItems}
+            >
+              <span style={{ width: `${(completedItems / checklist.length) * 100}%` }} />
+            </div>
+            <ul className="profile-checklist">
+              {checklist.map((item) => (
+                <li key={item.label} className={item.complete ? "is-complete" : ""}>
+                  <span className="profile-check-icon" aria-hidden="true">{item.complete ? "✓" : "○"}</span>
+                  <div>
+                    <a href={item.href}>{item.label}</a>
+                    <small>{item.detail}</small>
+                  </div>
+                  <span className="profile-check-state">{item.complete ? "Added" : "To do"}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <section className="profile-section" id="profile-details">
           <div className="profile-section-heading">
             <div>
               <div className="eyebrow">01 / ABOUT YOU</div>
