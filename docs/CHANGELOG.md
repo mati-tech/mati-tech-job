@@ -4,7 +4,6 @@ One line per merged PR, newest first: date · PR · merge commit · summary · v
 
 | Date | PR | Merge commit | Summary | Verification |
 |---|---:|---|---|---|
-| 2026-12-20 | #50 | pending | Recorded owner-approved T-18 development migration, verified RLS/grants, documented migration-ledger timestamp mismatch and PR #37 compatibility recommendation | Pending PR checks |
 | 2026-12-20 | #49 | `27bcf7f` | Added disabled-by-default scheduled discovery workflow; no source/board/secret activation | CI `50641355852` and DB `50641355847` green |
 | 2026-12-20 | #48 | `e82ce06` | Recorded T-23 closeout and PR #47 documentation reconciliation | Docs-only PR |
 | 2026-12-20 | #47 | `11501e1` | Reconciled all 11 repository Markdown files, corrected stale feature/privacy/operations claims and normalized the merged-PR changelog | Relative Markdown links checked; no broken links; docs-only PR, no successful CI run claimed |
