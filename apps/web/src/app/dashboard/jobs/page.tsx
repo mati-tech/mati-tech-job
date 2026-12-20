@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
+import { getApplicationOverview } from "@/lib/application-overview";
 import { addTrackedJob, deleteTrackedJob, updateTrackedJobFollowUp, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +63,8 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     return matchesQuery && (!selectedStatus || job.status === selectedStatus);
   });
   const counts = Object.fromEntries(STATUSES.map((status) => [status, jobs.filter((job) => job.status === status).length]));
+  const today = new Date().toISOString().slice(0, 10);
+  const overview = getApplicationOverview(jobs, today);
   const savedMessages: Record<string, string> = {
     added: "Job saved to your tracker.",
     updated: "Application status updated.",
@@ -115,6 +118,30 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
           <div><strong>{counts.offer}</strong><span>Offers</span></div>
         </section>
 
+        <section className="application-overview" aria-label="Application overview">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">YOUR NEXT STEPS</div>
+              <h2>Application overview</h2>
+              <p>Keep active applications moving. Follow-up dates are shown in your local planning workflow; nothing is sent automatically.</p>
+            </div>
+          </div>
+          <div className="application-overview-grid">
+            <section className="application-overview-panel" aria-labelledby="overdue-heading">
+              <div className="application-overview-panel-heading"><h3 id="overdue-heading">Overdue follow-ups</h3><strong>{overview.overdue.length}</strong></div>
+              {overview.overdue.length ? <ul>{overview.overdue.slice(0, 5).map((job) => <li key={job.id}><Link href={`#tracked-job-${job.id}`}>{job.title} — {job.company}</Link><span>Due {dateLabel(job.follow_up_on!)}</span></li>)}</ul> : <p className="application-overview-empty">No overdue follow-ups.</p>}
+            </section>
+            <section className="application-overview-panel" aria-labelledby="due-soon-heading">
+              <div className="application-overview-panel-heading"><h3 id="due-soon-heading">Due in the next 7 days</h3><strong>{overview.dueSoon.length}</strong></div>
+              {overview.dueSoon.length ? <ul>{overview.dueSoon.slice(0, 5).map((job) => <li key={job.id}><Link href={`#tracked-job-${job.id}`}>{job.title} — {job.company}</Link><span>Due {dateLabel(job.follow_up_on!)}</span></li>)}</ul> : <p className="application-overview-empty">No upcoming follow-ups in the next 7 days.</p>}
+            </section>
+            <section className="application-overview-panel" aria-labelledby="next-action-heading">
+              <div className="application-overview-panel-heading"><h3 id="next-action-heading">Missing a next action</h3><strong>{overview.missingNextAction.length}</strong></div>
+              {overview.missingNextAction.length ? <ul>{overview.missingNextAction.slice(0, 5).map((job) => <li key={job.id}><Link href={`#tracked-job-${job.id}`}>{job.title} — {job.company}</Link><span>{STATUS_LABELS[job.status] ?? job.status}</span></li>)}</ul> : <p className="application-overview-empty">Every active application has a next action.</p>}
+            </section>
+          </div>
+        </section>
+
         <section className="profile-section jobs-add-section">
           <div className="profile-section-heading">
             <div>
@@ -154,7 +181,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
             {filteredJobs.length ? filteredJobs.map((job) => {
               const history = eventsByJob.get(job.id) ?? [];
               return (
-              <article className="tracked-job-card" key={job.id}>
+              <article className="tracked-job-card" id={`tracked-job-${job.id}`} key={job.id}>
                 <div className="tracked-job-main">
                   <div className="tracked-job-title-row">
                     <h3>{job.title}</h3>
