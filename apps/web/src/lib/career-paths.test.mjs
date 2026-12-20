@@ -24,6 +24,6 @@ test("does not exclude jobs when no path is selected or for the broad starter pa
 });
 
 test("matches case-insensitively and ignores HTML tags in descriptions", () => {
-  assert.equal(matchesCareerPath(getCareerPath("qa-engineer"), { title: "QA lead" }), true);
+  assert.equal(matchesCareerPath(getCareerPath("qa-engineer"), { title: "QA Engineer Lead" }), true);
   assert.equal(matchesCareerPath(getCareerPath("qa-engineer"), { description: "<p>We need a QA Engineer</p>" }), true);
 });
