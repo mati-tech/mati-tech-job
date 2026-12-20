@@ -721,7 +721,7 @@ export function matchesCareerPath(
   const searchable = [job.title ?? "", job.description ?? ""]
     .join(" ")
     .replace(/<[^>]*>/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .toLocaleLowerCase();
   const terms = [...path.roles, path.title]
     .map((term) => term.trim().toLocaleLowerCase())
