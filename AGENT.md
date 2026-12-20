@@ -316,12 +316,23 @@ Status values:
 - **Residual:** Supabase access JWTs remain valid until their expiry after session revocation. Confirm JWT lifetime and test deletion in local Supabase before release.
 - **Accept:** CI proves cleanup-before-delete, fail-closed behavior and synthetic-file deletion; CI run `50617708304` and DB run `50617708343` passed. Production rollout remains gated by retention, malware scanning, backup, JWT expiry and secret verification.
 
-### T-15 — Responsive discovery and untrusted-description browser checks · `In progress`
+### T-15 — Responsive discovery and untrusted-description browser checks · `Done (PR #38 merged; CI + DB green)`
 - Seed an isolated synthetic listing with HTML/script payload in local Supabase E2E only.
 - Verify Discover renders the description as text (no executable script or image element) and fits 360px mobile and 768px tablet viewports.
 - Verify the profile page has no horizontal overflow at 360px.
 - Clean up the synthetic listing and source in a `finally` block; never touch hosted data.
-- **Accept:** browser E2E passes on the final PR head and test fixtures are removed even when assertions fail.
+- **Accept:** browser E2E passes on the final PR head and test fixtures are removed even when assertions fail. CI `50619716696` and DB `50619716663` passed.
+
+### T-16 — User-controlled career skill goals · `In progress (PR #39; verification pending)`
+- User-authored private target skills stored as existing `profile_facts` rows (`fact_key = target_skill`); no schema migration.
+- Exact normalized comparison only against explicitly labelled skill facts. Absence is a manual review prompt, never a verdict that a user lacks a skill.
+- Unit and browser coverage; no AI provider or external data sharing.
+
+### T-17 — Application preparation notes · `In progress`
+- Add editable, private notes per tracked job for evidence against requirements, examples, employer questions and points to clarify.
+- Keep content user-written and capped at 4,000 characters; update only owner-scoped tracked-job rows.
+- Add Playwright coverage for saving and reloading notes; no new schema, provider or external sharing.
+- **Accept:** web/API/DB workflows pass; E2E confirms notes persist and remain owner-scoped.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
