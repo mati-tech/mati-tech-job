@@ -25,7 +25,7 @@ test("keeps the general Start in tech path outside role-family coverage", () => 
 });
 
 test("initial repository evidence is limited to audited linked-account repositories", () => {
-  assert.equal(INITIAL_PROJECT_EVIDENCE.length, 11);
+  assert.equal(INITIAL_PROJECT_EVIDENCE.length, 13);
   assert.ok(INITIAL_PROJECT_EVIDENCE.every((item) => item.sourceReference.startsWith("github:mati-tech/")));
   assert.ok(INITIAL_PROJECT_EVIDENCE.every((item) => !item.sourceReference.includes("matiasdsalerno")));
   assert.ok(INITIAL_PROJECT_EVIDENCE.every((item) => item.reviewStatus === "pending_confirmation"));
