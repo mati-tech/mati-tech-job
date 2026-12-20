@@ -43,6 +43,7 @@
 | ID | Closed | Resolution |
 |---|---|---|
 | DATA-002 Application status history | 2026-12-19 | PR #25 added append-only `tracked_job_events`, owner-only reads, trigger-recorded status changes and set-once `applied_at`; pgTAP/CI passed and the dev migration was applied. |
+| UX-017 Private application preparation notes | 2026-12-20 | T-17 adds owner-scoped editing of per-job preparation notes and Playwright coverage for persistence; prompts users to record their own evidence and questions without generated claims. |
 |---|---|---|
 | AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |
 | DEV-001 Reproducible web installs | 2026-12-19 | PR #21 commits `package-lock.json`; CI and Render build use `npm ci`; CI green. |
@@ -68,8 +69,9 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 
 ### Tracker
 - [x] Owner-only CRUD; `user_id` not updatable; invalid status rejected; duplicate URL rejected (pgTAP).
-- [ ] Add / duplicate / filter / status / delete verified in a browser (T-11; Playwright implementation in progress).
+- [x] Add / duplicate / filter / status / delete verified in a browser (Playwright E2E, CI green on PR #38).
 - [x] Status history retained (append-only events; PR #25, pgTAP and CI passed).
+- [x] Per-job private preparation notes can be edited and reloaded (T-17 Playwright E2E).
 
 ### Discovery
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
