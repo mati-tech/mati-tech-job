@@ -29,12 +29,13 @@ JOB = DiscoveredJob(
 
 
 class FakeRepository:
-    def __init__(self) -> None:
+    def __init__(self, boards: list[FetchableBoard] | None = None) -> None:
+        self.boards = [BOARD] if boards is None else boards
         self.upserts: list[tuple[str, list[DiscoveredJob], datetime]] = []
         self.stale_calls: list[tuple[str, datetime]] = []
 
     async def list_fetchable_boards(self) -> list[FetchableBoard]:
-        return [BOARD]
+        return self.boards
 
     async def upsert_jobs(self, *, board, jobs, now) -> int:
         self.upserts.append((board.id, jobs, now))
@@ -86,3 +87,18 @@ def test_stale_cutoff_must_be_positive() -> None:
         assert "at least one" in str(exc)
     else:
         raise AssertionError("Expected invalid stale threshold to fail")
+
+
+
+def test_empty_registry_fails_instead_of_reporting_successful_empty_run() -> None:
+    repository = FakeRepository(boards=[])
+
+    try:
+        asyncio.run(run_discovery_once(repository, now=NOW))
+    except RuntimeError as exc:
+        assert "No approved employer boards are configured" in str(exc)
+    else:
+        raise AssertionError("Expected an empty registry to fail clearly")
+
+    assert repository.upserts == []
+    assert repository.stale_calls == []
