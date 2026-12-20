@@ -8,6 +8,7 @@
 | `20261218181143_revoke_profile_trigger_function_execute.sql` | — | Revokes EXECUTE on trigger-only functions from `public`, `anon`, `authenticated`. |
 | `20261218181219_drop_redundant_profile_facts_index.sql` | — | Drops an index covered by `(user_id, fact_key)`. |
 | `20261219025707_tracked_jobs.sql` | `tracked_jobs` | Owner-only CRUD. Unique `(user_id, lower(trim(original_url)))`. `user_id` not updatable. Statuses: `saved, applied, interviewing, offer, rejected, withdrawn`. |
+| `20261220160000_tracked_job_follow_up.sql` | `tracked_jobs` | Adds owner-scoped `next_action` and optional `follow_up_on`; follow-up date requires a non-empty action. Column grants retain existing tracker/discovery access. |
 | `20261219040000_discovered_jobs.sql` *(PR #16)* | `job_sources`, `employer_boards`, `discovered_jobs` | Registry tables are service-role only. `discovered_jobs` is `select` for authenticated users, limited to rows that are published, redistributable, active and unexpired. Check constraints make it impossible to enable a source or board without approval fields. |
 
 ## Applied state
@@ -42,6 +43,7 @@ supabase test db      # runs supabase/tests/*.sql
 
 - `profile_rls.test.sql` (36 assertions): profile/fact/preference/tracker isolation, owner updates, cross-user write denial, verification-status protection, invalid work mode/status, duplicate URL, signup trigger, anon denial.
 - `discovered_jobs_rls.test.sql` (PR #16, 8 assertions): source-ID uniqueness, visibility rules, registry privacy, browser write denial, anon denial.
+- `tracked_job_follow_up_rls.test.sql` (T-18, 9 assertions): follow-up persistence, length/date constraints, owner isolation and anonymous denial.
 
 Each file declares `select plan(N);`. Keep `N` equal to the real assertion count.
 
