@@ -243,3 +243,32 @@ def test_review_report_shows_sources_without_employer_boards() -> None:
 
     assert report[0]["status"] == "source only"
     assert "no employer board is registered for this source" in report[0]["blockers"]
+
+
+
+def test_registry_review_records_are_read_only() -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.url.path.endswith("/job_sources"):
+            return httpx.Response(200, json=[{"id": "source-123", "provider": "greenhouse"}])
+        if request.url.path.endswith("/employer_boards"):
+            return httpx.Response(200, json=[])
+        return httpx.Response(404)
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    registry = RegistryClient(
+        supabase_url="https://project.supabase.co",
+        service_role_key="test-service-role-key",
+        client=http,
+    )
+    try:
+        sources, boards = registry.review_records()
+    finally:
+        registry.close()
+        http.close()
+
+    assert sources[0]["provider"] == "greenhouse"
+    assert boards == []
+    assert [request.method for request in requests] == ["GET", "GET"]
