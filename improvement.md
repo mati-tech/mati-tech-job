@@ -24,44 +24,35 @@
 
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
-| P3-SCHEMA-001 | High | DB / auth | pgTAP covers two-user isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Cascade and backfill pgTAP cases pass in CI; HTTP signup covered by E2E | T-02, T-11 |
-| QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle, export/deletion, discovery safety/responsiveness and tenant isolation (PRs #28, #30, #35, #38). | Core browser suite passes against local Supabase and `next start`; retain failure traces and screenshots. Remaining broad accessibility coverage is tracked separately. | T-11, T-15 |
-
-| DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking params (`utm_*`) are not stripped, so the same job can be saved twice. | URL normalisation documented and tested (strip `utm_*`, keep path case), or the risk is accepted | — |
-
-
-
-| SEC-001 | Medium | Discovery | Greenhouse `content` is HTML. `discovered_jobs.description` stores it raw. The Discover page strips tags and renders the remaining text as React text, never HTML. PR #38 adds a malicious-description browser fixture and verifies no script/image elements are rendered. | T-15 Playwright test passes against local Supabase and `next start`. | T-04, T-15 |
-| SEC-002 | Low | Auth | The Supabase security advisor reports that leaked-password protection is disabled on `mati-tech-job-dev`. | Enabled, or accepted by the owner (feature may require a paid plan) | owner |
-| OPS-003 | High | DB / deployment | The hosted dev migration ledger ends at `20261219080000`, while the repository includes T-18 migration `20261220160000`. The columns remain absent; PR #45 adds a legacy-query fallback and hides follow-up planning/overview until the schema is ready. | Owner-approved migration applied and verified; hosted migration ledger, columns, RLS and grants match the repository before deploying schema-dependent tracker code | T-20 |
-| OPS-001 | Low | Hosting | The FastAPI Render service serves only `/health`, while the discovery worker runs as a CLI. A free-tier service sleeps and consumes free hours for no product value. | Owner decides: keep, repurpose or suspend | owner |
-| OPS-002 | Medium | Discovery | Discovery migrations are applied to the hosted dev database, but the employer-board registry is empty and no scheduler is active, so no live listings are ingested. | First boards are reviewed and explicitly approved; scheduled ingestion is implemented and remains disabled until activation is authorized | T-05, T-06 |
-| AUD-002 | High | Compliance | Each job source needs documented terms, permitted use, attribution, retention and rate limits before it is enabled. `catalog.py` records candidates only. | Every enabled `job_sources` row has `terms_url`, a review decision and a reviewer | T-06 |
-| AUD-003 | High | Privacy | CV library, UUIDv4 validation, two-user browser tests, authenticated JSON export and password-confirmed account deletion with verified cleanup of the `cv-documents` bucket are merged (PRs #24, #29, #30, #32, #35; CI `50617708304`, DB `50617708343` green). Retention, malware scanning, backup window and Render service-role secret configuration remain unverified. Access JWTs remain valid until expiry after refresh-session revocation. | Define retention; document JWT lifetime; verify secret configuration without exposing values and confirm backup/restore settings before production CV release | T-09 follow-ups |
+| P3-SCHEMA-001 | High | DB / auth | pgTAP covers tenant isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. **Not covered:** public HTTP signup/session lifecycle. | Public signup, confirmation, session expiry and sign-out are covered by isolated E2E. | T-02, T-11 |
+| QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle, export/deletion, discovery safety/responsiveness and tenant isolation (PRs #28, #30, #35, #38). | Retain CI traces/screenshots and expand broad keyboard/screen-reader accessibility coverage. | T-11, T-15 |
+| DATA-001 | Low | Tracker | `tracked_jobs` deduplicates on `lower(trim(original_url))`. Lowercasing the path can merge distinct URLs on case-sensitive hosts, and tracking parameters are not stripped, so the same job may be saved twice. | URL normalization is documented and tested (strip tracking parameters, preserve path case), or the risk is explicitly accepted. | — |
+| SEC-002 | Low | Auth | Supabase security advisor reports leaked-password protection disabled on `mati-tech-job-dev`. | Enabled, or explicitly accepted by the owner (feature may require a paid plan). | owner |
+| OPS-003 | High | DB / deployment | Hosted dev migration ledger ends at `20261219080000`, while repository includes T-18 migration `20261220160000`. PR #45 adds a legacy-query fallback and hides follow-up planning/overview until the columns exist. | Owner-approved migration applied and verified; hosted ledger, columns, RLS and grants match the repository. | T-18 / owner |
+| OPS-001 | Low | Hosting | FastAPI Render service serves only `/health`, while discovery worker runs as a CLI. The free-tier service sleeps and consumes free hours for no product value. | Owner decides whether to keep, repurpose or suspend it. | owner |
+| OPS-002 | Medium | Discovery | Discovery migrations are applied to hosted dev, but employer-board registry is empty and no scheduler is active; no live listings are ingested. | First boards are reviewed and explicitly approved; scheduled ingestion is implemented and remains disabled until activation is authorized. | T-05, T-06 |
+| AUD-002 | High | Compliance | Each job source needs documented terms, permitted use, attribution, retention and rate limits before it is enabled. `catalog.py` records candidates only. | Every enabled `job_sources` row has terms, a review decision and a reviewer. | T-06 |
+| AUD-003 | High | Privacy | CV library, UUIDv4 validation, two-user browser tests, authenticated JSON export and password-confirmed account deletion with verified cleanup of the `cv-documents` bucket are merged (PRs #24, #29, #30, #32, #35). Retention, malware scanning, backup window and Render service-role secret configuration remain unverified. Access JWTs remain valid until expiry after refresh-session revocation. | Define retention; document JWT lifetime; verify secret configuration without exposing values and confirm backup/restore settings before production CV release. | T-09 follow-ups |
 
 ## 3. Closed findings
 
 | ID | Closed | Resolution |
 |---|---|---|
-| PROC-001 | 2026-12-20 | PR #16 consolidated the discovery implementations; superseded PRs #6 and #11 were closed. Contributor guidance now requires checking open PRs before starting work. |
+| PROC-001 | 2026-12-20 | PR #16 consolidated the discovery implementations; superseded PRs #6 and #11 were closed. Contributor guidance requires checking open PRs before starting work. |
 | DATA-003 | 2026-12-19 | PR #23 maps Lever `on-site` to the database `onsite` enum; mocked provider tests and CI passed. |
 | DATA-004 | 2026-12-19 | PR #23 reports Greenhouse/Lever 404s as board errors rather than successful empty scans; mocked provider tests and CI passed. |
 | SEC-001 | 2026-12-20 | PR #38 verifies untrusted listing HTML is rendered as inert text in Playwright against local Supabase. |
-| IMP-011 User-controlled skill goals | 2026-12-20 | T-16 adds private, user-authored target skills and exact comparisons only against explicitly labelled skill facts; absence is shown as a manual review prompt, not a skill-gap verdict. |
-
-| ID | Closed | Resolution |
-|---|---|---|
-| DATA-002 Application status history | 2026-12-19 | PR #25 added append-only `tracked_job_events`, owner-only reads, trigger-recorded status changes and set-once `applied_at`; pgTAP/CI passed and the dev migration was applied. |
-| UX-017 Private application preparation notes | 2026-12-20 | T-17 adds owner-scoped editing of per-job preparation notes and Playwright coverage for persistence; prompts users to record their own evidence and questions without generated claims. |
-|---|---|---|
-| AUD-001 Repository inventory | 2026-12-19 | Full tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |
-| DEV-001 Reproducible web installs | 2026-12-19 | PR #21 commits `package-lock.json`; CI and Render build use `npm ci`; CI green. |
-| UX-001 Fabricated public vacancies | 2026-12-19 | PR #20 replaces sample jobs and invented match scores with an honest product landing page; CI green. |
-| P3 web build failure (PR #2) | 2026-12-18 | Fixed before merge; PR #2 CI run `50371337269` green. |
+| IMP-011 | 2026-12-20 | T-16 adds private, user-authored target-skill goals and exact comparisons only against explicitly labelled skill facts; non-matches prompt manual review, not a skill-gap verdict. |
+| DATA-002 | 2026-12-19 | PR #25 added append-only `tracked_job_events`, owner-only reads, trigger-recorded status changes and set-once `applied_at`; pgTAP/CI passed and the dev migration was applied. |
+| UX-017 | 2026-12-20 | T-17 adds owner-scoped editing of per-job preparation notes and Playwright persistence coverage; notes remain user-authored and private. |
+| AUD-001 | 2026-12-19 | Full repository tree inspected; stack, commands and layout documented in `AGENT.md` §3–§4. |
+| DEV-001 | 2026-12-19 | PR #21 commits `package-lock.json`; CI and Render build use `npm ci`; CI green. |
+| UX-001 | 2026-12-19 | PR #20 replaces sample jobs and invented match scores with an honest product landing page; CI green. |
+| P3 web build failure | 2026-12-18 | Fixed before merge; PR #2 CI run `50371337269` green. |
 | Public EXECUTE on signup trigger function | 2026-12-18 | Revoked in migration `20261218181143`; security advisor clean. |
-| Redundant `profile_facts_user_id_idx` | 2026-12-18 | Dropped in `20261218181219`. |
-| Malformed pgTAP dollar-quotes (PR #10) | 2026-12-19 | Fixed with `$q$…$q$`; DB CI runs `50434300641`, `50434302079` green. |
-| Auth callback redirected to the internal Render origin | 2026-12-19 | PR #9 uses `NEXT_PUBLIC_SITE_URL`; owner confirmed login works. |
+| Redundant `profile_facts_user_id_idx` | 2026-12-18 | Dropped in migration `20261218181219`. |
+| Malformed pgTAP dollar-quotes | 2026-12-19 | Fixed with `$q$…$q$`; DB CI runs `50434300641`, `50434302079` green. |
+| Auth callback redirected to internal Render origin | 2026-12-19 | PR #9 uses `NEXT_PUBLIC_SITE_URL`; owner confirmed login works. |
 
 ## 4. Test checklists
 
