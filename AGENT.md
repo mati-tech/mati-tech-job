@@ -26,7 +26,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 |---|---|---|
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
-| Profile, career facts, preferences (DB + UI) | ✅ on `main` | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
+| Profile, career facts, preferences and guided completeness checklist | 🟡 checklist implementation in T-13 branch; not yet merged | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
 | Manual job tracker and status history | ✅ on `main` (PRs #10 and #25); append-only events, owner-only reads and set-once `applied_at`. Dev migrations applied. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migrations `20261219025707`, `20261219080000` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
@@ -298,6 +298,13 @@ Status values:
 
 ### T-12 — AI drafting and application materials · `Later (owner approval: provider, cost, privacy)`
 - A provider adapter interface with typed outputs. Every generated claim links to a profile fact, and the user reviews before saving.
+
+### T-13 — Guided profile onboarding · `In progress`
+- Add an accessible profile-completeness checklist to the signed-in workspace.
+- Show actionable links to headline/summary, job preferences and career facts; calculate completion only from user-entered values.
+- Do not infer qualifications, eligibility or work authorization; the checklist is guidance, not an employability score.
+- Add Playwright coverage for empty and partially completed states.
+- **Accept:** checklist updates from saved profile data, links to the relevant form sections, and browser tests pass.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
