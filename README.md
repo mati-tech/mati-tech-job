@@ -19,6 +19,31 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. The GitHub Actions discovery workflow is present but its job is gated off unless an owner explicitly sets `JOB_DISCOVERY_ENABLED=true` and configures repository secrets; no source or board is enabled. There is no production deployment. Render auto-deploys from `main`; no manual deployment is part of the workflow.
 
+## Career profiles, role-specific CVs and daily discovery
+
+The intended next product journey is to turn a user's verified career history into a reusable evidence profile, map that evidence to relevant role families, maintain truthful role-specific CV versions, and surface suitable vacancies from approved sources.
+
+### Career-path and CV workflow
+
+- Use the [Mati-Tech Academy](https://github.com/mati-tech/mati-tech-academy) curriculum as a **role and skill taxonomy**: it can help organize target paths and identify relevant skills or learning topics.
+- Treat Academy course availability, course content, and a user's personal completion as three different things. A course appearing in the Academy is **not** evidence that a user completed it or has the skill.
+- Build a source-backed career profile from information the user explicitly supplies: employment, projects, education, credentials, languages, skills, and course completions. Preserve provenance and distinguish verified, user-entered, and unknown facts.
+- Generate role-specific CV drafts only from that evidence. Never invent employers, dates, responsibilities, outcomes, technologies, certificates, language levels, or eligibility. Flag missing evidence instead of filling gaps.
+- Organize CVs by role family and version, keep the original document unchanged, and let the user review and edit every draft before saving it as a CV.
+- The number of role variants must follow the actual, useful role families supported by the evidence. Do not pad the library with near-duplicate CVs merely to hit a target count.
+
+### Daily job discovery
+
+- The target experience is a daily refresh of relevant opportunities, with source, original employer link, freshness, location/work mode, and an explainable match breakdown.
+- Discovery must use only official APIs, licensed feeds, or employer ATS endpoints whose access and reuse have been reviewed. Public visibility alone is not permission to ingest or republish a listing.
+- Keep unknown requirements unknown. Do not infer work authorization, sponsorship, language level, salary, or seniority when the listing or profile does not establish them.
+- Daily discovery may run automatically only after the owner has reviewed and enabled the relevant sources/boards and explicitly enabled the schedule. It must remain safe to pause.
+- Job discovery and CV drafting do not authorize an application. **Every employer application submission and employer communication requires the user's explicit approval for that specific action.**
+
+### Implementation boundary
+
+The CV library, profile foundation, discovery connectors, ingestion worker, Discover UI, and baseline matching exist. However, the employer-board registry is currently empty, the scheduled GitHub Actions workflow is disabled by default, and AI-assisted CV tailoring/application materials are not implemented. This README describes the intended workflow, not a claim that those features are already live. See [AGENT.md](AGENT.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified implementation state and release gates.
+
 ## Stack
 
 | Layer | Technology |
