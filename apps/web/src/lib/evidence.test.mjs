@@ -34,7 +34,8 @@ test("maps checked repository evidence to candidate role families without claimi
 });
 
 test("does not allow pending or declined evidence to support a CV claim", () => {
-  const pending = INITIAL_PROJECT_EVIDENCE[0]!;
+  const pending = INITIAL_PROJECT_EVIDENCE[0];
+  assert.ok(pending);
   assert.equal(canUseEvidenceForCvClaim(pending), false);
   assert.equal(
     canUseEvidenceForCvClaim({ ...pending, reviewStatus: "declined", contributionConfirmed: true }),
@@ -43,9 +44,11 @@ test("does not allow pending or declined evidence to support a CV claim", () => 
 });
 
 test("allows a checked artefact only after the user confirms their contribution", () => {
+  const pending = INITIAL_PROJECT_EVIDENCE[0];
+  assert.ok(pending);
   const confirmed = {
-    ...INITIAL_PROJECT_EVIDENCE[0]!,
-    reviewStatus: "confirmed" as const,
+    ...pending,
+    reviewStatus: "confirmed",
     contributionConfirmed: true,
   };
   assert.equal(canUseEvidenceForCvClaim(confirmed), true);
