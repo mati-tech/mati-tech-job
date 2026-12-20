@@ -126,7 +126,7 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await page.getByLabel("Skill goal").fill("typescript");
   await page.getByRole("button", { name: "Add skill goal" }).click();
   await expect(page.getByText("Already listed in your skill facts")).toBeVisible();
-  await page.getByLabel("Skill goal").fill("Kubernetes");
+  await page.getByRole("textbox", { name: "Skill goal" }).fill("Kubernetes");
   await page.getByRole("button", { name: "Add skill goal" }).click();
   await expect(page.getByText("Not yet listed in your skill facts — review manually")).toBeVisible();
 
