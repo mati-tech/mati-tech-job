@@ -4,6 +4,8 @@ One line per merged PR, newest first: `date · PR · merge commit · summary · 
 Detailed agent activity logs from 2026-12-18/19 were removed from `AGENT.md`, `improvement.md` and the READMEs in the `docs/agent-ready-docs` change. Read them in Git history at commit `20ecfce`.
 
 | Date | PR | Commit | Summary | Verification |
+| 2026-12-20 | #35 | `26aabe9` | Password-confirmed account deletion with fail-closed, verified cleanup of private CV Storage objects | CI `50617708304`, DB `50617708343` green |
+| 2026-12-20 | #34 | `cc67434` | Six-step profile completeness checklist with accessible progress and section links | CI `50616316748`, DB `50616316764` green |
 |---|---|---|---|---|
 | 2026-12-20 | #35 | `26aabe9` | Password-confirmed account deletion; paginated recursive private CV Storage cleanup, fail-closed verification, global refresh-session revocation and Auth-user deletion | CI `50617708304`, DB `50617708343` green; synthetic CV deletion + fail-closed Playwright test |
 | 2026-12-20 | #34 | `cc67434` | Guided profile completeness checklist with accessible progress and actionable profile-section links | CI and DB run `50616316748` / `50616316764` green |
