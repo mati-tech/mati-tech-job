@@ -2,11 +2,11 @@
 
 > **Status:** approved product and UX baseline (2026-12-18). This file describes the *target*. What is actually built is listed in `AGENT.md` §2, and the build order is in `AGENT.md` §8. Read the section relevant to your task; you do not need the whole file.
 
-### Implementation status by journey (2026-12-19)
+### Implementation status by journey (2026-12-20)
 
 | Journey | Built | Missing / in progress |
 |---|---|---|
-| A — Onboarding | Sign-up/sign-in, profile, preferences and career facts | Guided flow, completeness checklist |
+| A — Onboarding | Sign-up/sign-in, profile, preferences and career facts | Guided flow; profile completeness checklist is in progress (T-13) |
 | B — Daily discovery | Greenhouse/Lever connectors, shared storage, one-shot worker, Discover UI, source attribution/freshness, tracker save and explainable baseline matching with unknown-aware reasons (PRs #16, #22, #26) | Registry is empty; reviewed source/board activation and scheduled ingestion are not live. |
 | C — CV library | Private CV upload/library, owner-scoped access and short-lived downloads merged in PR #24; dev migration applied | Verify web service-role configuration; account-wide Storage cleanup, export, retention, malware scanning, preview and AI tailoring |
 | D — Assisted application | — | Everything (T-12) |

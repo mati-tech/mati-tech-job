@@ -344,3 +344,30 @@ h3 { margin: 0; font-size: 13px; font-weight: 650; }
   .jobs-filter-form { grid-template-columns: 1fr; }
   .jobs-filter-form .profile-field:first-child { grid-column: auto; }
 }
+
+
+/* Guided profile completeness checklist */
+.profile-completeness { margin: 20px 0 28px; padding: 22px 24px; border: 1px solid rgba(167,139,250,.28); border-radius: 13px; background: #151d31; }
+.profile-completeness-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.profile-completeness-heading h2 { margin: 7px 0 5px; font-size: 19px; }
+.profile-completeness-heading p { max-width: 590px; margin: 0; color: #8492ac; font-size: 11px; line-height: 1.6; }
+.profile-completeness-heading > strong { flex: 0 0 auto; color: #c4b5fd; font-size: 18px; font-variant-numeric: tabular-nums; }
+.profile-completeness-track { height: 7px; overflow: hidden; margin: 18px 0 13px; border-radius: 8px; background: #29334a; }
+.profile-completeness-track > span { display: block; height: 100%; border-radius: inherit; background: #a78bfa; transition: width .2s ease; }
+.profile-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+.profile-checklist li { display: flex; align-items: flex-start; gap: 9px; min-width: 0; padding: 10px 0; border-top: 1px solid rgba(159,177,211,.12); }
+.profile-check-icon { flex: 0 0 18px; color: #a78bfa; font-size: 14px; }
+.profile-checklist li.is-complete .profile-check-icon { color: #79d9a7; }
+.profile-checklist li > div { display: grid; gap: 3px; min-width: 0; }
+.profile-checklist a { color: #e3e9f7; font-size: 11px; font-weight: 650; text-decoration: none; }
+.profile-checklist a:hover { text-decoration: underline; }
+.profile-checklist small { color: #8190aa; font-size: 10px; line-height: 1.4; }
+.profile-check-state { margin-left: auto; color: #8794ae; font-size: 9px; white-space: nowrap; }
+.profile-checklist li.is-complete .profile-check-state { color: #79d9a7; }
+.light .profile-completeness { background: #fff; }
+.light .profile-completeness-heading p, .light .profile-checklist small { color: #6f7b92; }
+.light .profile-checklist a { color: #28334d; }
+@media (max-width: 640px) {
+  .profile-completeness { padding: 18px 15px; }
+  .profile-checklist { grid-template-columns: 1fr; }
+}
