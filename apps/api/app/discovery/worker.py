@@ -28,7 +28,9 @@ class DiscoveryRepository(Protocol):
         self, *, board: FetchableBoard, jobs: list[DiscoveredJob], now: datetime
     ) -> int: ...
 
-    async def mark_aged_listings_stale(self, *, board_id: str, older_than: datetime) -> None: ...
+    async def mark_aged_listings_stale(
+        self, *, board_id: str, older_than: datetime
+    ) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -64,6 +66,10 @@ async def run_discovery_once(
         raise ValueError("now must be timezone-aware")
 
     boards = await repository.list_fetchable_boards()
+    if not boards:
+        raise RuntimeError(
+            "No approved employer boards are configured; discovery did not run"
+        )
     scans: list[BoardScanResult] = []
     for board in boards:
         try:
