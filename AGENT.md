@@ -32,7 +32,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker now fails clearly rather than reporting a successful zero-board run (T-25 pending PR). | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
-| Academy career-path filtering | 🟡 implemented in PR #59; 77-path catalogue and Discover filter are awaiting final CI and merge. | `src/lib/career-paths.ts`, `src/app/dashboard/discover/page.tsx` |
+| Academy career-path filtering | ✅ merged in PR #59; all 77 Academy paths are available as a Discover filter. Final-head web, API, browser E2E and DB/RLS CI passed. Catalogue is a code mirror and must be refreshed when Academy `paths.json` changes. | `src/lib/career-paths.ts`, `src/app/dashboard/discover/page.tsx` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
 | CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Owner-approved retention rule is documented: keep CVs until user-initiated deletion, with no automatic expiry. Malware scanning is tracked as in progress but intentionally deferred while the platform remains personal-use only; it is required before other users can upload CVs or public rollout. Backup/restore, access-token expiry review and Render service-role secret verification remain open release checks. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
@@ -40,9 +40,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #55 contains a separate documentation-only CV evidence inventory; PR #56 covers the discovery empty-registry guard. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #55 contains a separate documentation-only CV evidence inventory; PR #56 covers the discovery empty-registry guard. Re-check GitHub before starting new work. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
-**Recent merged work:** PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
+**Recent merged work:** PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete; the T-18 migration is applied to hosted development only, with migration-history reconciliation still open.
 
@@ -353,7 +353,7 @@ Status values:
 - Do not apply hosted migrations or change hosted Auth settings without explicit owner approval.
 - **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task. PR #45 also keeps the tracker usable while the hosted schema is behind.
 
-### T-26 — Academy career-path discovery · `In progress (PR #59)`
+### T-26 — Academy career-path discovery · `Done (PR #59 merged; CI + DB green)`
 - Mirror all 77 career paths from `mati-tech/mati-tech-academy/curriculum/paths.json` as a typed discovery catalogue.
 - Add a career-path filter to Discover alongside keyword, work-mode and sort filters; match selected path terms against listing titles and plain-text descriptions.
 - Keep the broad `Start in tech` path non-restrictive and do not infer candidate qualifications from a selected path.
