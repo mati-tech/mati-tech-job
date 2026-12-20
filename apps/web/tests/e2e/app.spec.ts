@@ -126,7 +126,8 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(page.getByRole("heading", { name: "Backend Engineer" })).toBeVisible();
   await page.getByRole("button", { name: "Add skill goal: API design" }).click();
   await expect(page).toHaveURL(/saved=fact/);
-  await expect(page.getByText("API design", { exact: true })).toBeVisible();
+  await expect(page.getByText("API design", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("On your learning plan").first()).toBeVisible();
 
   await expect(page.getByRole("link", { name: "Export data" })).toBeVisible();
   const exportResponse = await page.request.get("/api/account/export");
