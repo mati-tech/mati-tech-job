@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { scoreJobMatch } from "./matching.ts";
+import { getCareerSkillSuggestions } from "./career-guidance.ts";
 
 test("returns unknown and no score when preferences or job facts are missing", () => {
   const result = scoreJobMatch({}, {});
@@ -54,4 +55,17 @@ test("does not guess seniority when the title has no explicit preference term", 
   );
   assert.equal(result.score, null);
   assert.equal(result.components.find((item) => item.key === "seniority")?.status, "unknown");
+});
+
+
+test("career guidance only returns curated skill areas for user-selected target roles", () => {
+  const suggestions = getCareerSkillSuggestions(["Backend Engineer", "Platform Engineer", "backend engineer", "Unmapped Specialist"]);
+  assert.equal(suggestions.length, 2);
+  assert.deepEqual(suggestions[0].areas.slice(0, 2), ["API design", "Database design"]);
+  assert.ok(suggestions[1].areas.includes("Observability"));
+});
+
+test("career guidance does not invent a roadmap when no supported target role is selected", () => {
+  assert.deepEqual(getCareerSkillSuggestions([]), []);
+  assert.deepEqual(getCareerSkillSuggestions(["Unmapped Specialist"]), []);
 });
