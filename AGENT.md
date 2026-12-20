@@ -323,7 +323,7 @@ Status values:
 - Clean up the synthetic listing and source in a `finally` block; never touch hosted data.
 - **Accept:** browser E2E passes on the final PR head and test fixtures are removed even when assertions fail. CI `50619716696` and DB `50619716663` passed.
 
-### T-16 — User-controlled career skill goals · `In progress`
+### T-16 — User-controlled career skill goals · `Done (PR #39 merged; CI + DB green)`
 - Let users add private target-skill goals without a new database table or migration, using existing owner-scoped `profile_facts` rows with `fact_key = target_skill`.
 - Compare goals only against facts explicitly labelled `skill`, `skills` or `technical_skill`; use exact normalized text matching, not fuzzy inference.
 - Clearly label a non-match as “not yet listed in your skill facts”, never as a missing qualification or ability verdict.
