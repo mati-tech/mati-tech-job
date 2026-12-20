@@ -27,7 +27,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
-| Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40 and #41); includes append-only status history, private preparation notes and owner-scoped next-action/follow-up planning. **Hosted dev schema is behind:** T-18 migration `20261220160000` remains unapplied pending owner approval, so the deployed tracker may fail when selecting the new follow-up columns. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration `20261220160000`; see OPS-003 and `supabase/README.md` |
+| Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40, #41 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and a compatibility fallback when the hosted schema lacks the T-18 columns. Existing tracked jobs remain accessible; follow-up planning is hidden until the migration is applied. Hosted dev schema still awaits owner approval. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration `20261220160000`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
@@ -36,7 +36,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Retention policy, malware scanning, backup/restore, access-token expiry review and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs, lint and browser tests | ✅ merged to `main` (PRs #21, #28, #30); web ESLint/unit/typecheck/build, API Ruff/pytest, local-Supabase Playwright and DB migration/RLS workflows pass. | `apps/web/package-lock.json`, `apps/web/tests/e2e/app.spec.ts`, `.github/workflows/ci.yml` |
-| Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment is live on commit `e40c902`; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
+| Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment is live on commit `7afd858`; PR #45 compatibility fix is deployed; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
 **Open PRs you must know about.** Check the GitHub PR list before starting so you don't duplicate work.
@@ -44,7 +44,8 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | PR | Status | Action |
 |---|---|---|
 | #5 Private CV storage (draft, 2026-12-18) | Stale and based on pre-discovery main | Superseded by merged PR #24; close after confirming no unique work remains |
-| #41–#43 | Merged to `main` | T-18 follow-up plans, T-19 application overview and T-20 hosted migration readiness documentation. Hosted T-18 migration remains owner-approval gated. |
+| #41–#45 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs and PR #45 tracker schema compatibility. Hosted T-18 migration remains owner-approval gated. |
+| #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: hosted dev schema is awaiting owner-approved T-18 migration; live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete.
 
