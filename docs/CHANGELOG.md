@@ -5,6 +5,7 @@ Detailed agent activity logs from 2026-12-18/19 were removed from `AGENT.md`, `i
 
 | Date | PR | Commit | Summary | Verification |
 |---|---|---|---|---|
+| 2026-12-20 | #32 | `a128a78` | Authenticated, owner-scoped paginated JSON export for account profile, career facts, preferences, tracker, status history and CV metadata | CI `50524188801`, DB `50524188761` green; Playwright export assertion |
 | 2026-12-19 | #27 | `00ec14f` | Safe registry CLI: register sources and boards disabled and review-required; no activation path | CI `50492519208`, DB `50492519182` green |
 | 2026-12-19 | #26 | `eabe705` | Explainable job matching with unknown-aware weighted reasons and Best match sorting | CI `50491760227`, DB `50491760198` green |
 | 2026-12-19 | #22 | `3ce95ed` | Approved shared-job Discover page, source freshness and permission-aware tracker save | CI `50480928090`, DB `50480928099` green |
