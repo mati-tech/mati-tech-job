@@ -20,7 +20,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | ADR-002 | Hybrid applications | Discovery, ranking and drafting may be automated. **Submitting** anything requires explicit per-application approval from the user. Optional auto-submit is far in the future: opt-in, per source, and only where the source's terms allow it. |
 | ADR-003 | Provider-agnostic AI | Any AI call goes through an adapter interface. Deterministic rules (eligibility, permissions, validation) stay outside the LLM. No AI integration exists yet. |
 
-## 2. Current state (verified 2026-12-19; update this table when reality changes)
+## 2. Current state (verified 2026-12-20; update this table when reality changes)
 
 | Area | State | Evidence / where |
 |---|---|---|
@@ -33,7 +33,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
-| CV storage | 🟡 implementation, UUIDv4 validation and two-user browser lifecycle tests merged (PRs #24, #29, #30). Account-wide Storage cleanup, export/retention decisions, malware scanning and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
+| CV storage | 🟡 implementation, UUIDv4 validation, two-user browser lifecycle tests and authenticated JSON account export merged (PRs #24, #29, #30, #32). Account-wide Storage cleanup, retention policy, malware scanning and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs, lint and browser tests | ✅ merged to `main` (PRs #21, #28, #30); web ESLint/unit/typecheck/build, API Ruff/pytest, local-Supabase Playwright and DB migration/RLS workflows pass. | `apps/web/package-lock.json`, `apps/web/tests/e2e/app.spec.ts`, `.github/workflows/ci.yml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
@@ -275,13 +275,14 @@ Status values:
 - Show a compact timeline per job on `/dashboard/jobs`.
 - **Accept:** pgTAP covers the trigger, isolation, and the absence of client insert/update/delete on events.
 
-### T-09 — Private CV storage · `In progress (PRs #24, #29, #30; release gates remain)`
+### T-09 — Private CV storage · `In progress (PRs #24, #29, #30, #32; release gates remain)`
 - Private `cv-documents` bucket (5 MiB, PDF/DOC/DOCX allowlist), owner-scoped object paths and `cv_documents` metadata.
 - Server Actions validate extension, MIME declaration, size and magic bytes, then write through a server-only service-role client; browser roles have read-only metadata and no direct Storage write policies.
 - Unique UUID paths with upsert disabled; owner-checked downloads use 60-second signed URLs.
 - Added two-user/anon pgTAP tests and `docs/personal-data-threat-model.md`.
 - Follow-up hardening validates document IDs as canonical UUIDv4 values at upload-delete and download boundaries.
-- **Not ready to ship:** account deletion must clean up Storage objects; export/retention, malware scanning, browser E2E, hosted migration and Render secret configuration remain gated.
+- PR #32 adds authenticated, owner-scoped, paginated JSON export for profile, preferences, profile facts, tracked jobs, status events and CV metadata. Original CV binaries remain separate downloads from the private library.
+- **Not ready to ship:** account deletion must clean up Storage objects; retention policy, malware scanning, hosted migration and Render secret configuration remain gated.
 
 ### T-10 — Explainable baseline matching · `Done (PR #26 merged)`
 - Deterministic weighted role, work-mode, country and seniority factors; unknown or ambiguous factors are excluded from the denominator.

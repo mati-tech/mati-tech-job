@@ -36,7 +36,7 @@
 | OPS-001 | Low | Hosting | The FastAPI Render service serves only `/health`, while the discovery worker runs as a CLI. A free-tier service sleeps and consumes free hours for no product value. | Owner decides: keep, repurpose or suspend | owner |
 | OPS-002 | Medium | Discovery | Discovery migrations are applied to the hosted dev database, but the employer-board registry is empty and no scheduler is active, so no live listings are ingested. | First boards are reviewed and explicitly approved; scheduled ingestion is implemented and remains disabled until activation is authorized | T-05, T-06 |
 | AUD-002 | High | Compliance | Each job source needs documented terms, permitted use, attribution, retention and rate limits before it is enabled. `catalog.py` records candidates only. | Every enabled `job_sources` row has `terms_url`, a review decision and a reviewer | T-06 |
-| AUD-003 | High | Privacy | CV library implementation, canonical UUIDv4 validation and browser lifecycle/isolation tests are merged (PRs #24, #29, #30). Account deletion does not clean Storage objects; export, retention, malware scanning and backup window remain unimplemented/unverified. Render service details do not expose whether the service-role secret is configured; broader release gates remain open. | Implement and test account-wide Storage cleanup/export, verify secret configuration without exposing values, confirm retention/backup settings and browser isolation before production CV release | T-09 follow-ups |
+| AUD-003 | High | Privacy | CV library, canonical UUIDv4 validation, browser lifecycle/isolation tests and authenticated JSON account export are merged (PRs #24, #29, #30, #32). Account deletion does not clean Storage objects; retention, malware scanning and backup window remain unimplemented/unverified. Render service details do not expose whether the service-role secret is configured; broader release gates remain open. | Implement and test account-wide Storage cleanup, define retention, verify secret configuration without exposing values and confirm backup settings before production CV release | T-09 follow-ups |
 
 ## 3. Closed findings
 
@@ -63,7 +63,8 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Clients cannot set `profile_facts.verification_status` (pgTAP).
 - [x] Deleting an account removes all owned rows (pgTAP; DB CI `50480863876`).
 - [ ] Session expiry and sign-out behave safely in a browser (T-11).
-- [ ] Export and delete of personal data (later).
+- [x] Authenticated JSON export of profile, preferences, career facts, tracker, status history and CV metadata (PR #32; Playwright E2E). Original CV files remain individually downloadable from the private CV library.
+- [ ] Account-wide deletion cleans up Storage objects before deleting Auth user.
 
 ### Tracker
 - [x] Owner-only CRUD; `user_id` not updatable; invalid status rejected; duplicate URL rejected (pgTAP).
@@ -87,7 +88,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Private bucket, owner-scoped paths and read policies; no browser write policies (PR #24 migration + pgTAP).
 - [x] Upload extension/MIME/size/signature checks and 60-second owner-checked signed downloads (PR #24 implementation; follow-up validates canonical UUIDv4 IDs).
 - [ ] Originals never overwritten; every generated claim traceable to a user fact.
-- [ ] Account deletion cleans up Storage objects; export and retention workflow tested.
+- [ ] Account deletion cleans up Storage objects; retention policy documented and tested.
 
 ### Applications (T-12 and later)
 - [ ] Nothing is submitted without explicit per-application approval.
