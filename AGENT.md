@@ -27,7 +27,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
-| Manual job tracker and status history | ✅ on `main` (PRs #10 and #25); append-only events, owner-only reads and set-once `applied_at`. Dev migrations applied. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migrations `20261219025707`, `20261219080000` |
+| Manual job tracker and application workflow | ✅ on `main` (PRs #10, #25 and #40); append-only status history, private preparation notes and owner-scoped next-action/follow-up planning (T-18 PR pending). | `src/app/dashboard/jobs/*`, `tracked_job_events`, migrations `20261219025707`, `20261219080000`, `20261220160000` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
@@ -331,10 +331,16 @@ Status values:
 - Playwright covers adding an explicit skill fact, adding a matching goal and a goal that needs manual review.
 - **Accept:** unit and browser tests cover normalization, exact matches, unrelated facts and review prompts; authenticated profile UI displays goals and review prompts.
 
-### T-17 — Application preparation notes · `In progress (PR #40)`
+### T-17 — Application preparation notes · `Done (PR #40 merged; CI + DB checks running on merge)`
 - Add editable private notes per tracked job for evidence, achievements, employer questions and points to clarify.
 - Keep notes user-authored, owner-scoped and capped at 4,000 characters; no generated claims or external sharing.
-- Browser E2E covers save and reload; no schema migration.
+- Browser E2E covers save and reload; uses the existing `tracked_jobs.notes` column.
+
+### T-18 — Next actions and follow-up planning · `In progress`
+- Let users record one private next action (max 300 characters) and an optional follow-up date for each tracked job.
+- Enforce owner-scoped writes, database length/date dependency constraints and column-level grants; keep the fields user-authored.
+- Do not send email, notifications or calendar invites automatically; this is a planning aid only.
+- Add pgTAP coverage for persistence, validation, anonymous denial and tenant isolation, plus Playwright save/reload coverage.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
