@@ -89,7 +89,6 @@ def test_stale_cutoff_must_be_positive() -> None:
         raise AssertionError("Expected invalid stale threshold to fail")
 
 
-
 def test_empty_registry_fails_instead_of_reporting_successful_empty_run() -> None:
     repository = FakeRepository(boards=[])
 
