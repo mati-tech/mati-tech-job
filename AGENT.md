@@ -44,6 +44,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | PR | Status | Action |
 |---|---|---|
 | #41–#46 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker schema compatibility and PR #46 documentation reconciliation. Hosted T-18 migration remains owner-approval gated. |
+| #47 | Open | T-23 full Markdown documentation reconciliation; routine docs PR, checks pending. |
 | #37 | Open; needs triage | Earlier curated role-to-skill roadmap proposal. PR #39 separately added user-controlled skill goals; assess whether this complementary UI is still wanted and compatible before merging or closing. |
 | #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
 
@@ -190,7 +191,7 @@ Target stack additions **not yet installed** (add them only when a task needs th
    ## DB / deploy notes
    New migration? Needs hosted apply? Needs env vars?
    ## Owner approval needed for
-   - merge / hosted migration / deploy / none
+   - hosted migration, manual Render service changes/deploys, source or schedule activation, hosted Supabase settings, paid spend, or none
    ```
 6. **Docs in the same PR:**
    - Update §2 and the task's status in §8.
