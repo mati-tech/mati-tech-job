@@ -29,10 +29,7 @@ class DiscoveryRepository(Protocol):
     ) -> int: ...
 
     async def mark_aged_listings_stale(
-        self,
-        *,
-        board_id: str,
-        older_than: datetime,
+        self, *, board_id: str, older_than: datetime
     ) -> None: ...
 
 
