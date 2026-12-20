@@ -38,6 +38,8 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
+| QA-002 | 2026-12-20 | PR #59 applies the configured Ruff 0.14.10 formatter to the existing discovery worker; API lint/format/test checks are rerun on the final PR head. |
+|---|---|---|
 | PROC-001 | 2026-12-20 | PR #16 consolidated the discovery implementations; superseded PRs #6 and #11 were closed. Contributor guidance requires checking open PRs before starting work. |
 | DATA-003 | 2026-12-19 | PR #23 maps Lever `on-site` to the database `onsite` enum; mocked provider tests and CI passed. |
 | DATA-004 | 2026-12-19 | PR #23 reports Greenhouse/Lever 404s as board errors rather than successful empty scans; mocked provider tests and CI passed. |
