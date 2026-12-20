@@ -12,7 +12,7 @@ The first T-24 implementation slice adds a typed, reviewable evidence model and 
 
 ## Initial candidate evidence
 
-The initial catalogue mirrors the checked artefacts in [the evidence inventory](cv-evidence-inventory.md): voice-command-parser, bank-transactions, kafka-streams-word-count and restaurants-spring-data. These entries are all pending user confirmation.
+The initial catalogue mirrors the checked artefacts summarized in the CV evidence inventory proposed in PR #55: voice-command-parser, bank-transactions, kafka-streams-word-count and restaurants-spring-data. These entries are all pending user confirmation.
 
 Role-family alignment is deliberately broad and is used only to surface candidate evidence for review. It is not a qualification assessment. A role path with no candidate artefacts is labelled `not_enough_evidence`; a path with unconfirmed artefacts is labelled `needs_user_confirmation`.
 
