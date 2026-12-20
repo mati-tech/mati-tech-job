@@ -29,7 +29,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
 | Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40–#42 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and an application attention overview. The hosted development schema now has the T-18 fields; the planning UI is available there. Hosted ledger version `20261220150736` differs from the original merged migration filename `20261220160000`; see OPS-003 before any future remote migration push. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration file `20261220160000_tracked_job_follow_up.sql`; hosted ledger entry `20261220150736`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
-| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker now fails clearly rather than reporting a successful zero-board run (T-25 pending PR). | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
+| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker now fails clearly rather than reporting a successful zero-board run (T-25 merged in PR #56; merge-commit CI verification pending). | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
@@ -39,9 +39,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #55 contains a separate documentation-only CV evidence inventory; PR #56 covers the discovery empty-registry guard. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #55 contains a separate documentation-only CV evidence inventory. PR #56 is merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
-**Recent merged work:** PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
+**Recent merged work:** PR #56 added a fail-fast guard for an empty discovery registry (DB workflow passed; main CI was still running at last check); #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete; the T-18 migration is applied to hosted development only, with migration-history reconciliation still open.
 
@@ -352,11 +352,11 @@ Status values:
 - Do not apply hosted migrations or change hosted Auth settings without explicit owner approval.
 - **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task. PR #45 also keeps the tracker usable while the hosted schema is behind.
 
-### T-25 — Empty-registry discovery guard · `In progress (PR #56)`
+### T-25 — Empty-registry discovery guard · `Merged (PR #56; main CI verification pending)`
 - Fail the one-shot worker with a clear, actionable error when there are no approved/fetchable employer boards.
 - Do not interpret an empty registry as a successful discovery run; keep the schedule and source activation controls unchanged.
 - Add a regression test proving that no upsert or stale-listing reconciliation occurs when the registry is empty.
-- **Accept:** API pytest and Ruff pass; the worker exits non-zero with a safe message for an empty registry; no source, board, secret, schedule, hosted database or deployment is changed.
+- **Implementation:** merged in PR #56 (`2f5586f`); regression test proves no upsert or stale-listing reconciliation occurs for an empty registry. Database workflow `50659331596` passed on the merge commit. Main CI run `50659331817` was still in progress at last check; do not mark API pytest/Ruff verified until it completes. No source, board, secret, schedule, hosted database or deployment was changed.
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
