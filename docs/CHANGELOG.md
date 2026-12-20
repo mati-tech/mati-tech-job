@@ -4,6 +4,7 @@ One line per merged PR, newest first: date · PR · merge commit · summary · v
 
 | Date | PR | Merge commit | Summary | Verification |
 |---|---:|---|---|---|
+| 2026-12-20 | #56 | `2f5586f` | Added a fail-fast discovery worker guard for an empty approved-board registry | DB workflow `50659331596` passed on merge commit; CI `50659331817` was in progress at last check |
 | 2026-12-20 | #53 | `774dd42` | Added CV upload E2E rejection tests for misleading PDF signatures and oversized files | CI and DB workflows passed on PR head |
 | 2026-12-20 | #52 | `552da28` | Documented CV retention until user-initiated deletion; no automatic expiry | Docs-only PR |
 | 2026-12-20 | #51 | `d1df1ca` | Integrated curated role-to-skill suggestions into the existing `target_skill` workflow | CI and DB checks passed before merge |
