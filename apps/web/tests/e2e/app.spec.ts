@@ -121,6 +121,7 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
 
   await page.getByLabel("Target roles").fill("Backend Engineer");
   await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page).toHaveURL(/saved=preferences/);
   await expect(page.getByRole("status")).toContainText("Your job preferences were saved.");
   await expect(page.getByRole("heading", { name: "Explore skills for your target roles" })).toBeVisible();
   await page.getByRole("button", { name: "Add learning goal: API design" }).click();
