@@ -328,7 +328,8 @@ Status values:
 - Compare goals only against facts explicitly labelled `skill`, `skills` or `technical_skill`; use exact normalized text matching, not fuzzy inference.
 - Clearly label a non-match as “not yet listed in your skill facts”, never as a missing qualification or ability verdict.
 - Keep goals user-authored, deletable and unverified; do not send profile data to an AI provider.
-- **Accept:** unit tests cover normalization, exact matches, unrelated facts and false negatives; authenticated profile UI displays goals and review prompts.
+- Playwright covers adding an explicit skill fact, adding a matching goal and a goal that needs manual review.
+- **Accept:** unit and browser tests cover normalization, exact matches, unrelated facts and review prompts; authenticated profile UI displays goals and review prompts.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
