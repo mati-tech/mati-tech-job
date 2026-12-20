@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 import { deleteAccount } from "./account-actions";
-import { hasSkillEvidence } from "@/lib/career-development";
+import { getCareerSkillSuggestions, hasSkillEvidence } from "@/lib/career-development";
 import {
   addProfileFact,
   deleteProfileFact,
@@ -22,6 +22,10 @@ function displayValue(value: unknown) {
   } catch {
     return "Value unavailable";
   }
+}
+
+function normalizeGoal(value: string) {
+  return value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
 }
 
 function csv(value: unknown) {
@@ -84,6 +88,8 @@ export default async function DashboardPage({
   };
   const facts = factsResult.data ?? [];
   const skillGoals = facts.filter((fact) => fact.fact_key.trim().toLocaleLowerCase() === "target_skill");
+  const careerSuggestions = getCareerSkillSuggestions(preferences.target_roles);
+  const savedGoalValues = new Set(skillGoals.map((goal) => normalizeGoal(displayValue(goal.fact_value))));
   const checklist = [
     {
       label: "Add a professional headline",
@@ -371,6 +377,42 @@ export default async function DashboardPage({
               <p>Set your own skill goals. We compare them only with profile facts you have explicitly labelled as skill, using exact text matches.</p>
             </div>
           </div>
+          {careerSuggestions.length ? (
+            <div className="career-suggestions" aria-label="Suggested skill areas for your target roles">
+              <p className="career-suggestions-intro">
+                Explore these broad topics based on the role titles you selected. They are optional ideas, not job requirements or an assessment of your current ability.
+              </p>
+              <div className="career-suggestions-grid">
+                {careerSuggestions.map((suggestion) => (
+                  <article className="career-suggestion-card" key={suggestion.role}>
+                    <h3>{suggestion.role}</h3>
+                    <ul>
+                      {suggestion.areas.map((area) => {
+                        const alreadyPlanned = savedGoalValues.has(normalizeGoal(area));
+                        return (
+                          <li key={area}>
+                            <span>{area}</span>
+                            {alreadyPlanned ? (
+                              <span className="career-suggestion-saved">On your learning plan</span>
+                            ) : (
+                              <form action={addProfileFact}>
+                                <input type="hidden" name="fact_key" value="target_skill" />
+                                <input type="hidden" name="fact_value" value={area} />
+                                <input type="hidden" name="evidence_source" value={`Curated exploration idea for ${suggestion.role}`} />
+                                <button className="career-suggestion-add" type="submit" aria-label={`Add skill goal: ${area}`}>＋ Add goal</button>
+                              </form>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ) : preferences.target_roles?.length ? (
+            <p className="career-suggestions-intro">No curated guide is available for these role titles yet. You can still add your own skill goals below.</p>
+          ) : null}
           <form action={addProfileFact} className="profile-form">
             <input type="hidden" name="fact_key" value="target_skill" />
             <div className="profile-field-grid">
