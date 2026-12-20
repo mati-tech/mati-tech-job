@@ -323,16 +323,18 @@ Status values:
 - Clean up the synthetic listing and source in a `finally` block; never touch hosted data.
 - **Accept:** browser E2E passes on the final PR head and test fixtures are removed even when assertions fail. CI `50619716696` and DB `50619716663` passed.
 
-### T-16 — User-controlled career skill goals · `In progress (PR #39; verification pending)`
-- User-authored private target skills stored as existing `profile_facts` rows (`fact_key = target_skill`); no schema migration.
-- Exact normalized comparison only against explicitly labelled skill facts. Absence is a manual review prompt, never a verdict that a user lacks a skill.
-- Unit and browser coverage; no AI provider or external data sharing.
+### T-16 — User-controlled career skill goals · `In progress`
+- Let users add private target-skill goals without a new database table or migration, using existing owner-scoped `profile_facts` rows with `fact_key = target_skill`.
+- Compare goals only against facts explicitly labelled `skill`, `skills` or `technical_skill`; use exact normalized text matching, not fuzzy inference.
+- Clearly label a non-match as “not yet listed in your skill facts”, never as a missing qualification or ability verdict.
+- Keep goals user-authored, deletable and unverified; do not send profile data to an AI provider.
+- Playwright covers adding an explicit skill fact, adding a matching goal and a goal that needs manual review.
+- **Accept:** unit and browser tests cover normalization, exact matches, unrelated facts and review prompts; authenticated profile UI displays goals and review prompts.
 
-### T-17 — Application preparation notes · `In progress`
-- Add editable, private notes per tracked job for evidence against requirements, examples, employer questions and points to clarify.
-- Keep content user-written and capped at 4,000 characters; update only owner-scoped tracked-job rows.
-- Add Playwright coverage for saving and reloading notes; no new schema, provider or external sharing.
-- **Accept:** web/API/DB workflows pass; E2E confirms notes persist and remain owner-scoped.
+### T-17 — Application preparation notes · `In progress (PR #40)`
+- Add editable private notes per tracked job for evidence, achievements, employer questions and points to clarify.
+- Keep notes user-authored, owner-scoped and capped at 4,000 characters; no generated claims or external sharing.
+- Browser E2E covers save and reload; no schema migration.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
