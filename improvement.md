@@ -63,7 +63,8 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Clients cannot set `profile_facts.verification_status` (pgTAP).
 - [x] Deleting an account removes all owned rows (pgTAP; DB CI `50480863876`).
 - [ ] Session expiry and sign-out behave safely in a browser (T-11).
-- [ ] Export and delete of personal data (later).
+- [x] Authenticated JSON export of profile, preferences, career facts, tracker, status history and CV metadata (PR #32; Playwright E2E). Original CV files remain individually downloadable from the private CV library.
+- [ ] Account-wide deletion cleans up Storage objects before deleting Auth user.
 
 ### Tracker
 - [x] Owner-only CRUD; `user_id` not updatable; invalid status rejected; duplicate URL rejected (pgTAP).
@@ -87,7 +88,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Private bucket, owner-scoped paths and read policies; no browser write policies (PR #24 migration + pgTAP).
 - [x] Upload extension/MIME/size/signature checks and 60-second owner-checked signed downloads (PR #24 implementation; follow-up validates canonical UUIDv4 IDs).
 - [ ] Originals never overwritten; every generated claim traceable to a user fact.
-- [ ] Account deletion cleans up Storage objects; export and retention workflow tested.
+- [ ] Account deletion cleans up Storage objects; retention policy documented and tested.
 
 ### Applications (T-12 and later)
 - [ ] Nothing is submitted without explicit per-application approval.
