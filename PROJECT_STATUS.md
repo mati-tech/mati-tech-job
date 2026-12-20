@@ -8,7 +8,15 @@
 
 ## Overall progress
 
-The repository's existing estimate is **approximately 80% of the agreed foundation and core application-management journey implemented**. This is not 80% of a finished product and does not mean production-ready. Live job ingestion, application assistance, and several privacy/security/operations release gates remain incomplete.
+<pre>
+PROJECT FOUNDATION & CORE APPLICATION JOURNEY
+
+████████░░  80% complete
+</pre>
+
+**Estimated completion: 80%**
+
+This is the existing repository estimate for the agreed foundation and core application-management journey—not a measured percentage of every possible product feature, and not a production-readiness score. The remaining 20% includes unfinished core product capabilities and release gates. Live job ingestion, application assistance, and several privacy/security/operations checks remain incomplete. Update this estimate when the agreed scope or evidence changes.
 
 ## Delivered
 
