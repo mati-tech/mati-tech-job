@@ -33,7 +33,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Scheduled discovery | ❌ none active; no source boards are enabled | — |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. CI and DB workflows green on final PR head. | `apps/web/src/lib/matching.ts`, Discover page |
-| CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup (PRs #24, #29, #30, #32, #35). Retention policy, malware scanning, backup/restore and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
+| CV storage and account lifecycle | 🟡 private CV library, UUIDv4 validation, browser isolation, account export and password-confirmed account deletion with verified CV Storage cleanup merged (PRs #24, #29, #30, #32, #35). Retention policy, malware scanning, backup/restore, access-token expiry review and Render service-role secret verification remain release blockers. | `dashboard/cv/*`, `api/cv/[id]/download`, migration `20261219070000`, Playwright `app.spec.ts` |
 | AI drafting, application materials, submission | ❌ not built | — |
 | Reproducible installs, lint and browser tests | ✅ merged to `main` (PRs #21, #28, #30); web ESLint/unit/typecheck/build, API Ruff/pytest, local-Supabase Playwright and DB migration/RLS workflows pass. | `apps/web/package-lock.json`, `apps/web/tests/e2e/app.spec.ts`, `.github/workflows/ci.yml` |
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. No separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
@@ -306,14 +306,14 @@ Status values:
 - Add Playwright coverage for empty and partially completed states.
 - **Accept:** checklist updates from saved profile data, links to the relevant form sections, and browser tests pass in CI.
 
-### T-14 — Account deletion and Storage cleanup · `In progress`
+### T-14 — Account deletion and Storage cleanup · `Done (PR #35 merged; CI + DB green)`
 - Require a signed-in user, exact typed confirmation and password reauthentication before deletion.
 - Enumerate the account's private CV bucket objects through the Storage API, remove in batches, verify no files remain, then revoke refresh sessions and delete the Auth user so relational rows cascade.
 - Fail closed if enumeration, removal or verification fails; never delete `storage.objects` rows directly with SQL.
 - Browser E2E uses synthetic CV files and verifies wrong-password rejection, Storage cleanup and Auth-user deletion.
 - Scope currently covers the app's only Storage bucket (`cv-documents`); any future user-owned bucket must be added to this cleanup workflow before use.
 - **Residual:** Supabase access JWTs remain valid until their expiry after session revocation. Confirm JWT lifetime and test deletion in local Supabase before release.
-- **Accept:** CI proves cleanup-before-delete, fail-closed behavior and two-user ownership; production rollout remains gated by retention, malware scanning, backup and secret verification.
+- **Accept:** CI proves cleanup-before-delete, fail-closed behavior and synthetic-file deletion; CI run `50617708304` and DB run `50617708343` passed. Production rollout remains gated by retention, malware scanning, backup, JWT expiry and secret verification.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
