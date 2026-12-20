@@ -6,16 +6,16 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 ## Status (2026-12-20)
 
-| Works on `main` | In progress | Remaining work |
+| Works on `main` | In progress / gated | Remaining work |
 |---|---|---|
 | Email/password auth; private profile, career facts, preferences and guided completeness checklist (PR #34) | | Live employer-board ingestion after source review |
 | Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | | Reviewed/approved employer boards and scheduled ingestion |
 | Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Retention policy, malware scanning, backup/restore and access-token expiry verification |
 | Private CV library, UUIDv4 validation, browser lifecycle/isolation, authenticated JSON account export and password-confirmed account deletion with verified CV cleanup (PRs #24, #29, #30, #32, #35) | | AI-assisted application materials and application workflow |
 | Manual job tracker, search, filters and append-only status history (PR #25) | | Broader frontend coverage and accessibility checks |
-| Core Playwright suite: signup, profile, tracker, CV lifecycle, export, account deletion and cross-account isolation | | Production deployment and release/privacy review |
+| Core Playwright suite: signup, profile, tracker, CV lifecycle, export, account deletion, discovery safety/responsive checks and cross-account isolation | Hosted T-18 follow-up migration not yet applied; planning UI safely hidden by PR #45 fallback | Production deployment and release/privacy review |
 
-The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. There is no production deployment.
+The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. There is no production deployment. Render auto-deploys from `main`; no manual deployment is part of the workflow.
 
 ## Stack
 
