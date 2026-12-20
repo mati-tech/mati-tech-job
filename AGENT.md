@@ -275,14 +275,15 @@ Status values:
 - Show a compact timeline per job on `/dashboard/jobs`.
 - **Accept:** pgTAP covers the trigger, isolation, and the absence of client insert/update/delete on events.
 
-### T-09 — Private CV storage · `In progress (PRs #24, #29, #30, #32; release gates remain)`
+### T-09 — Private CV storage · `In progress (PRs #24, #29, #30, #32, #35; release gates remain)`
 - Private `cv-documents` bucket (5 MiB, PDF/DOC/DOCX allowlist), owner-scoped object paths and `cv_documents` metadata.
 - Server Actions validate extension, MIME declaration, size and magic bytes, then write through a server-only service-role client; browser roles have read-only metadata and no direct Storage write policies.
 - Unique UUID paths with upsert disabled; owner-checked downloads use 60-second signed URLs.
 - Added two-user/anon pgTAP tests and `docs/personal-data-threat-model.md`.
 - Follow-up hardening validates document IDs as canonical UUIDv4 values at upload-delete and download boundaries.
 - PR #32 adds authenticated, owner-scoped, paginated JSON export for profile, preferences, profile facts, tracked jobs, status events and CV metadata. Original CV binaries remain separate downloads from the private library.
-- **Not ready to ship:** account deletion must clean up Storage objects; retention policy, malware scanning, hosted migration and Render secret configuration remain gated.
+- PR #35 adds password-confirmed account deletion, paginated recursive Storage cleanup, removal verification, global refresh-session revocation and Auth-user deletion. Synthetic browser tests cover wrong-password rejection and fail-closed cleanup.
+- **Not ready to ship:** retention policy, malware scanning, hosted migration, backup/restore, JWT expiry review and Render secret configuration remain gated.
 
 ### T-10 — Explainable baseline matching · `Done (PR #26 merged)`
 - Deterministic weighted role, work-mode, country and seniority factors; unknown or ambiguous factors are excluded from the denominator.
@@ -314,6 +315,13 @@ Status values:
 - Scope currently covers the app's only Storage bucket (`cv-documents`); any future user-owned bucket must be added to this cleanup workflow before use.
 - **Residual:** Supabase access JWTs remain valid until their expiry after session revocation. Confirm JWT lifetime and test deletion in local Supabase before release.
 - **Accept:** CI proves cleanup-before-delete, fail-closed behavior and synthetic-file deletion; CI run `50617708304` and DB run `50617708343` passed. Production rollout remains gated by retention, malware scanning, backup, JWT expiry and secret verification.
+
+### T-15 — Responsive discovery and untrusted-description browser checks · `In progress`
+- Seed an isolated synthetic listing with HTML/script payload in local Supabase E2E only.
+- Verify Discover renders the description as text (no executable script or image element) and fits 360px mobile and 768px tablet viewports.
+- Verify the profile page has no horizontal overflow at 360px.
+- Clean up the synthetic listing and source in a `finally` block; never touch hosted data.
+- **Accept:** browser E2E passes on the final PR head and test fixtures are removed even when assertions fail.
 
 ### Open owner decisions
 - Close superseded draft PRs #6 and #11.
