@@ -106,6 +106,7 @@ export default async function DashboardPage({
           <Link className="secondary-button" href="/dashboard/discover">Discover</Link>
           <Link className="secondary-button" href="/dashboard/jobs">Jobs</Link>
           <Link className="secondary-button" href="/dashboard/cv">CV library</Link>
+          <a className="secondary-button" href="/api/account/export">Export data</a>
           <form action={signOut}>
             <button className="secondary-button signout-button" type="submit">Sign out</button>
           </form>

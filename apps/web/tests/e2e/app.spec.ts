@@ -113,6 +113,20 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toContainText("Your profile details were saved.");
 
+  await expect(page.getByRole("link", { name: "Export data" })).toBeVisible();
+  const exportResponse = await page.request.get("/api/account/export");
+  expect(exportResponse.status()).toBe(200);
+  expect(exportResponse.headers()["content-type"]).toContain("application/json");
+  expect(exportResponse.headers()["content-disposition"]).toContain("mati-tech-account-export-");
+  const exported = await exportResponse.json() as {
+    account: { email: string };
+    profile: { display_name: string };
+    cvDocuments: unknown[];
+  };
+  expect(exported.account.email).toBe(accounts[0].email);
+  expect(exported.profile.display_name).toBe("E2E Example User");
+  expect(Array.isArray(exported.cvDocuments)).toBeTruthy();
+
   await page.goto("/dashboard/jobs");
   await page.getByLabel("Job title *").fill("E2E Platform Engineer");
   await page.getByLabel("Company *").fill("Example Systems");
