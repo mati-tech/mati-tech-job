@@ -44,7 +44,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | PR | Status | Action |
 |---|---|---|
 | #41–#46 | Merged to `main` | T-18 follow-up plans, T-19 application overview, T-20 migration readiness docs, PR #45 tracker schema compatibility and PR #46 documentation reconciliation. Hosted T-18 migration remains owner-approval gated. |
-| #37 | Open; stale/superseded | Earlier T-15 career skill roadmap proposal; the implemented roadmap shipped in PR #39. Close after confirming no unique changes remain. |
+| #37 | Open; needs triage | Earlier curated role-to-skill roadmap proposal. PR #39 separately added user-controlled skill goals; assess whether this complementary UI is still wanted and compatible before merging or closing. |
 | #5 | Closed as superseded | CV library implementation replaced by PRs #24, #29, #30, #32 and #35. |
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: hosted dev schema is awaiting owner-approved T-18 migration; live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete.
@@ -355,8 +355,13 @@ Status values:
 - Do not apply hosted migrations or change hosted Auth settings without explicit owner approval.
 - **Accept:** docs match the verified migration ledger; local migration/RLS CI remains green; no hosted schema or data is changed by this task. PR #45 also keeps the tracker usable while the hosted schema is behind.
 
+### T-23 — Full Markdown documentation reconciliation · `In progress (PR)`
+- Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
+- Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
+- **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
+
 ### Open owner decisions
-- Confirm and close stale PR #37 if its changes are fully superseded by PR #39.
+- Decide whether PR #37's curated role-to-skill roadmap is still wanted alongside PR #39's user-controlled skill goals; do not merge until compatibility is reviewed.
 - Close superseded draft PRs #6 and #11.
 - Scheduler: GitHub Actions (free) or Render Cron (paid).
 - Keep, repurpose or suspend the FastAPI web service (it serves only health checks).
