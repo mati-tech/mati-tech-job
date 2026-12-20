@@ -283,7 +283,7 @@ Status values:
 - Follow-up hardening validates document IDs as canonical UUIDv4 values at upload-delete and download boundaries.
 - PR #32 adds authenticated, owner-scoped, paginated JSON export for profile, preferences, profile facts, tracked jobs, status events and CV metadata. Original CV binaries remain separate downloads from the private library.
 - PR #35 adds password-confirmed account deletion, paginated recursive Storage cleanup, removal verification, global refresh-session revocation and Auth-user deletion. Synthetic browser tests cover wrong-password rejection and fail-closed cleanup.
-- **Not ready to ship:** retention policy, malware scanning, backup/restore, JWT expiry review and Render secret configuration remain gated.
+- **Not ready to ship:** malware scanning, backup/restore, JWT expiry review and Render secret configuration remain gated. The owner-approved no-auto-expiry CV retention rule is documented; provider-managed backup retention and deletion behavior remain unverified.
 
 ### T-10 — Explainable baseline matching · `Done (PR #26 merged)`
 - Deterministic weighted role, work-mode, country and seniority factors; unknown or ambiguous factors are excluded from the denominator.
