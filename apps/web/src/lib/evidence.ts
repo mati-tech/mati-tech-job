@@ -168,6 +168,26 @@ export const INITIAL_PROJECT_EVIDENCE: EvidenceRecord[] = [
     roleFamilies: ["software_engineering", "application_development"],
     ...PROJECT_REVIEW_PENDING,
   },
+  {
+    id: "crypto-alert-bot",
+    title: "Crypto Alert Bot",
+    sourceReference: "github:mati-tech/alert_bot",
+    sourceUrl: "https://github.com/mati-tech/alert_bot",
+    summary: "Telegram bot that validates cryptocurrency trading pairs, stores above/below price alerts in PostgreSQL, checks MEXC prices on a recurring job and sends notifications when targets are reached; includes a FastAPI health endpoint and Docker support.",
+    skills: ["Python", "python-telegram-bot", "FastAPI", "asyncpg", "aiohttp", "PostgreSQL", "Docker", "async programming"],
+    roleFamilies: ["software_engineering", "cloud_platform", "data_engineering"],
+    ...PROJECT_REVIEW_PENDING,
+  },
+  {
+    id: "mati-tech-portfolio",
+    title: "Mati-Tech portfolio website",
+    sourceReference: "github:mati-tech/mati-tech-",
+    sourceUrl: "https://github.com/mati-tech/mati-tech-",
+    summary: "Portfolio project with a Flutter application and a separate server-rendered Jaspr site; the Jaspr implementation can load editable portfolio content from Directus and handles a server-side contact form.",
+    skills: ["Dart", "Flutter", "Jaspr", "Directus", "server-side rendering", "content management"],
+    roleFamilies: ["software_engineering", "application_development"],
+    ...PROJECT_REVIEW_PENDING,
+  },
 ];
 
 export type RoleEvidenceAssessment = {
