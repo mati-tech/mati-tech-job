@@ -51,7 +51,7 @@
 
 - **Individual CV deletion (T-09):** owner-authorized action removes the Storage object, then its metadata. If either step fails, report an error and retain the row for retry rather than claim deletion succeeded.
 - **Account deletion (not implemented):** before deleting an Auth user, enumerate that user's CV paths, remove the objects through the Storage API using a server-only credential, verify removal, then delete the Auth user so relational rows cascade. A failed object cleanup must stop account deletion and surface a recoverable error. Never delete storage.objects rows directly with SQL.
-- **Export (not implemented):** provide a user-authenticated export of profile/facts/preferences/tracker metadata and original CV downloads, with a manifest. Use short-lived authorized downloads; never create public links.
+- **Export (implemented, PR #32):** the authenticated `/api/account/export` endpoint returns paginated profile, facts, preferences, tracked jobs, status history and CV metadata as a private no-store JSON attachment. CV binary files are not embedded; users download originals individually from the private CV library. No public links are created.
 - **Retention:** retain user CVs until the user deletes them or an owner-approved retention policy is implemented. No automatic expiry is currently configured.
 - **Backups:** confirm the actual Supabase plan, backup retention, restore capability and deletion implications with the owner before making a compliance claim.
 
@@ -62,4 +62,4 @@ T-09 is not production-ready until all of the following are complete:
 2. An isolated dev project has the migration applied only after explicit owner approval, and a two-account upload/download/delete test is completed without using real CV content.
 3. The Render web service receives SUPABASE_SERVICE_ROLE_KEY through its secret manager after explicit owner approval; verify it is absent from client bundles and logs.
 4. Browser E2E covers authentication, upload validation, two-user isolation, signed download expiry behavior, and delete.
-5. Account-wide deletion cleanup and export/retention decisions are implemented or explicitly accepted as a documented pre-launch blocker.
+5. Account-wide Storage cleanup is implemented and tested; retention policy, malware scanning and backup/restore settings are documented or explicitly accepted as pre-launch blockers.
