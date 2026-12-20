@@ -4,14 +4,14 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 
 > **AI agents and contributors:** start with [`AGENT.md`](AGENT.md). It has the current state, rules, commands and the prioritised task backlog.
 
-## Status (2026-12-19)
+## Status (2026-12-20)
 
 | Works on `main` | In progress | Remaining work |
 |---|---|---|
 | Email/password auth; private profile, career facts and preferences | Core Playwright browser suite merged (T-11), including CV upload/download/delete isolation | Guided onboarding and completeness checklist |
 | Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker and explainable matching (PR #26) | Verify local signup confirmation and account-isolation E2E in CI | Reviewed/approved employer boards and scheduled ingestion |
-| Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Storage cleanup on account deletion, export, retention and malware scanning |
-| Private CV library, UUIDv4 ID validation and browser lifecycle/isolation tests (PRs #24, #29, #30) | | AI-assisted application materials and application workflow |
+| Safe registry CLI (PR #27); new sources and boards remain disabled pending review | | Storage cleanup on account deletion, retention and malware scanning |
+| Private CV library, UUIDv4 ID validation, browser lifecycle/isolation tests and authenticated JSON account export (PRs #24, #29, #30, #32) | | AI-assisted application materials and application workflow |
 | Manual job tracker, search, filters and append-only status history (PR #25) | | Broader frontend coverage and accessibility checks |
 
 The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. There is no production deployment.
