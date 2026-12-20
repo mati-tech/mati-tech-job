@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasSkillEvidence } from "./career-development.ts";
+import { getCareerSkillSuggestions, hasSkillEvidence } from "./career-development.ts";
 
 test("matches an explicitly labelled skill with case and whitespace normalization", () => {
   assert.equal(hasSkillEvidence("  TypeScript ", [
@@ -36,8 +36,7 @@ test("a goal absent from explicit skill facts remains a review prompt", () => {
 });
 
 
-test("curated skill suggestions follow only explicitly selected, supported target roles", async () => {
-  const { getCareerSkillSuggestions } = await import("./career-development.ts");
+test("curated skill suggestions follow only explicitly selected, supported target roles", () => {
   const suggestions = getCareerSkillSuggestions([
     "Backend Engineer",
     "Platform Engineer",
@@ -49,8 +48,7 @@ test("curated skill suggestions follow only explicitly selected, supported targe
   assert.ok(suggestions[1].areas.includes("Observability"));
 });
 
-test("curated skill suggestions do not invent guidance for unknown or absent roles", async () => {
-  const { getCareerSkillSuggestions } = await import("./career-development.ts");
+test("curated skill suggestions do not invent guidance for unknown or absent roles", () => {
   assert.deepEqual(getCareerSkillSuggestions([]), []);
   assert.deepEqual(getCareerSkillSuggestions(["Unmapped Specialist"]), []);
 });
