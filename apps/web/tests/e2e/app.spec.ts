@@ -147,6 +147,16 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(page.getByRole("status")).toContainText("Your application preparation notes were saved.");
   await expect(page.getByRole("textbox", { name: "Application preparation notes for E2E Platform Engineer at Example Systems" })).toHaveValue("Evidence: shipped a reliable API. Interview question: how is on-call handled?");
 
+  const nextAction = page.getByRole("textbox", { name: "Next action for E2E Platform Engineer at Example Systems" });
+  const followUpDate = page.getByLabel("Follow-up date for E2E Platform Engineer at Example Systems");
+  await nextAction.fill("Send a follow-up email to the hiring team");
+  await followUpDate.fill("2026-12-28");
+  await page.getByRole("button", { name: "Save follow-up plan" }).click();
+  await expect(page.getByRole("status")).toContainText("Your next action and follow-up date were saved.");
+  await expect(page.getByRole("textbox", { name: "Next action for E2E Platform Engineer at Example Systems" })).toHaveValue("Send a follow-up email to the hiring team");
+  await expect(page.getByLabel("Follow-up date for E2E Platform Engineer at Example Systems")).toHaveValue("2026-12-28");
+
+
   await page.getByLabel("Job title *").fill("Duplicate Platform Engineer");
   await page.getByLabel("Company *").fill("Example Systems");
   await page.getByLabel("Original job URL *").fill("https://example.test/jobs/e2e-platform-engineer#details");
