@@ -464,6 +464,16 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     await expect(card).toContainText("TypeScript");
     await expect(card).not.toContainText("Kubernetes");
     await expect(card).toContainText("no mention is not a skills-gap assessment");
+
+    // The native disclosure must be operable without a pointer.
+    const explanation = card.locator("details");
+    const explanationSummary = explanation.locator("summary");
+    await explanationSummary.focus();
+    await expect(explanationSummary).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(explanation).toHaveAttribute("open", "");
+    await page.keyboard.press("Space");
+    await expect(explanation).not.toHaveAttribute("open", "");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
     await page.setViewportSize({ width: 768, height: 900 });
