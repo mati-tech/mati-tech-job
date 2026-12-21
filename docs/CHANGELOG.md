@@ -3,6 +3,7 @@
 One line per merged PR, newest first: date · PR · merge commit · summary · verification.
 
 | Date | PR | Merge commit | Summary | Verification |
+| 2026-12-21 | #61 | `e7f7984` | Fixed discovery worker Ruff formatting regression; removed temporary CI diagnostics | API lint/tests, web lint/typecheck/build and browser E2E passed on final PR head |
 |---|---:|---|---|---|
 | 2026-12-20 | #60 | `27b485f` | Added provenance-aware CV evidence model, 76-path role mapping and 13 pending project records | Final-head web/API/E2E and DB/RLS workflows passed |
 | 2026-12-20 | #59 | `4faff19` | Added Academy's 77 career paths as a Discover filter with taxonomy/matching tests | Final-head web, API, browser E2E and DB/RLS workflows passed |
