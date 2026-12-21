@@ -32,8 +32,20 @@ function values(input: string[] | null | undefined): string[] {
   return (input ?? []).map((value) => value.trim().toLocaleLowerCase()).filter(Boolean);
 }
 
+function normalizePhrase(input: string): string {
+  return input
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[^\\p{L}\\p{N}+#.]+/gu, " ")
+    .trim();
+}
+
 function includesAny(haystack: string, needles: string[]): boolean {
-  return needles.some((needle) => haystack.includes(needle));
+  const normalizedHaystack = ` ${normalizePhrase(haystack)} `;
+  return needles.some((needle) => {
+    const normalizedNeedle = normalizePhrase(needle);
+    return normalizedNeedle.length > 0 && normalizedHaystack.includes(` ${normalizedNeedle} `);
+  });
 }
 
 function component(
