@@ -368,7 +368,7 @@ Status values:
 - Keep project claims conservative: repository presence does not prove authorship, production use or measurable impact.
 - **Accept:** tests cover role-family mapping, pending/confirmed/declined provenance and unsupported paths; no CV claim can use unconfirmed evidence. No CV generation, DB writes or employer actions in this slice.
 
-### T-25 — Empty-registry discovery guard · `Done (PR #56 merged; DB green; CI evidence tracked in PR #57)`
+### T-25 — Empty-registry discovery guard · `Done (PR #56 merged; DB green; API Ruff formatting follow-up in progress)`
 - Fail the one-shot worker with a clear, actionable error when there are no approved/fetchable employer boards.
 - Do not interpret an empty registry as a successful discovery run; keep the schedule and source activation controls unchanged.
 - Add a regression test proving that no upsert or stale-listing reconciliation occurs when the registry is empty.
