@@ -39,7 +39,7 @@ function containsWholeSkill(text: string, skill: string): boolean {
     const before = index > 0 ? text[index - 1] : "";
     const afterIndex = index + skill.length;
     const after = afterIndex < text.length ? text[afterIndex] : "";
-    const isWordCharacter = (character: string) => /[\\p{L}\\p{N}]/u.test(character);
+    const isWordCharacter = (character: string) => /[\p{L}\p{N}]/u.test(character);
     if (!isWordCharacter(before) && !isWordCharacter(after)) return true;
     index = text.indexOf(skill, index + skill.length);
   }
