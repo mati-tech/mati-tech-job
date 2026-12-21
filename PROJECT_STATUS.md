@@ -21,7 +21,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, plus exact mentions of explicitly listed profile skills in visible job text (PR #62; no absence-based gap inference). The registry is currently empty; no live listings are being ingested.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), and conservative possible-repost flags (PR #63; no automatic deduplication). The registry is currently empty; no live listings are being ingested.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates and application attention overview.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
 - **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage. Both changes passed final-head CI and DB/RLS checks.
@@ -31,6 +31,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
+| [#63](https://github.com/mati-tech/mati-tech-job/pull/63) | Added conservative possible-repost flags; listings remain separate; final-head CI and DB/RLS passed |
 | [#62](https://github.com/mati-tech/mati-tech-job/pull/62) | Added evidence-only profile skill mentions in Discover; final-head CI and DB/RLS passed |
 | [#61](https://github.com/mati-tech/mati-tech-job/pull/61) | Fixed discovery worker Ruff formatting regression; final-head API/web/browser CI passed |
 | [#49](https://github.com/mati-tech/mati-tech-job/pull/49) | Disabled-by-default scheduled discovery workflow |
