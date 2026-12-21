@@ -50,6 +50,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 ## Open work and release gates
 
+| In progress | [PR #64 — tracker URL identity](https://github.com/mati-tech/mati-tech-job/pull/64) | Preserves original links while deduplicating tracking-only URL variants and preserving case-sensitive paths; migration is not applied to hosted databases. |
 | Priority | Work | Current position / constraint |
 |---|---|---|
 | High | Verify Render service-role secret wiring | Confirm that the web service receives `SUPABASE_SERVICE_ROLE_KEY` through the correct environment group. Verify presence only; never expose or change its value without approval. |
