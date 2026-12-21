@@ -378,7 +378,7 @@ test("account deletion reauthenticates and removes private CV files before delet
 test("Discover renders untrusted descriptions as text and fits mobile and tablet viewports", async ({ page }) => {
   const sourceProvider = `e2e-security-${randomUUID()}`;
   const externalJobId = `xss-${randomUUID()}`;
-  const maliciousDescription = '<img src=x onerror="alert(1)"><script>alert("xss")</script>Platform Engineer';
+  const maliciousDescription = '<img src=x onerror="alert(1)"><script>alert("xss")</script>Platform Engineer TypeScript';
 
   const { data: source, error: sourceError } = await admin
     .from("job_sources")
@@ -389,7 +389,21 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
   expect(source?.id).toBeTruthy();
 
   let jobId: string | undefined;
+  let skillFactId: string | undefined;
   try {
+    const { data: skillFact, error: skillFactError } = await admin
+      .from("profile_facts")
+      .insert({
+        user_id: accounts[0].id,
+        fact_key: "skill",
+        fact_value: "TypeScript, Kubernetes",
+      })
+      .select("id")
+      .single();
+    expect(skillFactError).toBeNull();
+    expect(skillFact?.id).toBeTruthy();
+    skillFactId = skillFact!.id;
+
     const { data: job, error: jobError } = await admin
       .from("discovered_jobs")
       .insert({
@@ -420,6 +434,10 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     const description = card.locator(".tracked-job-notes");
     await expect(description).toContainText('alert("xss") Platform Engineer');
     await expect(description.locator("script, img")).toHaveCount(0);
+    await expect(card).toContainText("Skills you listed mentioned in this listing:");
+    await expect(card).toContainText("TypeScript");
+    await expect(card).not.toContainText("Kubernetes");
+    await expect(card).not.toContainText("skills-gap assessment");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
     await page.setViewportSize({ width: 768, height: 900 });
@@ -430,6 +448,10 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     await expect(page.getByRole("heading", { name: /build your career profile/i })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   } finally {
+    if (skillFactId) {
+      const { error } = await admin.from("profile_facts").delete().eq("id", skillFactId);
+      expect(error).toBeNull();
+    }
     if (jobId) {
       const { error } = await admin.from("discovered_jobs").delete().eq("id", jobId);
       expect(error).toBeNull();
