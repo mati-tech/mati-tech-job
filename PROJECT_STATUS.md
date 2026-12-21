@@ -1,6 +1,6 @@
 # Project status — Mati-Tech Jobs
 
-**Last reviewed:** 2026-12-20  
+**Last reviewed:** 2026-12-21  
 **Repository:** [mati-tech/mati-tech-job](https://github.com/mati-tech/mati-tech-job)  
 **Development preview:** [Web app](https://mati-tech-jobs-web-4brd.onrender.com) · [API](https://mati-tech-jobs-api-4brd.onrender.com)
 
@@ -21,16 +21,18 @@ This is the existing repository estimate for the agreed foundation and core appl
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching. The registry is currently empty; no live listings are being ingested.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, plus exact mentions of explicitly listed profile skills in visible job text (PR #62; no absence-based gap inference). The registry is currently empty; no live listings are being ingested.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates and application attention overview.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
-- **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative E2E coverage for a misleading PDF filename and oversized PDF; all required checks passed before merge.
+- **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage. Both changes passed final-head CI and DB/RLS checks.
 - **Operational documentation:** product, privacy, migration and contributor guidance maintained in the repository.
 
 ## Recent merged work
 
 | PR | Result |
 |---|---|
+| [#62](https://github.com/mati-tech/mati-tech-job/pull/62) | Added evidence-only profile skill mentions in Discover; final-head CI and DB/RLS passed |
+| [#61](https://github.com/mati-tech/mati-tech-job/pull/61) | Fixed discovery worker Ruff formatting regression; final-head API/web/browser CI passed |
 | [#49](https://github.com/mati-tech/mati-tech-job/pull/49) | Disabled-by-default scheduled discovery workflow |
 | [#50](https://github.com/mati-tech/mati-tech-job/pull/50) | Merged; see PR for details |
 | [#51](https://github.com/mati-tech/mati-tech-job/pull/51) | Curated role-to-skill suggestions integrated into the existing target-skill workflow |
