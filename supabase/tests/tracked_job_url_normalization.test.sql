@@ -31,8 +31,8 @@ select is(
 );
 
 select lives_ok(
-  $insert into public.tracked_jobs (user_id, title, company, original_url)
-    values (auth.uid(), 'Different path case', 'Example', 'https://example.test/jobs/casesensitive?lang=en')$,
+  $$insert into public.tracked_jobs (user_id, title, company, original_url)
+    values (auth.uid(), 'Different path case', 'Example', 'https://example.test/jobs/casesensitive?lang=en')$$,
   'A path differing only by case remains a distinct job URL'
 );
 
