@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(15);
 
 insert into public.job_sources (
   provider, access_method, access_status, commercial_use_allowed, enabled
@@ -45,6 +45,35 @@ select throws_ok(
      select id, 'public-1', 'Duplicate', 'Example Co', 'https://jobs.example.test/duplicate'
      from public.job_sources where provider = 'registry-test-approved'$q$,
   '23505', null, 'Duplicate source job IDs are rejected'
+);
+
+select is(
+  (select remote_eligibility from public.discovered_jobs where external_job_id = 'public-1'),
+  'unknown',
+  'Remote country eligibility defaults to unknown'
+);
+select throws_ok(
+  $q$update public.discovered_jobs
+     set remote_eligibility = 'worldwide'
+     where external_job_id = 'public-1'$q$,
+  '23514', null,
+  'Worldwide eligibility requires dated HTTPS evidence'
+);
+update public.discovered_jobs
+set remote_eligibility = 'restricted',
+    eligible_countries = array['DE'],
+    eligibility_evidence_url = 'https://jobs.example.test/eligibility',
+    eligibility_checked_at = now()
+where external_job_id = 'public-1';
+select is(
+  (select remote_eligibility from public.discovered_jobs where external_job_id = 'public-1'),
+  'restricted',
+  'Restricted eligibility can be recorded with source evidence'
+);
+select is(
+  (select eligible_countries from public.discovered_jobs where external_job_id = 'public-1'),
+  array['DE']::text[],
+  'Restricted eligibility retains its explicit country allow-list'
 );
 
 insert into auth.users (
