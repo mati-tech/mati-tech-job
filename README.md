@@ -32,6 +32,10 @@ The intended next product journey is to turn a user's verified career history in
 - Organize CVs by role family and version, keep the original document unchanged, and let the user review and edit every draft before saving it as a CV.
 - The number of role variants must follow the actual, useful role families supported by the evidence. Do not pad the library with near-duplicate CVs merely to hit a target count.
 
+### Application tracker URL identity
+
+The tracker keeps the original employer URL for display and application use, while PostgreSQL maintains a separate normalized identity for per-user duplicate detection. The identity ignores URL fragments and common tracking parameters (including `utm_*`, Greenhouse/Lever source tags and common click/referral IDs), treats the scheme and host as case-insensitive, and preserves path case and meaningful query parameters. This avoids treating distinct case-sensitive paths as the same vacancy while preventing tracking-only URL variants from being saved twice. The database trigger applies the same rule to manual tracker saves and Discover saves; the original URL is not rewritten.
+
 ### Daily job discovery
 
 - The target experience is a daily refresh of relevant opportunities, with source, original employer link, freshness, location/work mode, and an explainable match breakdown.

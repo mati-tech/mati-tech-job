@@ -27,7 +27,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
-| Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40–#42 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and an application attention overview. The hosted development schema now has the T-18 fields; the planning UI is available there. Hosted ledger version `20261220150736` differs from the original merged migration filename `20261220160000`; see OPS-003 before any future remote migration push. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration file `20261220160000_tracked_job_follow_up.sql`; hosted ledger entry `20261220150736`; see OPS-003 and `supabase/README.md` |
+| Manual job tracker and application workflow | ✅ core workflow on `main`; T-29 is proposed in PR #64. Includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and an application attention overview. PR #64 adds a trigger-maintained URL identity that preserves original links, strips common tracking parameters and preserves path case. Its migration is not applied to hosted development. Hosted ledger version `20261220150736` differs from the original merged migration filename `20261220160000`; see OPS-003 before any future remote migration push. | `src/app/dashboard/jobs/*`, `tracked_job_events`, proposed migration `20261221100000_tracked_job_url_normalization.sql`; hosted ledger entry `20261220150736`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker fails clearly rather than reporting a successful zero-board run (T-25, PR #56); Ruff formatting regression fixed in PR #61. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
@@ -41,7 +41,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #64 proposes safer tracked-job URL normalization (T-29; DATA-001). PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
 **Recent merged work:** PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
@@ -123,7 +123,7 @@ Tables (all in `public`):
 | Table | Owner | Browser access |
 |---|---|---|
 | `user_profiles` (id = auth uid), `profile_facts`, `user_preferences` | user | Owner-only CRUD via RLS, with column-level grants. `profile_facts.verification_status` is never client-writable. |
-| `tracked_jobs` | user | Owner-only CRUD. Unique on `(user_id, lower(trim(original_url)))`. `user_id` cannot be updated. |
+| `tracked_jobs` | user | Owner-only CRUD. PR #64 proposes a trigger-maintained `normalized_url` and partial unique index on `(user_id, normalized_url)`; original employer URLs remain unchanged. `user_id` cannot be updated. |
 | `job_sources`, `employer_boards` (PR #16) | service | none |
 | `discovered_jobs` (PR #16) | service | `select` for authenticated users, only on rows that are published, redistributable, active and unexpired |
 
@@ -388,6 +388,15 @@ Status values:
 - Use the label “Possible repost”, never “duplicate”; do not hide, merge, delete or alter ranking for flagged listings.
 - Add unit coverage for positive groups, tracking-only URL differences, dissimilar listings and unknown fields; extend local-Supabase browser E2E to verify both entries remain visible.
 - **Accept:** web lint, unit tests, typecheck, build, browser E2E and DB/RLS workflows pass on the final PR head; no migration or hosted data changes.
+
+
+### T-29 — Tracked-job URL identity · `In progress (PR #64; DATA-001)`
+- Preserve the original employer URL and maintain a separate database-derived identity for per-user duplicate detection.
+- Ignore URL fragments and common tracking parameters; lowercase scheme/host while preserving path case and meaningful query parameters.
+- Apply the same rule to manual tracker saves and Discover saves through a database trigger; clients cannot write the derived identity.
+- Retain historic rows when previously saved tracking variants collapse to one identity; do not delete user data during backfill.
+- Add pgTAP coverage for tracking-only duplicates, case-sensitive paths, update recomputation and per-user uniqueness; extend browser E2E for the duplicate-save flow.
+- **Accept:** web lint/unit/typecheck/build, local migration/RLS tests and browser E2E pass on final PR head. Hosted migration remains separately owner-approved and blocked pending OPS-003 reconciliation.
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
