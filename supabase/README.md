@@ -48,7 +48,7 @@ supabase test db      # runs supabase/tests/*.sql
 - `profile_rls.test.sql` (41 assertions): profile/fact/preference/tracker isolation, owner updates, cross-user write denial, verification-status protection, invalid work mode/status, duplicate URL, signup trigger, anon denial.
 - `discovered_jobs_rls.test.sql` (PR #16, 8 assertions): source-ID uniqueness, visibility rules, registry privacy, browser write denial, anon denial.
 - `tracked_job_follow_up_rls.test.sql` (T-18, 9 assertions): follow-up persistence, length/date constraints, owner isolation and anonymous denial.
-- `tracked_job_url_normalization.test.sql` (T-29, 7 assertions): tracking-parameter removal, host case normalization, path-case preservation, duplicate rejection, update recomputation and per-user uniqueness.
+- `tracked_job_url_normalization.test.sql` (T-29, 8 assertions): tracking-parameter removal, host case normalization, path-case preservation, duplicate rejection, update recomputation and per-user uniqueness.
 
 Each file declares `select plan(N);`. Keep `N` equal to the real assertion count.
 
