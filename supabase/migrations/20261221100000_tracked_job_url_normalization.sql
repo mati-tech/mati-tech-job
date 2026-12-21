@@ -4,9 +4,10 @@
 alter table public.tracked_jobs
   add column if not exists normalized_url text;
 
-create or replace function public.set_tracked_job_normalized_url()
-returns trigger
+create or replace function public.normalize_tracked_job_url(input_url text)
+returns text
 language plpgsql
+immutable
 set search_path = ''
 as $$
 declare
@@ -19,7 +20,7 @@ declare
   v_parameter_key text;
   v_kept_parameters text[] := array[]::text[];
 begin
-  v_clean_url := split_part(trim(new.original_url), '#', 1);
+  v_clean_url := split_part(trim(input_url), '#', 1);
   v_query_pos := strpos(v_clean_url, '?');
 
   if v_query_pos > 0 then
@@ -67,11 +68,22 @@ begin
     end loop;
   end if;
 
-  new.normalized_url := v_base_url;
   if cardinality(v_kept_parameters) > 0 then
-    new.normalized_url := new.normalized_url || '?' || array_to_string(v_kept_parameters, '&');
+    return v_base_url || '?' || array_to_string(v_kept_parameters, '&');
   end if;
 
+  return v_base_url;
+end;
+$$;
+
+create or replace function public.set_tracked_job_normalized_url()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.normalized_url := public.normalize_tracked_job_url(new.original_url);
   return new;
 end;
 $$;
@@ -81,11 +93,12 @@ create trigger tracked_jobs_normalize_url
 before insert or update of original_url on public.tracked_jobs
 for each row execute function public.set_tracked_job_normalized_url();
 
+revoke all on function public.normalize_tracked_job_url(text) from public, anon, authenticated;
 revoke all on function public.set_tracked_job_normalized_url() from public, anon, authenticated;
 
--- Backfill through the same trigger used for future writes.
+-- Backfill without touching updated_at or rewriting the original employer URL.
 update public.tracked_jobs
-set original_url = original_url;
+set normalized_url = public.normalize_tracked_job_url(original_url);
 
 -- Existing records are never deleted. If historic tracking variants collapse to
 -- the same identity, retain one indexed identity and leave the other records intact.
