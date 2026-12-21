@@ -437,7 +437,7 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     await expect(card).toContainText("Skills you listed mentioned in this listing:");
     await expect(card).toContainText("TypeScript");
     await expect(card).not.toContainText("Kubernetes");
-    await expect(card).not.toContainText("skills-gap assessment");
+    await expect(card).toContainText("no mention is not a skills-gap assessment");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
     await page.setViewportSize({ width: 768, height: 900 });
