@@ -41,7 +41,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #66 adds keyboard E2E coverage for Discover match explanations; PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
 **Recent merged work:** PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
@@ -403,6 +403,11 @@ Status values:
 - Preserve technical punctuation (`C++`, `C#`, `.NET`) so distinct terms are not collapsed.
 - Add regression tests for `Java` versus `JavaScript`, positive phrase matches and punctuation-sensitive technology terms.
 - **Accept:** web lint, unit tests, typecheck/build, browser E2E, API and DB/RLS workflows passed on final PR head (CI `50783054664`; DB/RLS `50783054788`); no hosted data or source configuration changes.
+
+### T-31 — Keyboard operation of Discover match explanations · `In progress (PR #66)`
+- Verify the native “Why this match?” disclosure can be focused and opened/closed with keyboard input in local-Supabase browser E2E.
+- Keep the semantic native `details`/`summary` control; do not replace it with a pointer-only widget.
+- **Accept:** browser E2E verifies keyboard focus, Enter to open and Space to close; web/API/DB CI passes on the final PR head. No hosted data or deployment changes.
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
