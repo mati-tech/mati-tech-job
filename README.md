@@ -42,6 +42,29 @@ The intended next product journey is to turn a user's verified career history in
 - Daily discovery may run automatically only after the owner has reviewed and enabled the relevant sources/boards and explicitly enabled the schedule. It must remain safe to pause.
 - Job discovery and CV drafting do not authorize an application. **Every employer application submission and employer communication requires the user's explicit approval for that specific action.**
 
+
+### How job discovery and matching are intended to work
+
+The discovery pipeline separates **finding vacancies**, **checking their quality and eligibility**, and **matching them to a candidate**. A relevant title or keyword is not enough to call a vacancy suitable.
+
+1. **Expand career paths into search concepts.** The Academy's 77 paths provide the role taxonomy. Each path can be associated with related job titles, skill concepts, seniority levels and employment types. For example, a backend path may cover Backend Engineer, API Developer and relevant Software Engineer vacancies. Search expansion improves recall; it does not itself establish a match.
+2. **Collect from reviewed sources.** The source registry is the allow-list for employer career boards and ATS feeds. Connectors may retrieve published vacancies only where access and intended reuse have been reviewed. Candidate sources stay disabled until that review and owner approval are complete. Public visibility or technical API access alone is not permission to aggregate, retain or republish job data.
+3. **Normalize each listing.** Map provider-specific fields into a common record: employer, title, description, original application URL, location, remote/work mode, employment type, salary (when supplied), publication/update dates and source provenance. Preserve the original employer link and do not invent missing fields.
+4. **Verify and quality-check.** Check source identity, application destination, freshness and available vacancy status. Record uncertainty explicitly. A returned API record or reachable page alone does not prove that a role is still accepting applications. Possible reposts are flagged conservatively; listings remain separate and visible.
+5. **Apply eligibility gates before ranking.** Evaluate whether the role is open, its work mode and location are compatible, the employer accepts applicants from the candidate's country, and mandatory requirements are established. Remote does not mean worldwide. Unknown work authorization, sponsorship, language, salary or seniority must remain unknown rather than being guessed.
+6. **Calculate an explainable match.** Compare job requirements and responsibilities with the candidate's explicitly supplied profile facts and relevant career paths. The existing baseline matching is explainable and unknown-aware. Future scoring can combine skill compatibility, responsibilities, experience/seniority, career-path relevance and work preferences, but weights must be validated before being treated as production policy. Missing profile evidence is not proof that a candidate lacks a skill.
+7. **Present results and support follow-through.** Show the employer/source, original application link, freshness, location/eligibility details, match reasons and unresolved questions. Candidates can save opportunities to the private tracker and manage application status. Discovery never submits an application or contacts an employer.
+
+#### Search cadence and operating modes
+
+- **Scheduled discovery:** the intended experience is a daily refresh, but it can run only after the relevant sources/boards have been reviewed and enabled and the owner has explicitly enabled the schedule.
+- **Manual discovery:** a user-triggered search can run when the product's approved source configuration supports it; it must use the same source, permission, verification and eligibility rules.
+- **Re-verification:** recent listings should be checked for closure or changes, with older listings periodically rechecked. Stale or unverifiable vacancies should be labelled accordingly rather than presented as confirmed open roles.
+
+The target coverage includes international remote roles and Germany-based opportunities, across relevant career paths and junior, graduate, internship, mid-level and senior opportunities, plus full-time, part-time and contract work. Actual geographic coverage depends on each employer's documented country eligibility and the approved source inventory.
+
+The following is a **proposed conceptual scoring breakdown, not a deployed set of weights**: skills, role responsibilities, experience/seniority, career-path relevance and work preferences. Eligibility checks should not be hidden inside a score: an ineligible or unverified role must be clearly identified regardless of its apparent skill match.
+
 ### Implementation boundary
 
 The CV library, profile foundation, discovery connectors, ingestion worker, Discover UI, and baseline matching exist. However, the employer-board registry is currently empty, the scheduled GitHub Actions workflow is disabled by default, and AI-assisted CV tailoring/application materials are not implemented. This README describes the intended workflow, not a claim that those features are already live. See [AGENT.md](AGENT.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified implementation state and release gates.
