@@ -378,6 +378,7 @@ test("account deletion reauthenticates and removes private CV files before delet
 test("Discover renders untrusted descriptions as text and fits mobile and tablet viewports", async ({ page }) => {
   const sourceProvider = `e2e-security-${randomUUID()}`;
   const externalJobId = `xss-${randomUUID()}`;
+  const repostExternalJobId = `repost-${randomUUID()}`;
   const maliciousDescription = '<img src=x onerror="alert(1)"><script>alert("xss")</script>Platform Engineer TypeScript';
 
   const { data: source, error: sourceError } = await admin
@@ -389,6 +390,7 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
   expect(source?.id).toBeTruthy();
 
   let jobId: string | undefined;
+  let repostJobId: string | undefined;
   let skillFactId: string | undefined;
   try {
     const { data: skillFact, error: skillFactError } = await admin
@@ -425,11 +427,35 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     expect(job?.id).toBeTruthy();
     jobId = job!.id;
 
+    const { data: repostJob, error: repostError } = await admin
+      .from("discovered_jobs")
+      .insert({
+        source_id: source!.id,
+        external_job_id: repostExternalJobId,
+        title: "E2E Security Engineer",
+        company_name: "Example Security Systems",
+        location: "Remote",
+        workplace_type: "remote",
+        description: "A second listing with the same company, title and location.",
+        canonical_url: `https://example.test/jobs/reposted/${repostExternalJobId}`,
+        listing_status: "active",
+        redistribution_allowed: true,
+        is_published: true,
+      })
+      .select("id")
+      .single();
+    expect(repostError).toBeNull();
+    expect(repostJob?.id).toBeTruthy();
+    repostJobId = repostJob!.id;
+
     await page.setViewportSize({ width: 360, height: 800 });
     await signIn(page, accounts[0].email);
     await page.goto("/dashboard/discover");
 
-    const card = page.locator(".tracked-job-card").filter({ hasText: "E2E Security Engineer" });
+    const repostCards = page.locator(".tracked-job-card").filter({ hasText: "E2E Security Engineer" });
+    await expect(repostCards).toHaveCount(2);
+    await expect(repostCards.locator(".tracked-job-repost")).toHaveCount(2);
+    const card = repostCards.filter({ hasText: 'alert("xss")' });
     await expect(card).toBeVisible();
     const description = card.locator(".tracked-job-notes");
     await expect(description).toContainText('alert("xss") Platform Engineer');
@@ -448,6 +474,10 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     await expect(page.getByRole("heading", { name: /build your career profile/i })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   } finally {
+    if (repostJobId) {
+      const { error } = await admin.from("discovered_jobs").delete().eq("id", repostJobId);
+      expect(error).toBeNull();
+    }
     if (skillFactId) {
       const { error } = await admin.from("profile_facts").delete().eq("id", skillFactId);
       expect(error).toBeNull();
