@@ -77,6 +77,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 
 ### Discovery
 - [x] Discover compares explicitly labelled user skill facts (`skill`, `skills`, `technical_skill`) with visible listing text using exact whole-token matches; unmentioned skills are not presented as gaps. Unit and local-Supabase Playwright coverage passed in PR #62 (CI `50760917048`; DB/RLS `50760916872`).
+- [x] Possible reposts are flagged only when normalized company, title and location match and canonical URLs differ after common tracking parameters are removed. Listings remain visible and separate; unit and local-Supabase Playwright coverage passed in PR #63 (CI `50762242964`; DB/RLS `50762242962`).
 - [x] Academy career-path catalogue (77 paths) is exposed as a Discover filter; title/description matching and taxonomy completeness tests are included in PR #59. Final-head web lint, unit tests, typecheck, build, browser E2E, API lint/tests and DB/RLS CI all passed. Catalogue is a code mirror of `mati-tech-academy/curriculum/paths.json` and must be refreshed when that source changes.
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
 - [x] Only enabled + approved sources/boards are fetched; listings visible only when published, redistributable, active and unexpired; browser roles cannot write (pytest + pgTAP, PR #16).
@@ -112,7 +113,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 | ID | Idea | Priority |
 |---|---|---|
 | IMP-001 | Missing-skill analysis on the match breakdown (future work must not infer a gap from a skill absent in listing text) | High |
-| IMP-003 | Re-post detection (same job, new URL) — conservative review flag in PR #63; no automatic deduplication | High |
+| IMP-003 | Re-post detection (same job, new URL) — implemented as a conservative possible-repost hint in PR #63; no automatic deduplication | High |
 | IMP-007 | Saved searches with daily digest | High |
 | IMP-009 | Answer vault for application forms (sensitive fields always confirmed) | High |
 | IMP-002 | Company deduplication and watchlists | Medium |
