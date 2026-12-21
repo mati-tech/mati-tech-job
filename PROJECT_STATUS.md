@@ -22,7 +22,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
 - **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), and conservative possible-repost flags (PR #63; no automatic deduplication). The registry is currently empty; no live listings are being ingested.
-- **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates and application attention overview.
+- **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
 - **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage. Both changes passed final-head CI and DB/RLS checks.
 - **Operational documentation:** product, privacy, migration and contributor guidance maintained in the repository.
@@ -31,6 +31,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
+| [#64](https://github.com/mati-tech/mati-tech-job/pull/64) | Added trigger-maintained tracked-job URL identity; preserved original links and case-sensitive paths; CI `50771591504` and DB/RLS `50771591729` passed |
 | [#63](https://github.com/mati-tech/mati-tech-job/pull/63) | Added conservative possible-repost flags; listings remain separate; final-head CI and DB/RLS passed |
 | [#62](https://github.com/mati-tech/mati-tech-job/pull/62) | Added evidence-only profile skill mentions in Discover; final-head CI and DB/RLS passed |
 | [#61](https://github.com/mati-tech/mati-tech-job/pull/61) | Fixed discovery worker Ruff formatting regression; final-head API/web/browser CI passed |
@@ -52,7 +53,6 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | Priority | Work | Current position / constraint |
 |---|---|---|
-| In progress | [PR #64 — tracker URL identity](https://github.com/mati-tech/mati-tech-job/pull/64) | Preserves original links while deduplicating tracking-only URL variants and preserving case-sensitive paths; migration is not applied to hosted databases. |
 | High | Verify Render service-role secret wiring | Confirm that the web service receives `SUPABASE_SERVICE_ROLE_KEY` through the correct environment group. Verify presence only; never expose or change its value without approval. |
 | In progress (deferred) | CV malware scanning | Not implemented. Intentionally deferred while the platform is for the owner's personal use only; revisit before allowing other users to upload CVs or opening public access. Existing extension/MIME/size/signature checks are not malware scanning. |
 | High | CV privacy and recovery assurance | Verify backup retention/restore and document access-token lifetime. Provider-managed backup deletion behavior is not verified. |
