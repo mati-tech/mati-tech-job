@@ -73,6 +73,8 @@ The following is a **proposed conceptual scoring breakdown, not a deployed set o
 
 The CV library, profile foundation, discovery connectors, ingestion worker, Discover UI, and baseline matching exist. However, the employer-board registry is currently empty, the scheduled GitHub Actions workflow is disabled by default, and AI-assisted CV tailoring/application materials are not implemented. This README describes the intended workflow, not a claim that those features are already live. See [AGENT.md](AGENT.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified implementation state and release gates.
 
+Role, seniority and country comparisons use normalized whole-phrase boundaries rather than substring matches, avoiding false positives such as `Java` matching `JavaScript`; punctuation-sensitive terms such as `C++` and `C#` remain distinct.
+
 ## Stack
 
 | Layer | Technology |
