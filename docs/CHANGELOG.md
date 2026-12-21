@@ -5,6 +5,7 @@ One line per merged PR, newest first: date · PR · merge commit · summary · v
 | Date | PR | Merge commit | Summary | Verification |
 | 2026-12-21 | — | — | Documented the intended vacancy collection, verification, eligibility and explainable matching pipeline in README; clarified that proposed scoring weights are not deployed | Docs-only update; no runtime behavior changed |
 |---|---:|---|---|---|
+| 2026-12-21 | #65 | `b713928` | Replaced substring role matching with Unicode-aware phrase boundaries; preserved punctuation-sensitive terms | CI `50783054664` and DB/RLS `50783054788` passed on final PR head |
 | 2026-12-21 | #64 | `a8f6768` | Added trigger-maintained tracker URL identity; preserves original employer URLs and path case while rejecting tracking-only variants | CI `50771591504` and DB/RLS `50771591729` passed on final PR head |
 | 2026-12-21 | #63 | `730b9d0` | Added conservative possible-repost flags in Discover; listings remain separate | CI `50762242964` and DB/RLS `50762242962` passed on final PR head |
 | 2026-12-21 | #62 | `1586631` | Added evidence-only profile skill mentions to Discover; updated README and contributor docs | CI `50760917048` and DB/RLS `50760916872` passed on final PR head |
