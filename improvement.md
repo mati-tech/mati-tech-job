@@ -26,7 +26,7 @@
 |---|---|---|---|---|---|
 | P3-SCHEMA-001 | High | DB / auth | pgTAP covers tenant isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. Isolated Playwright E2E covers public signup, email confirmation, sign-out and protected-session behavior; explicit session-expiry-boundary behavior remains unverified. | Explicit session-expiry-boundary behavior is covered by isolated E2E; existing signup, confirmation and sign-out coverage remains green. | T-02, T-11 |
 | QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle, export/deletion, discovery safety/responsiveness and tenant isolation (PRs #28, #30, #35, #38). | Retain CI traces/screenshots and expand broad keyboard/screen-reader accessibility coverage. | T-11, T-15 |
-| DATA-001 | Low | Tracker | The existing `lower(trim(original_url))` uniqueness rule can conflate case-sensitive paths and treat tracking-only URL variants as different jobs. T-29 adds a separate trigger-maintained URL identity while preserving the original employer URL. | Local migration/pgTAP and browser E2E prove tracking-parameter removal, host case normalization, path-case preservation, duplicate rejection and per-user uniqueness; hosted apply remains a separate owner-approved operation. | T-29 |
+| DATA-001 | Low | Tracker | The existing `lower(trim(original_url))` uniqueness rule could conflate case-sensitive paths and treat tracking-only URL variants as different jobs. | Fixed in PR #64: trigger-maintained `normalized_url` preserves the original employer URL, removes fragments/common tracking parameters, normalizes scheme/host case and preserves path case/meaningful query parameters. Final-head CI `50771591504` and DB/RLS `50771591729` passed; hosted migration remains a separate owner-approved operation pending OPS-003 reconciliation. | T-29 |
 | SEC-002 | Low | Auth | Supabase security advisor reports leaked-password protection disabled on `mati-tech-job-dev`. | Enabled, or explicitly accepted by the owner (feature may require a paid plan). | owner |
 | OPS-003 | Medium | DB / deployment | T-18 schema is applied and verified on hosted dev, but Supabase recorded `20261220150736` while the original merged repository migration filename is `20261220160000_tracked_job_follow_up.sql`. This history mismatch may affect future remote migration pushes; PR #45 fallback remains safe for any environment still missing the fields. | Reconcile the hosted migration history and repository sequence using a supported migration-repair procedure; do not edit the merged SQL or modify the ledger manually. | T-18 / ops |
 | OPS-001 | Low | Hosting | FastAPI Render service serves only `/health`, while discovery worker runs as a CLI. The free-tier service sleeps and consumes free hours for no product value. | Owner decides whether to keep, repurpose or suspend it. | owner |
@@ -37,6 +37,7 @@
 ## 3. Closed findings
 
 | ID | Closed | Resolution |
+| DATA-001 | 2026-12-21 | PR #64 adds trigger-maintained normalized job URL identity, preserving original URLs and historical rows while rejecting tracking-only duplicates. Final-head CI `50771591504` and DB/RLS `50771591729` passed; hosted migration remains gated by OPS-003 and owner approval. |
 |---|---|---|
 | PROC-001 | 2026-12-20 | PR #16 consolidated the discovery implementations; superseded PRs #6 and #11 were closed. Contributor guidance requires checking open PRs before starting work. |
 | DATA-003 | 2026-12-19 | PR #23 maps Lever `on-site` to the database `onsite` enum; mocked provider tests and CI passed. |
@@ -74,6 +75,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Per-job private preparation notes can be edited and reloaded (T-17 Playwright E2E).
 - [x] Per-job next actions and optional follow-up dates persist, validate and remain owner-only (T-18 pgTAP + Playwright).
 - [x] Application overview correctly groups overdue, upcoming and missing-next-action jobs and links to each application (T-19 unit + Playwright E2E, PR #42).
+- [x] Tracker URL identity ignores common tracking parameters/fragments, preserves path case and meaningful query parameters, rejects tracking-only duplicate saves and remains unique per user (T-29, PR #64; CI `50771591504`, DB/RLS `50771591729`).
 
 ### Discovery
 - [x] Discover compares explicitly labelled user skill facts (`skill`, `skills`, `technical_skill`) with visible listing text using exact whole-token matches; unmentioned skills are not presented as gaps. Unit and local-Supabase Playwright coverage passed in PR #62 (CI `50760917048`; DB/RLS `50760916872`).
