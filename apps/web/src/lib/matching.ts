@@ -36,7 +36,7 @@ function normalizePhrase(input: string): string {
   return input
     .normalize("NFKC")
     .toLocaleLowerCase()
-    .replace(/[^\\p{L}\\p{N}+#.]+/gu, " ")
+    .replace(/[^\p{L}\p{N}+#.]+/gu, " ")
     .trim();
 }
 
