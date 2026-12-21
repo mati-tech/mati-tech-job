@@ -20,7 +20,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | ADR-002 | Hybrid applications | Discovery, ranking and drafting may be automated. **Submitting** anything requires explicit per-application approval from the user. Optional auto-submit is far in the future: opt-in, per source, and only where the source's terms allow it. |
 | ADR-003 | Provider-agnostic AI | Any AI call goes through an adapter interface. Deterministic rules (eligibility, permissions, validation) stay outside the LLM. No AI integration exists yet. |
 
-## 2. Current state (verified 2026-12-20; update this table when reality changes)
+## 2. Current state (verified 2026-12-21; update this table when reality changes)
 
 | Area | State | Evidence / where |
 |---|---|---|
@@ -29,7 +29,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
 | Manual job tracker and application workflow | ✅ code merged to `main` (PRs #10, #25, #40–#42 and #45); includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and an application attention overview. The hosted development schema now has the T-18 fields; the planning UI is available there. Hosted ledger version `20261220150736` differs from the original merged migration filename `20261220160000`; see OPS-003 before any future remote migration push. | `src/app/dashboard/jobs/*`, `tracked_job_events`, migration file `20261220160000_tracked_job_follow_up.sql`; hosted ledger entry `20261220150736`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
-| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker now fails clearly rather than reporting a successful zero-board run (T-25 pending PR). | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
+| Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker fails clearly rather than reporting a successful zero-board run (T-25, PR #56); Ruff formatting regression fixed in PR #61. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
 | Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Academy career-path filtering | ✅ merged in PR #59; all 77 Academy paths are available as a Discover filter. Final-head web, API, browser E2E and DB/RLS CI passed. Catalogue is a code mirror and must be refreshed when Academy `paths.json` changes. | `src/lib/career-paths.ts`, `src/app/dashboard/discover/page.tsx` |
@@ -41,9 +41,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #57 reconciles T-25 documentation; PR #58 is a Germany job-source shortlist. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
-**Recent merged work:** PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
+**Recent merged work:** PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete; the T-18 migration is applied to hosted development only, with migration-history reconciliation still open.
 
@@ -368,7 +368,7 @@ Status values:
 - Keep project claims conservative: repository presence does not prove authorship, production use or measurable impact.
 - **Accept:** tests cover role-family mapping, pending/confirmed/declined provenance and unsupported paths; no CV claim can use unconfirmed evidence. No CV generation, DB writes or employer actions in this slice.
 
-### T-25 — Empty-registry discovery guard · `Done (PR #56 merged; DB green; API Ruff formatting follow-up in progress)`
+### T-25 — Empty-registry discovery guard · `Done (PR #56 and PR #61 merged; API/web/browser CI and DB/RLS green)`
 - Fail the one-shot worker with a clear, actionable error when there are no approved/fetchable employer boards.
 - Do not interpret an empty registry as a successful discovery run; keep the schedule and source activation controls unchanged.
 - Add a regression test proving that no upsert or stale-listing reconciliation occurs when the registry is empty.
