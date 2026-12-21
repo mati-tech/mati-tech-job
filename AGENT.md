@@ -41,7 +41,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #64 proposes safer tracked-job URL normalization (T-29; DATA-001). PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
 **Recent merged work:** PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
@@ -390,13 +390,13 @@ Status values:
 - **Accept:** web lint, unit tests, typecheck, build, browser E2E and DB/RLS workflows pass on the final PR head; no migration or hosted data changes.
 
 
-### T-29 — Tracked-job URL identity · `In progress (PR #64; DATA-001)`
+### T-29 — Tracked-job URL identity · `Done (PR #64 merged; CI and DB/RLS green)`
 - Preserve the original employer URL and maintain a separate database-derived identity for per-user duplicate detection.
 - Ignore URL fragments and common tracking parameters; lowercase scheme/host while preserving path case and meaningful query parameters.
 - Apply the same rule to manual tracker saves and Discover saves through a database trigger; clients cannot write the derived identity.
 - Retain historic rows when previously saved tracking variants collapse to one identity; do not delete user data during backfill.
 - Add pgTAP coverage for tracking-only duplicates, case-sensitive paths, update recomputation and per-user uniqueness; extend browser E2E for the duplicate-save flow.
-- **Accept:** web lint/unit/typecheck/build, local migration/RLS tests and browser E2E pass on final PR head. Hosted migration remains separately owner-approved and blocked pending OPS-003 reconciliation.
+- **Accept:** web lint/unit/typecheck/build, local migration/RLS tests and browser E2E passed on final PR head (CI `50771591504`; DB/RLS `50771591729`). Hosted migration remains separately owner-approved and blocked pending OPS-003 reconciliation.
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
