@@ -25,7 +25,7 @@
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
 | P3-SCHEMA-001 | High | DB / auth | pgTAP covers tenant isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. Isolated Playwright E2E covers public signup, email confirmation, sign-out and protected-session behavior; explicit session-expiry-boundary behavior remains unverified. | Explicit session-expiry-boundary behavior is covered by isolated E2E; existing signup, confirmation and sign-out coverage remains green. | T-02, T-11 |
-| QA-002 | Medium | Matching | Role matching used raw substring containment, which could produce false positives such as `Java` matching `JavaScript`. T-30 replaces this with Unicode-aware normalized phrase boundaries and preserves punctuation-sensitive terms. | Unit tests prove negative/positive Java phrase behavior and distinguish `C++` from `C#`; final CI evidence will be recorded after PR #65 checks complete. | T-30 |
+| QA-002 | Medium | Matching | Role matching used raw substring containment, which could produce false positives such as `Java` matching `JavaScript`. | Fixed in PR #65: Unicode-aware normalized phrase boundaries avoid substring collisions and preserve punctuation-sensitive terms. Unit tests cover Java/JavaScript and C++/C#; CI `50783054664` and DB/RLS `50783054788` passed on final PR head. | T-30 |
 | QA-001 | Medium | Quality | Node's native test runner covers matching logic; Playwright covers signup, profile, tracker, CV lifecycle, export/deletion, discovery safety/responsiveness and tenant isolation (PRs #28, #30, #35, #38). | Retain CI traces/screenshots and expand broad keyboard/screen-reader accessibility coverage. | T-11, T-15 |
 | DATA-001 | Low | Tracker | The existing `lower(trim(original_url))` uniqueness rule could conflate case-sensitive paths and treat tracking-only URL variants as different jobs. | Fixed in PR #64: trigger-maintained `normalized_url` preserves the original employer URL, removes fragments/common tracking parameters, normalizes scheme/host case and preserves path case/meaningful query parameters. Final-head CI `50771591504` and DB/RLS `50771591729` passed; hosted migration remains a separate owner-approved operation pending OPS-003 reconciliation. | T-29 |
 | SEC-002 | Low | Auth | Supabase security advisor reports leaked-password protection disabled on `mati-tech-job-dev`. | Enabled, or explicitly accepted by the owner (feature may require a paid plan). | owner |
@@ -38,6 +38,7 @@
 ## 3. Closed findings
 
 | ID | Closed | Resolution |
+| QA-002 | 2026-12-21 | PR #65 replaces raw substring matching with Unicode-aware normalized phrase boundaries and adds Java/JavaScript and C++/C# regression tests. CI `50783054664` and DB/RLS `50783054788` passed. |
 | DATA-001 | 2026-12-21 | PR #64 adds trigger-maintained normalized job URL identity, preserving original URLs and historical rows while rejecting tracking-only duplicates. Final-head CI `50771591504` and DB/RLS `50771591729` passed; hosted migration remains gated by OPS-003 and owner approval. |
 |---|---|---|
 | PROC-001 | 2026-12-20 | PR #16 consolidated the discovery implementations; superseded PRs #6 and #11 were closed. Contributor guidance requires checking open PRs before starting work. |
