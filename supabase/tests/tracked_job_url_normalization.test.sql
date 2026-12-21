@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -24,9 +24,15 @@ select is(
   'Scheme and host are lowercased while path case and meaningful query parameters are preserved'
 );
 
+select is(
+  (select original_url from public.tracked_jobs where title = 'Case-sensitive path'),
+  'https://EXAMPLE.test/jobs/CaseSensitive?utm_source=newsletter&gh_src=abc&ref=homepage&lang=en#details',
+  'The original employer URL is preserved unchanged'
+);
+
 select lives_ok(
-  $$insert into public.tracked_jobs (user_id, title, company, original_url)
-    values (auth.uid(), 'Different path case', 'Example', 'https://example.test/jobs/casesensitive?lang=en')$$,
+  $insert into public.tracked_jobs (user_id, title, company, original_url)
+    values (auth.uid(), 'Different path case', 'Example', 'https://example.test/jobs/casesensitive?lang=en')$,
   'A path differing only by case remains a distinct job URL'
 );
 
