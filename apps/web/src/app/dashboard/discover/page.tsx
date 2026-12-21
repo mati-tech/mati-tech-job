@@ -5,6 +5,7 @@ import { signOut } from "../actions";
 import { saveDiscoveredJob } from "./actions";
 import { scoreJobMatch } from "@/lib/matching";
 import { compareProfileSkillsToListing } from "@/lib/career-development";
+import { getPossibleRepostIds } from "@/lib/reposts";
 import { CAREER_PATHS, getCareerPath, matchesCareerPath } from "@/lib/career-paths";
 
 export const dynamic = "force-dynamic";
@@ -82,6 +83,7 @@ export default async function DiscoverPage({
     error?.message?.toLowerCase().includes("could not find the table");
 
   const jobs = data ?? [];
+  const possibleRepostIds = getPossibleRepostIds(jobs);
   const q = (params.q ?? "").trim().toLocaleLowerCase();
   const selectedMode = WORK_MODES.includes(params.work_mode as (typeof WORK_MODES)[number])
     ? params.work_mode
@@ -140,7 +142,7 @@ export default async function DiscoverPage({
           <h1>Discover <span>opportunities.</span></h1>
           <p>
             Browse job listings from reviewed sources where sharing is explicitly permitted.
-            Save an opportunity to your private tracker when you want to follow up.
+            Save an opportunity to your private tracker when you want to follow up. Similar company, title and location entries with different URLs are flagged as possible reposts, not removed.
           </p>
         </div>
 
@@ -224,6 +226,14 @@ export default async function DiscoverPage({
                       <span className="tracked-job-status">
                         {WORK_MODE_LABELS[job.workplace_type ?? "unspecified"] ?? "Not specified"}
                       </span>
+                      {possibleRepostIds.has(job.id) ? (
+                        <span
+                          className="tracked-job-repost"
+                          title="Same company, title and location appear with a different job URL. Check the employer listing; entries are kept separate."
+                        >
+                          Possible repost
+                        </span>
+                      ) : null}
                     </div>
                     <p className="tracked-job-company">
                       {job.company_name} · Source: {job.source_name}
