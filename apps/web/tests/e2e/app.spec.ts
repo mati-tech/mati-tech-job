@@ -436,6 +436,11 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
         company_name: "Example Security Systems",
         location: "Remote",
         workplace_type: "remote",
+        remote_eligibility: "restricted",
+        eligible_countries: ["DE", "NL"],
+        excluded_countries: ["US"],
+        eligibility_evidence_url: "https://example.test/eligibility",
+        eligibility_checked_at: new Date().toISOString(),
         description: "A second listing with the same company, title and location.",
         canonical_url: `https://example.test/jobs/reposted/${repostExternalJobId}`,
         listing_status: "active",
@@ -464,6 +469,15 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     await expect(card).toContainText("TypeScript");
     await expect(card).not.toContainText("Kubernetes");
     await expect(card).toContainText("no mention is not a skills-gap assessment");
+    await expect(card).toContainText("Remote country eligibility: Unknown — remote does not mean worldwide");
+
+    const restrictedCard = repostCards.filter({ hasText: "A second listing with the same company" });
+    await expect(restrictedCard).toContainText("Restricted to: DE, NL");
+    await expect(restrictedCard).toContainText("Excludes: US");
+    await expect(restrictedCard.getByRole("link", { name: "Eligibility evidence" })).toHaveAttribute(
+      "href",
+      "https://example.test/eligibility",
+    );
 
     // The native disclosure must be operable without a pointer.
     const explanation = card.locator("details");
