@@ -31,7 +31,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations applied to hosted dev Supabase; registry is **empty**. Worker fails clearly rather than reporting a successful zero-board run (T-25, PR #56); Ruff formatting regression fixed in PR #61. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000` |
 | Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
-| Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
+| Discover UI for shared listings | ✅ merged to `main` (PR #22; CI + DB tests green). Hosted dev migrations applied; registry remains empty, so no live employer-board listings are ingested. Possible reposts with the same company/title/location and distinct URLs are flagged, not merged or hidden (PR #63 pending). | `src/app/dashboard/discover/*`, migrations `20261219040000`, `20261219050000` |
 | Academy career-path filtering | ✅ merged in PR #59; all 77 Academy paths are available as a Discover filter. Final-head web, API, browser E2E and DB/RLS CI passed. Catalogue is a code mirror and must be refreshed when Academy `paths.json` changes. | `src/lib/career-paths.ts`, `src/app/dashboard/discover/page.tsx` |
 | Matching / scoring | ✅ merged to `main` (PR #26); deterministic weighted score, unknown-aware explanations and Best match sort. Discover also compares explicit profile skill facts against visible listing text (PR #62; exact mentions only, no gap inference). | `apps/web/src/lib/matching.ts`, Discover page |
 | CV evidence foundation | ✅ on `main` (PR #60); 13 candidate project records and 76-path role-family mapping. Every project record remains pending personal-contribution confirmation and cannot support first-person CV claims yet. | `src/lib/evidence.ts`, `docs/cv-evidence-model.md` |
@@ -41,7 +41,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #63 adds conservative possible-repost flags in Discover; PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
 **Recent merged work:** PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
@@ -379,6 +379,14 @@ Status values:
 - Show exact whole-token mentions only. Do not list unmentioned skills, infer qualifications or change the baseline match score.
 - State that absence from listing text is not a skills-gap assessment.
 - Add unit tests for fact-key allowlisting, comma-separated/array values, short-token false positives and unmentioned skills; add local-Supabase browser coverage with synthetic facts/listings and cleanup.
+- **Accept:** web lint, unit tests, typecheck, build, browser E2E and DB/RLS workflows pass on the final PR head; no migration or hosted data changes.
+
+
+### T-28 — Possible repost detection · `In progress (PR #63)`
+- Flag listings that share normalized company, title and location but have distinct canonical URLs.
+- Remove only common tracking parameters when comparing URLs; keep distinct listing records and original employer links visible.
+- Use the label “Possible repost”, never “duplicate”; do not hide, merge, delete or alter ranking for flagged listings.
+- Add unit coverage for positive groups, tracking-only URL differences, dissimilar listings and unknown fields; extend local-Supabase browser E2E to verify both entries remain visible.
 - **Accept:** web lint, unit tests, typecheck, build, browser E2E and DB/RLS workflows pass on the final PR head; no migration or hosted data changes.
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
