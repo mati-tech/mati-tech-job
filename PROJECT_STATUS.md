@@ -50,9 +50,9 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 ## Open work and release gates
 
-| In progress | [PR #64 — tracker URL identity](https://github.com/mati-tech/mati-tech-job/pull/64) | Preserves original links while deduplicating tracking-only URL variants and preserving case-sensitive paths; migration is not applied to hosted databases. |
 | Priority | Work | Current position / constraint |
 |---|---|---|
+| In progress | [PR #64 — tracker URL identity](https://github.com/mati-tech/mati-tech-job/pull/64) | Preserves original links while deduplicating tracking-only URL variants and preserving case-sensitive paths; migration is not applied to hosted databases. |
 | High | Verify Render service-role secret wiring | Confirm that the web service receives `SUPABASE_SERVICE_ROLE_KEY` through the correct environment group. Verify presence only; never expose or change its value without approval. |
 | In progress (deferred) | CV malware scanning | Not implemented. Intentionally deferred while the platform is for the owner's personal use only; revisit before allowing other users to upload CVs or opening public access. Existing extension/MIME/size/signature checks are not malware scanning. |
 | High | CV privacy and recovery assurance | Verify backup retention/restore and document access-token lifetime. Provider-managed backup deletion behavior is not verified. |
