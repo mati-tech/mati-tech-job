@@ -57,7 +57,7 @@ export default async function DiscoverPage({
   const { data, error } = await supabase
     .from("discovered_jobs")
     .select(
-      "id, title, company_name, source_name, location, workplace_type, employment_type, description, canonical_url, published_at, last_seen_at",
+      "id, title, company_name, source_name, location, workplace_type, employment_type, description, canonical_url, published_at, last_seen_at, remote_eligibility, eligible_countries, excluded_countries, eligibility_evidence_url, eligibility_checked_at",
     )
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("retrieved_at", { ascending: false })
@@ -254,6 +254,29 @@ export default async function DiscoverPage({
                     <p className="tracked-job-meta">
                       Location: {job.location || "Unknown"} · Salary: Unknown · Work authorization: Unknown
                       {job.employment_type ? " · " + job.employment_type : ""}
+                    </p>
+                    <p className="tracked-job-meta">
+                      Remote country eligibility:{" "}
+                      {job.remote_eligibility === "worldwide"
+                        ? "Worldwide (source evidence recorded)"
+                        : job.remote_eligibility === "restricted"
+                          ? `Restricted to: ${(job.eligible_countries ?? []).join(", ") || "countries not listed"}`
+                          : "Unknown — remote does not mean worldwide"}
+                      {(job.excluded_countries ?? []).length
+                        ? ` · Excludes: ${job.excluded_countries.join(", ")}`
+                        : ""}
+                      {job.eligibility_checked_at
+                        ? ` · Checked ${dateLabel(job.eligibility_checked_at)}`
+                        : ""}
+                      {job.eligibility_evidence_url ? (
+                        <>
+                          {" · "}
+                          <a href={job.eligibility_evidence_url} target="_blank" rel="noreferrer">
+                            Eligibility evidence
+                          </a>
+                        </>
+                      ) : ""}
+
                     </p>
                     {job.description ? (
                       <p className="tracked-job-notes">{plainText(job.description)}</p>
