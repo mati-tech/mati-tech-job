@@ -76,6 +76,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 - [x] Application overview correctly groups overdue, upcoming and missing-next-action jobs and links to each application (T-19 unit + Playwright E2E, PR #42).
 
 ### Discovery
+- [x] Discover compares explicitly labelled user skill facts (`skill`, `skills`, `technical_skill`) with visible listing text using exact whole-token matches; unmentioned skills are not presented as gaps. Unit and local-Supabase Playwright coverage passed in PR #62 (CI `50760917048`; DB/RLS `50760916872`).
 - [x] Academy career-path catalogue (77 paths) is exposed as a Discover filter; title/description matching and taxonomy completeness tests are included in PR #59. Final-head web lint, unit tests, typecheck, build, browser E2E, API lint/tests and DB/RLS CI all passed. Catalogue is a code mirror of `mati-tech-academy/curriculum/paths.json` and must be refreshed when that source changes.
 - [x] Connectors accept only valid board identifiers, reject non-HTTPS or foreign-host job URLs, and do not follow redirects (pytest).
 - [x] Only enabled + approved sources/boards are fetched; listings visible only when published, redistributable, active and unexpired; browser roles cannot write (pytest + pgTAP, PR #16).
