@@ -407,7 +407,13 @@ Status values:
 ### T-31 — Keyboard operation of Discover match explanations · `Done (PR #66 merged; final-head CI and DB/RLS green)`
 - Verify the native “Why this match?” disclosure can be focused and opened/closed with keyboard input in local-Supabase browser E2E.
 - Keep the semantic native `details`/`summary` control; do not replace it with a pointer-only widget.
-- **Accept:** browser E2E verifies keyboard focus, Enter to open and Space to close; web/API/DB CI passes on the final PR head. No hosted data or deployment changes.
+- **Accept:** browser E2E verifies keyboard focus, Enter to open and Space to close; final-head CI `50864384786` and DB/RLS `50864384608` passed. No hosted data or deployment changes.
+
+### T-32 — Evidence-backed remote country eligibility · `In progress (PR #67)`
+- Never infer worldwide applicant eligibility from a `remote` work-mode label.
+- Store `unknown`, `worldwide` or `restricted` eligibility separately from workplace type. Worldwide/restricted classifications require a dated HTTPS evidence URL; restricted classifications require an explicit country allow-list. Preserve optional exclusions.
+- Keep all existing listings `unknown` by default; ingestion must not invent or infer eligibility. Show the classification, countries, check date and evidence link in Discover.
+- **Accept:** pgTAP proves safe defaults and evidence constraints; Discover shows unknown/worldwide/restricted distinctly; API/web/browser and DB/RLS CI pass on the final PR head. No source activation or hosted migration.
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
