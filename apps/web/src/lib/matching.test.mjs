@@ -55,3 +55,32 @@ test("does not guess seniority when the title has no explicit preference term", 
   assert.equal(result.score, null);
   assert.equal(result.components.find((item) => item.key === "seniority")?.status, "unknown");
 });
+
+
+test("matches complete role phrases without substring collisions", () => {
+  const javaScript = scoreJobMatch(
+    { target_roles: ["Java"] },
+    { title: "JavaScript Developer" },
+  );
+  assert.equal(javaScript.components.find((item) => item.key === "role")?.status, "mismatch");
+
+  const java = scoreJobMatch(
+    { target_roles: ["Java"] },
+    { title: "Senior Java Engineer" },
+  );
+  assert.equal(java.components.find((item) => item.key === "role")?.status, "match");
+});
+
+test("preserves punctuation in technical role terms", () => {
+  const cpp = scoreJobMatch(
+    { target_roles: ["C++ Developer"] },
+    { title: "Senior C++ Developer" },
+  );
+  assert.equal(cpp.components.find((item) => item.key === "role")?.status, "match");
+
+  const csharp = scoreJobMatch(
+    { target_roles: ["C++ Developer"] },
+    { title: "Senior C# Developer" },
+  );
+  assert.equal(csharp.components.find((item) => item.key === "role")?.status, "mismatch");
+});
