@@ -7,7 +7,15 @@ export type RepostCandidate = {
 };
 
 function normalizeLabel(value: string | null): string {
-  return (value ?? "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+  let normalized = (value ?? "")
+    .normalize("NFKC")
+    .replaceAll("\\t", " ")
+    .replaceAll("\\n", " ")
+    .replaceAll("\\r", " ")
+    .trim()
+    .toLocaleLowerCase();
+  while (normalized.includes("  ")) normalized = normalized.replaceAll("  ", " ");
+  return normalized;
 }
 
 function normalizeJobUrl(value: string | null): string {
@@ -24,7 +32,9 @@ function normalizeJobUrl(value: string | null): string {
         url.searchParams.delete(key);
       }
     }
-    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\\/+$/, "");
+    while (url.pathname.length > 1 && url.pathname.endsWith("/")) {
+      url.pathname = url.pathname.slice(0, -1);
+    }
     return url.toString();
   } catch {
     return value.trim();
