@@ -28,6 +28,50 @@ export function hasSkillEvidence(
 }
 
 
+export type SkillMentionComparison = {
+  listedSkills: string[];
+  mentionedSkills: string[];
+};
+
+function containsWholeSkill(text: string, skill: string): boolean {
+  let index = text.indexOf(skill);
+  while (index !== -1) {
+    const before = index > 0 ? text[index - 1] : "";
+    const afterIndex = index + skill.length;
+    const after = afterIndex < text.length ? text[afterIndex] : "";
+    const isWordCharacter = (character: string) => /[\p{L}\p{N}]/u.test(character);
+    if (!isWordCharacter(before) && !isWordCharacter(after)) return true;
+    index = text.indexOf(skill, index + skill.length);
+  }
+  return false;
+}
+
+/**
+ * Compare only explicitly labelled user skill facts with the visible listing text.
+ * Unmentioned skills are omitted; absence from a description is not a skills-gap verdict.
+ */
+export function compareProfileSkillsToListing(
+  facts: Array<{ fact_key: string; fact_value: unknown }>,
+  listingText: string,
+): SkillMentionComparison {
+  const skillMap = new Map<string, string>();
+  for (const fact of facts) {
+    if (!SKILL_FACT_KEYS.has(fact.fact_key.trim().toLocaleLowerCase())) continue;
+    for (const value of stringValues(fact.fact_value)) {
+      const key = normalize(value);
+      if (key && !skillMap.has(key)) skillMap.set(key, value.trim());
+    }
+  }
+
+  const listedSkills = [...skillMap.values()];
+  const normalizedText = normalize(listingText);
+  const mentionedSkills = listedSkills.filter((skill) =>
+    containsWholeSkill(normalizedText, normalize(skill)),
+  );
+  return { listedSkills, mentionedSkills };
+}
+
+
 export type CareerSkillSuggestion = {
   role: string;
   areas: string[];

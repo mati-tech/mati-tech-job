@@ -6,7 +6,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 >
 > **AI agents and contributors:** start with [`AGENT.md`](AGENT.md). It has the current state, rules, commands and the prioritised task backlog.
 
-## Status (2026-12-20)
+## Status (2026-12-21)
 
 | Works on `main` | In progress / gated | Remaining work |
 |---|---|---|
@@ -35,6 +35,7 @@ The intended next product journey is to turn a user's verified career history in
 ### Daily job discovery
 
 - The target experience is a daily refresh of relevant opportunities, with source, original employer link, freshness, location/work mode, and an explainable match breakdown.
+- Discover compares the visible listing text with skills explicitly entered in the user's private profile and shows exact mentions only. An absent mention is never presented as a missing skill or qualification.
 - Discovery must use only official APIs, licensed feeds, or employer ATS endpoints whose access and reuse have been reviewed. Public visibility alone is not permission to ingest or republish a listing.
 - Keep unknown requirements unknown. Do not infer work authorization, sponsorship, language level, salary, or seniority when the listing or profile does not establish them.
 - Daily discovery may run automatically only after the owner has reviewed and enabled the relevant sources/boards and explicitly enabled the schedule. It must remain safe to pause.

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { saveDiscoveredJob } from "./actions";
 import { scoreJobMatch } from "@/lib/matching";
+import { compareProfileSkillsToListing } from "@/lib/career-development";
 import { CAREER_PATHS, getCareerPath, matchesCareerPath } from "@/lib/career-paths";
 
 export const dynamic = "force-dynamic";
@@ -61,11 +62,19 @@ export default async function DiscoverPage({
     .order("retrieved_at", { ascending: false })
     .limit(100);
 
-  const { data: preferences } = await supabase
-    .from("user_preferences")
-    .select("target_roles, preferred_countries, work_modes, seniority_levels")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const [{ data: preferences }, { data: profileFacts }] = await Promise.all([
+    supabase
+      .from("user_preferences")
+      .select("target_roles, preferred_countries, work_modes, seniority_levels")
+      .eq("user_id", userId)
+      .maybeSingle(),
+    supabase
+      .from("profile_facts")
+      .select("fact_key, fact_value")
+      .eq("user_id", userId)
+      .limit(100),
+  ]);
+  const skillFacts = profileFacts ?? [];
 
   const migrationMissing =
     error?.code === "42P01" ||
@@ -90,6 +99,7 @@ export default async function DiscoverPage({
   const rankedJobs = filteredJobs.map((job) => ({
     job,
     match: scoreJobMatch(preferences ?? {}, job),
+    skillComparison: compareProfileSkillsToListing(skillFacts, plainText(job.description)),
   }));
   if (params.sort === "match") {
     rankedJobs.sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1));
@@ -206,7 +216,7 @@ export default async function DiscoverPage({
                 <Link className="tracked-job-link" href="/dashboard/jobs">Open my tracker</Link>
               </div>
             ) : error ? null : rankedJobs.length ? (
-              rankedJobs.map(({ job, match }) => (
+              rankedJobs.map(({ job, match, skillComparison }) => (
                 <article className="tracked-job-card" key={job.id}>
                   <div className="tracked-job-main">
                     <div className="tracked-job-title-row">
@@ -237,6 +247,15 @@ export default async function DiscoverPage({
                     </p>
                     {job.description ? (
                       <p className="tracked-job-notes">{plainText(job.description)}</p>
+                    ) : null}
+                    {skillComparison.listedSkills.length ? (
+                      <p className="tracked-job-meta">
+                        <strong>Skills you listed mentioned in this listing:</strong>{" "}
+                        {skillComparison.mentionedSkills.length
+                          ? skillComparison.mentionedSkills.join(", ")
+                          : "No exact mentions found in the visible listing text."}{" "}
+                        This checks listing text only; no mention is not a skills-gap assessment.
+                      </p>
                     ) : null}
                     <div className="tracked-job-meta">
                       {job.published_at

@@ -110,7 +110,7 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 
 | ID | Idea | Priority |
 |---|---|---|
-| IMP-001 | Missing-skill analysis on the match breakdown | High |
+| IMP-001 | Missing-skill analysis on the match breakdown (future work must not infer a gap from a skill absent in listing text) | High |
 | IMP-003 | Re-post detection (same job, new URL) | High |
 | IMP-007 | Saved searches with daily digest | High |
 | IMP-009 | Answer vault for application forms (sensitive fields always confirmed) | High |
