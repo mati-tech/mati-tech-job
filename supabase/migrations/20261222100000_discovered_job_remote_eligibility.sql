@@ -25,12 +25,3 @@ alter table public.discovered_jobs
       and eligibility_checked_at is not null
     )
   );
-
-alter table public.discovered_jobs
-  add constraint discovered_jobs_eligibility_country_codes_check
-  check (
-    eligible_countries <@ array(
-      select upper(code)
-      from unnest(eligible_countries) as code
-    )
-  );
