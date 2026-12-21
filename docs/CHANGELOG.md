@@ -3,6 +3,7 @@
 One line per merged PR, newest first: date · PR · merge commit · summary · verification.
 
 | Date | PR | Merge commit | Summary | Verification |
+| 2026-12-21 | — | — | Documented the intended vacancy collection, verification, eligibility and explainable matching pipeline in README; clarified that proposed scoring weights are not deployed | Docs-only update; no runtime behavior changed |
 |---|---:|---|---|---|
 | 2026-12-21 | #63 | `730b9d0` | Added conservative possible-repost flags in Discover; listings remain separate | CI `50762242964` and DB/RLS `50762242962` passed on final PR head |
 | 2026-12-21 | #62 | `1586631` | Added evidence-only profile skill mentions to Discover; updated README and contributor docs | CI `50760917048` and DB/RLS `50760916872` passed on final PR head |
