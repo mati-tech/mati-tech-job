@@ -21,7 +21,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), and evidence-backed applicant-country eligibility (PR #67). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
 - **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage. Both changes passed final-head CI and DB/RLS checks.
@@ -31,6 +31,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
+| [#71](https://github.com/mati-tech/mati-tech-job/pull/71) | Separated source retention from employer vacancy expiry; added retention cleanup while preserving tracker records; final-head API/web/browser E2E and DB/RLS CI passed; hosted migration not applied |
 | [#70](https://github.com/mati-tech/mati-tech-job/pull/70) | Added expired-session rejection browser E2E with unusable refresh token; API/web/browser and DB/RLS CI passed on final PR head |
 | [#69](https://github.com/mati-tech/mati-tech-job/pull/69) | Added baseline browser security headers and exact response-header E2E assertions; CI `51073697023` and DB/RLS `51073697058` passed |
 | [#67](https://github.com/mati-tech/mati-tech-job/pull/67) | Added evidence-backed remote applicant-country eligibility with safe unknown defaults; CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed |
