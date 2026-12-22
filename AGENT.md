@@ -434,3 +434,10 @@ Status values:
 - Keep CSP separate until the app's inline/script/style and Supabase OAuth requirements are audited; do not ship a guessed policy that breaks authentication.
 - Add Playwright response-header assertions and preserve the existing no-powered-by-header behavior.
 - **Accept:** web lint, unit, typecheck, build, browser E2E and DB/RLS CI passed on final PR head `4e22e7918ccbe3f5acdab7ef846a3544d967e643` (CI `51073697023`, DB/RLS `51073697058`); merged as `f2a8211`. No hosting or deployment changes.
+
+
+### T-34 — Expired-session rejection · `In progress (PR pending)`
+- Extend isolated local-Supabase browser E2E to replace a signed-in session cookie with an expired access token and unusable refresh token.
+- Verify protected dashboard access returns to login instead of rendering authenticated content.
+- Keep the test local and synthetic; do not change hosted Supabase Auth settings, JWT lifetime, secrets or provider configuration.
+- **Accept:** browser E2E proves an expired session cannot access the dashboard; full web/API/browser and DB/RLS CI passes on the final PR head.
