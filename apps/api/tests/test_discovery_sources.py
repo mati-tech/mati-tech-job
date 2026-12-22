@@ -168,3 +168,59 @@ def test_lever_pagination_honors_source_request_rate_limit(monkeypatch) -> None:
     assert len(jobs) == 100
     assert len(delays) == 1
     assert delays[0] > 0
+
+
+
+def test_remoteok_feed_normalizes_jobs_and_skips_legal_header() -> None:
+    from app.discovery.sources import parse_remoteok_feed
+
+    jobs = parse_remoteok_feed(
+        [
+            {"legal": "Please credit Remote OK and link to each original job."},
+            {
+                "id": 123,
+                "position": "Python Backend Engineer",
+                "company": "Example GmbH",
+                "location": "Germany / Europe",
+                "date": "2026-12-20T09:30:00+00:00",
+                "url": "https://remoteok.com/remote-jobs/python-backend-engineer-123",
+                "description": "Build reliable APIs.",
+                "tags": ["python", "backend"],
+            },
+        ]
+    )
+
+    assert len(jobs) == 1
+    assert jobs[0].source == "remoteok"
+    assert jobs[0].source_job_id == "123"
+    assert jobs[0].title == "Python Backend Engineer"
+    assert jobs[0].company == "Example GmbH"
+    assert jobs[0].location == "Germany / Europe"
+    assert jobs[0].workplace_type == "remote"
+    assert "Tags: python, backend" in (jobs[0].description or "")
+    assert jobs[0].canonical_url.endswith("-123")
+    assert jobs[0].published_at == datetime(2026, 12, 20, 9, 30, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://remoteok.com/remote-jobs/123",
+        "https://evil.example/remote-jobs/123",
+        "https://remoteok.com.evil.example/remote-jobs/123",
+    ],
+)
+def test_remoteok_feed_rejects_untrusted_listing_urls(url: str) -> None:
+    from app.discovery.sources import parse_remoteok_feed
+
+    with pytest.raises(SourceFetchError):
+        parse_remoteok_feed(
+            [{"id": 1, "position": "Engineer", "company": "Example", "url": url}]
+        )
+
+
+def test_remoteok_feed_rejects_non_list_payload() -> None:
+    from app.discovery.sources import parse_remoteok_feed
+
+    with pytest.raises(SourceFetchError, match="unexpected payload"):
+        parse_remoteok_feed({"jobs": []})
