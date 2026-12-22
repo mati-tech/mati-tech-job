@@ -441,3 +441,12 @@ Status values:
 - Verify protected dashboard access returns to login instead of rendering authenticated content.
 - Keep the test local and synthetic; do not change hosted Supabase Auth settings, JWT lifetime, secrets or provider configuration.
 - **Accept:** browser E2E proves an expired session cannot access the dashboard; API/web/browser and DB/RLS workflows passed on final PR head `6eda25efa36efd2dfe28c829a0d7d9a9d7ece085` (CI `51075069856`, DB/RLS `51075069846`); merged as `0fcc424`. No hosted Auth changes.
+
+
+### T-35 — Separate vacancy expiry from source retention · In progress (PR #71)
+- Do not use a provider's retention_days as the employer's vacancy/application closing date.
+- Store source retention deadlines separately in retention_expires_at; leave expires_at unknown unless an employer-provided vacancy expiry is available.
+- Backfill existing worker-generated expiry values into the retention field and clear the misleading vacancy-expiry field.
+- Enforce retention by deleting discovered listing rows after their source retention deadline, even when a board scan fails or the approved-board registry is empty. Tracker references use ON DELETE SET NULL; candidate tracker records remain.
+- Add repository, worker and pgTAP tests. CI runs only against local Supabase; do not apply the migration to hosted databases or enable sources/schedules.
+- Accept: API tests verify separate fields and bounded deletion; DB/RLS tests verify safe defaults; API/web/browser and DB/RLS CI passes on final PR head.
