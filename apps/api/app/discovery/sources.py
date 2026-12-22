@@ -120,7 +120,11 @@ def parse_remoteok_feed(payload: Any) -> list[DiscoveredJob]:
 
         location = _text(item.get("location"))
         tags = item.get("tags")
-        tag_text = ", ".join(str(tag).strip() for tag in tags if str(tag).strip()) if isinstance(tags, list) else ""
+        tag_text = (
+            ", ".join(str(tag).strip() for tag in tags if str(tag).strip())
+            if isinstance(tags, list)
+            else ""
+        )
         description = _text(item.get("description"))
         if tag_text:
             description = f"{description or ''}\\nTags: {tag_text}".strip()
