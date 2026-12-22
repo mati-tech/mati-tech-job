@@ -31,6 +31,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
+| [#70](https://github.com/mati-tech/mati-tech-job/pull/70) | Added expired-session rejection browser E2E with unusable refresh token; API/web/browser and DB/RLS CI passed on final PR head |
 | [#69](https://github.com/mati-tech/mati-tech-job/pull/69) | Added baseline browser security headers and exact response-header E2E assertions; CI `51073697023` and DB/RLS `51073697058` passed |
 | [#67](https://github.com/mati-tech/mati-tech-job/pull/67) | Added evidence-backed remote applicant-country eligibility with safe unknown defaults; CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed |
 | [#66](https://github.com/mati-tech/mati-tech-job/pull/66) | Added keyboard E2E coverage for Discover match explanations; CI `50864384786` and DB/RLS `50864384608` passed |
