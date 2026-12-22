@@ -24,7 +24,6 @@
 
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
-| DATA-006 | High | Discovery / data lifecycle | The ingestion worker used source retention_days as discovered_jobs.expires_at, conflating storage-retention policy with the employer's vacancy closing date. | PR #71 separates retention_expires_at from employer expires_at, backfills existing worker-derived values, and purges rows after the approved source retention deadline. Tracker rows remain via ON DELETE SET NULL. Close after final-head API and DB/RLS CI pass. | T-35 |
 
 | DATA-005 | High | Discovery / eligibility | Remote workplace type did not establish which countries an employer accepts. | Fixed in PR #67: explicit `unknown`, `worldwide` and `restricted` states; dated HTTPS evidence required for non-unknown states; restricted roles require a country allow-list. New and existing rows default to unknown. Final-head CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed. | T-32 |
 | QA-002 | Medium | Matching | Role matching used raw substring containment, which could produce false positives such as `Java` matching `JavaScript`. | Fixed in PR #65: Unicode-aware normalized phrase boundaries avoid substring collisions and preserve punctuation-sensitive terms. Unit tests cover Java/JavaScript and C++/C#; CI `50783054664` and DB/RLS `50783054788` passed on final PR head. | T-30 |
@@ -41,6 +40,7 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
+| DATA-006 | 2026-12-22 | PR #71 separates `retention_expires_at` from employer vacancy `expires_at`, backfills legacy worker-generated values, and purges shared listing rows after source retention while preserving personal tracker rows via `ON DELETE SET NULL`. Final-head API, web, browser E2E and DB/RLS CI passed; hosted migration remains unapplied. |
 | P3-SCHEMA-001 | 2026-12-22 | PR #70 adds isolated browser coverage proving an expired access token with an unusable refresh token cannot access the protected dashboard; API/web/browser and DB/RLS CI passed on final PR head `6eda25e`. |
 | SEC-003 | 2026-12-22 | PR #69 adds baseline `nosniff`, `DENY`, strict-origin referrer, restrictive Permissions-Policy and HSTS headers with exact Playwright assertions; final-head CI `51073697023` and DB/RLS `51073697058` passed. CSP remains a separate reviewed task. |
 | DATA-005 | 2026-12-22 | PR #67 adds evidence-backed remote applicant-country eligibility, safe unknown defaults and Discover evidence display; final-head CI and DB/RLS workflows passed. |
