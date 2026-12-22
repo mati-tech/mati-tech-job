@@ -3,6 +3,7 @@
 One line per merged PR, newest first: date · PR · merge commit · summary · verification.
 
 | Date | PR | Merge commit | Summary | Verification |
+| 2026-12-22 | #71 | `202dfbb` | Separated source retention from employer vacancy expiry; added retention cleanup and tracker-reference preservation | Final-head API/web/browser E2E and DB/RLS CI passed; no hosted migration or deployment |
 | 2026-12-22 | #70 | `0fcc424` | Added expired-session rejection browser E2E with unusable refresh token | API/web/browser and DB/RLS CI passed on final PR head |
 | 2026-12-22 | #69 | `f2a8211` | Added baseline browser security headers and exact Playwright response-header assertions; CSP remains separately audited | CI `51073697023` and DB/RLS `51073697058` passed on final PR head |
 | 2026-12-22 | #67 | `087fd6e` | Added evidence-backed remote applicant-country eligibility; unknown by default and dated HTTPS evidence required for worldwide/restricted states | CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed on final PR head |
