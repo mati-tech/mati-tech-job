@@ -420,6 +420,12 @@ Status values:
 - Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
 - **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
 
+### T-37 — Verify stale-listing reconciliation boundaries · In progress
+- Add repository-level HTTP contract coverage proving stale reconciliation is scoped to one employer board, only old active rows, and sets both `listing_status=stale` and `is_published=false`.
+- Keep worker behavior conservative: run reconciliation only after a successful board fetch; a failed fetch must leave existing listing state unchanged.
+- Verify the empty-registry path still performs the independent source-retention purge before failing clearly.
+- **Accept:** API lint/format/tests and the full web/browser plus local-Supabase DB/RLS workflows pass on the final PR head. No schema, hosted data, source activation, schedules, secrets or deployment changes.
+
 ### Open owner decisions
 - PR #37 review: keep open for revision; integrate its curated role suggestions into PR #39's `target_skill` workflow before considering merge.
 - Close superseded draft PRs #6 and #11.
