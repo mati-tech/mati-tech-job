@@ -1,6 +1,6 @@
 # Project status — Mati-Tech Jobs
 
-**Last reviewed:** 2026-12-21  
+**Last reviewed:** 2026-12-22  
 **Repository:** [mati-tech/mati-tech-job](https://github.com/mati-tech/mati-tech-job)  
 **Development preview:** [Web app](https://mati-tech-jobs-web-4brd.onrender.com) · [API](https://mati-tech-jobs-api-4brd.onrender.com)
 
@@ -21,7 +21,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), and conservative possible-repost flags (PR #63; no automatic deduplication). The registry is currently empty; no live listings are being ingested.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), and evidence-backed applicant-country eligibility (PR #67). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
 - **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage. Both changes passed final-head CI and DB/RLS checks.
@@ -31,6 +31,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
+| [#67](https://github.com/mati-tech/mati-tech-job/pull/67) | Added evidence-backed remote applicant-country eligibility with safe unknown defaults; CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed |
 | [#66](https://github.com/mati-tech/mati-tech-job/pull/66) | Added keyboard E2E coverage for Discover match explanations; CI `50864384786` and DB/RLS `50864384608` passed |
 | [#65](https://github.com/mati-tech/mati-tech-job/pull/65) | Replaced substring role matching with Unicode-aware phrase boundaries; CI `50783054664` and DB/RLS `50783054788` passed |
 | [#64](https://github.com/mati-tech/mati-tech-job/pull/64) | Added trigger-maintained tracked-job URL identity; preserved original links and case-sensitive paths; CI `50771591504` and DB/RLS `50771591729` passed |
