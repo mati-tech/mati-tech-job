@@ -68,7 +68,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 | Medium | Supabase migration history | OPS-003: hosted dev ledger version `20261220150736` differs from repository migration filename `20261220160000`. Do not manually edit the ledger or run hosted migrations until a supported repair is confirmed. |
 | Medium | Auth security | Leaked-password protection is disabled on dev. Review and obtain owner approval before changing Auth settings. |
 | Medium | Database performance | Review three unindexed foreign keys reported by the advisor; do not add/remove indexes without evidence and a reviewed migration. |
-| Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; PR #70 verifies expired-session rejection. Broader keyboard and screen-reader coverage remains open. |
+| Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; PR #73 verifies Discover keyboard focus order. T-37 adds repository-level tests for stale-listing reconciliation boundaries; broader screen-reader and page-wide accessibility coverage remains open. |
 | Product | Application assistance | AI drafting/materials and application workflow are not built. Any submission must require explicit per-application user approval. |
 
 ## Guardrails
