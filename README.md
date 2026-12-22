@@ -152,3 +152,8 @@ See `.env.example` and the table in `AGENT.md` §4. Supabase URL and publishable
 ### Browser security headers
 
 The Next.js web app sends baseline response headers for MIME-sniffing protection, clickjacking protection, strict-origin referrer handling, disabled unused camera/microphone/geolocation permissions, and HSTS on HTTPS deployments. Playwright asserts the exact values. Content Security Policy (CSP) is intentionally not claimed or enabled until inline asset and Supabase authentication flows receive a dedicated compatibility audit.
+
+
+### Vacancy expiry versus source data retention
+
+A source's retention_days is a data-storage limit, not a vacancy closing date. Discovery stores that deadline separately as retention_expires_at; expires_at remains unknown unless an employer-provided closing date is available. The worker purges shared listing rows after their retention deadline, while saved personal tracker records remain and lose only their optional discovered-listing reference. The migration is code-reviewed and tested locally; hosted application remains separately gated.

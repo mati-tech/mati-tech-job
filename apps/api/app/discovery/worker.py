@@ -30,6 +30,8 @@ class DiscoveryRepository(Protocol):
 
     async def mark_aged_listings_stale(self, *, board_id: str, older_than: datetime) -> None: ...
 
+    async def purge_expired_retention(self, *, now: datetime) -> None: ...
+
 
 @dataclass(frozen=True)
 class BoardScanResult:
@@ -63,6 +65,8 @@ async def run_discovery_once(
     if run_time.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
 
+    # Enforce recorded source retention even when scans fail or no board is enabled.
+    await repository.purge_expired_retention(now=run_time)
     boards = await repository.list_fetchable_boards()
     if not boards:
         raise RuntimeError("No approved employer boards are configured; discovery did not run")

@@ -33,6 +33,7 @@ class FakeRepository:
         self.boards = [BOARD] if boards is None else boards
         self.upserts: list[tuple[str, list[DiscoveredJob], datetime]] = []
         self.stale_calls: list[tuple[str, datetime]] = []
+        self.retention_purge_calls: list[datetime] = []
 
     async def list_fetchable_boards(self) -> list[FetchableBoard]:
         return self.boards
@@ -43,6 +44,9 @@ class FakeRepository:
 
     async def mark_aged_listings_stale(self, *, board_id, older_than) -> None:
         self.stale_calls.append((board_id, older_than))
+
+    async def purge_expired_retention(self, *, now) -> None:
+        self.retention_purge_calls.append(now)
 
 
 def test_success_upserts_and_reconciles_aged_listings() -> None:
@@ -61,6 +65,7 @@ def test_success_upserts_and_reconciles_aged_listings() -> None:
     assert result.jobs_upserted == 1
     assert repository.upserts == [("board-1", [JOB, JOB], NOW)]
     assert repository.stale_calls == [("board-1", NOW - timedelta(days=10))]
+    assert repository.retention_purge_calls == [NOW]
 
 
 def test_failed_fetch_does_not_upsert_or_mark_existing_jobs_stale() -> None:
@@ -76,6 +81,8 @@ def test_failed_fetch_does_not_upsert_or_mark_existing_jobs_stale() -> None:
     assert result.scans[0].error == "SourceFetchError"
     assert repository.upserts == []
     assert repository.stale_calls == []
+    assert repository.retention_purge_calls == [NOW]
+    assert repository.retention_purge_calls == [NOW]
 
 
 def test_stale_cutoff_must_be_positive() -> None:

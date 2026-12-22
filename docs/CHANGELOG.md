@@ -3,7 +3,9 @@
 One line per merged PR, newest first: date · PR · merge commit · summary · verification.
 
 | Date | PR | Merge commit | Summary | Verification |
-| 2026-12-22 | #69 | `f2a8211` | Added baseline browser security headers and exact Playwright response-header assertions; CSP remains separately audited | CI `51073697023` and DB/RLS `51073697058` passed on final PR head |\n| 2026-12-22 | #67 | `087fd6e` | Added evidence-backed remote applicant-country eligibility; unknown by default and dated HTTPS evidence required for worldwide/restricted states | CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed on final PR head |
+| 2026-12-22 | #70 | `0fcc424` | Added expired-session rejection browser E2E with unusable refresh token | API/web/browser and DB/RLS CI passed on final PR head |
+| 2026-12-22 | #69 | `f2a8211` | Added baseline browser security headers and exact Playwright response-header assertions; CSP remains separately audited | CI `51073697023` and DB/RLS `51073697058` passed on final PR head |
+| 2026-12-22 | #67 | `087fd6e` | Added evidence-backed remote applicant-country eligibility; unknown by default and dated HTTPS evidence required for worldwide/restricted states | CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed on final PR head |
 | 2026-12-21 | — | — | Documented the intended vacancy collection, verification, eligibility and explainable matching pipeline in README; clarified that proposed scoring weights are not deployed | Docs-only update; no runtime behavior changed |
 |---|---:|---|---|---|
 | 2026-12-22 | #66 | `7188aa3` | Added keyboard E2E coverage for the Discover match explanation disclosure | CI `50864384786` and DB/RLS `50864384608` passed on final PR head |

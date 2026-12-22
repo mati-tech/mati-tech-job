@@ -27,7 +27,7 @@ Run one pass from `apps/api` after the discovered-jobs migration is present:
 SUPABASE_URL=https://YOUR_PROJECT.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY python -m app.discovery.worker
 ```
 
-Optional `DISCOVERY_STALE_AFTER_DAYS` defaults to 14. A successful board fetch upserts listings on `(source_id, external_job_id)`, refreshes last-seen/retrieved timestamps, and ages old listings to stale. A failed fetch is recorded and does not change that board's existing listing lifecycle. Source retention metadata is applied as an expiry date. The worker exits non-zero if any board scan fails so a scheduler can alert on partial failure.
+Optional `DISCOVERY_STALE_AFTER_DAYS` defaults to 14. A successful board fetch upserts listings on `(source_id, external_job_id)`, refreshes last-seen/retrieved timestamps, and ages old listings to stale. A failed fetch is recorded and does not change that board's existing listing lifecycle. Source retention metadata is stored separately from vacancy expiry and is enforced by deleting expired shared listing rows. The worker exits non-zero if any board scan fails so a scheduler can alert on partial failure.
 
 The process is one-shot and is suitable for a later daily scheduler, but no Render Cron service is created or activated by this code change. The worker is not run against hosted Supabase as part of CI.
 

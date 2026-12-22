@@ -107,4 +107,26 @@ def test_upsert_is_source_idempotent_and_sets_approved_publication_fields() -> N
     # Leave the new database field untouched so its safe default remains unknown.
     assert b'"remote_eligibility"' not in body
     assert b'"eligible_countries"' not in body
-    assert b'"expires_at":"2027-01-18T08:00:00+00:00"' in body
+    assert b'"expires_at"' not in body
+    assert b'"retention_expires_at":"2027-01-18T08:00:00+00:00"' in body
+
+
+def test_purge_deletes_only_rows_past_the_source_retention_deadline() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(204)
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            repository = SupabaseDiscoveryRepository(
+                supabase_url="https://project.supabase.co", service_role_key="secret", client=client
+            )
+            await repository.purge_expired_retention(now=NOW)
+
+    asyncio.run(run())
+    assert len(seen) == 1
+    assert seen[0].method == "DELETE"
+    assert dict(seen[0].url.params) == {"retention_expires_at": f"lt.{NOW.isoformat()}"}
+    assert seen[0].headers["Prefer"] == "return=minimal"
