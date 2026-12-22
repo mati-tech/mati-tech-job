@@ -20,7 +20,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | ADR-002 | Hybrid applications | Discovery, ranking and drafting may be automated. **Submitting** anything requires explicit per-application approval from the user. Optional auto-submit is far in the future: opt-in, per source, and only where the source's terms allow it. |
 | ADR-003 | Provider-agnostic AI | Any AI call goes through an adapter interface. Deterministic rules (eligibility, permissions, validation) stay outside the LLM. No AI integration exists yet. |
 
-## 2. Current state (verified 2026-12-21; update this table when reality changes)
+## 2. Current state (verified 2026-12-22; update this table when reality changes)
 
 | Area | State | Evidence / where |
 |---|---|---|
@@ -41,9 +41,9 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Hosting | 🟡 Render free dev-preview web + API services; auto-deploy from `main`. Web deployment was reported live on commit `774dd420` after PR #53; no separate production environment verified. | `render.yaml`; web: https://mati-tech-jobs-web-4brd.onrender.com; API: https://mati-tech-jobs-api-4brd.onrender.com |
 | FastAPI service | 🟡 deployed, serves health/API endpoints; discovery worker runs separately as a CLI. | `apps/api/app/main.py` |
 
-**Open PRs:** PR #67 adds evidence-backed remote country eligibility. PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #66 is merged. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
+**Open PRs:** PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #66 is merged. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
-**Recent merged work:** PR #66 adds keyboard E2E coverage for Discover match explanations; final-head CI `50864384786` and DB/RLS `50864384608` passed. PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
+**Recent merged work:** PR #67 adds evidence-backed remote applicant-country eligibility; final-head CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed. PR #66 adds keyboard E2E coverage for Discover match explanations; final-head CI `50864384786` and DB/RLS `50864384608` passed. PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete; the T-18 migration is applied to hosted development only, with migration-history reconciliation still open.
 
@@ -409,11 +409,11 @@ Status values:
 - Keep the semantic native `details`/`summary` control; do not replace it with a pointer-only widget.
 - **Accept:** browser E2E verifies keyboard focus, Enter to open and Space to close; final-head CI `50864384786` and DB/RLS `50864384608` passed. No hosted data or deployment changes.
 
-### T-32 — Evidence-backed remote country eligibility · `In progress (PR #67)`
+### T-32 — Evidence-backed remote country eligibility · `Done (PR #67 merged; final-head CI and DB/RLS green)`
 - Never infer worldwide applicant eligibility from a `remote` work-mode label.
 - Store `unknown`, `worldwide` or `restricted` eligibility separately from workplace type. Worldwide/restricted classifications require a dated HTTPS evidence URL; restricted classifications require an explicit country allow-list. Preserve optional exclusions.
 - Keep all existing listings `unknown` by default; ingestion must not invent or infer eligibility. Show the classification, countries, check date and evidence link in Discover.
-- **Accept:** pgTAP proves safe defaults and evidence constraints; Discover shows unknown/worldwide/restricted distinctly; API/web/browser and DB/RLS CI pass on the final PR head. No source activation or hosted migration.
+- **Accept:** pgTAP proves safe defaults and evidence constraints; Discover shows unknown/worldwide/restricted distinctly; API/web/browser and DB/RLS CI passed on final PR head (push CI `50913453753`, DB/RLS `50913453393`; PR CI `50913462073`, DB/RLS `50913462034`). No source activation or hosted migration.
 
 ### T-23 — Full Markdown documentation reconciliation · `Done (PR #47 merged)`
 - Review every repository Markdown file against the current code, tests, hosted migration ledger and deployment state.
