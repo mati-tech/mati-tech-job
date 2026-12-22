@@ -22,6 +22,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
 - **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested.
+- **Vacancy intake (in progress):** PR #78 adds literal email extraction with source-line provenance; PR #79 adds a paste-and-review flow and stores a user-selected contact in private tracker notes. Dedicated contact records and browser/database isolation tests remain open.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
 - **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage; PR #73 adds Discover keyboard focus-order coverage. Final-head CI and DB/RLS checks passed for both. Broader screen-reader coverage remains open.
@@ -31,6 +32,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
+| [#78](https://github.com/mati-tech/mati-tech-job/pull/78) | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests; final-head web/API/browser and DB/RLS CI passed |
 | [#73](https://github.com/mati-tech/mati-tech-job/pull/73) | Added keyboard focus-order E2E coverage for Discover filters and listing actions; final-head web/API/browser and DB/RLS CI passed |
 | [#71](https://github.com/mati-tech/mati-tech-job/pull/71) | Separated source retention from employer vacancy expiry; added retention cleanup while preserving tracker records; final-head API/web/browser E2E and DB/RLS CI passed; hosted migration not applied |
 | [#70](https://github.com/mati-tech/mati-tech-job/pull/70) | Added expired-session rejection browser E2E with unusable refresh token; API/web/browser and DB/RLS CI passed on final PR head |
