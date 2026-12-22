@@ -82,6 +82,7 @@ def test_failed_fetch_does_not_upsert_or_mark_existing_jobs_stale() -> None:
     assert repository.upserts == []
     assert repository.stale_calls == []
     assert repository.retention_purge_calls == [NOW]
+    assert repository.retention_purge_calls == [NOW]
 
 
 def test_stale_cutoff_must_be_positive() -> None:
