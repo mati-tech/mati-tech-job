@@ -5,7 +5,7 @@ This server-side discovery layer uses official ATS read endpoints and a vetted e
 ## Implemented read connectors
 
 - **Greenhouse** — public Job Board API; one configured employer board token per request.
-- **Lever** — public Postings API; supports global and EU API hosts and paged reads.
+- **Lever** — public Postings API; supports global and EU API hosts and paged reads.\n- **Remote OK (preparation only)** — a fixture-tested normalizer for the public JSON feed is available in `sources.py`. It is not a fetcher and is not connected to the ingestion worker. The catalogue marks it `permission_review`; do not activate it until authenticated-product display rights, required attribution/follow links, retention and eligibility handling are approved.
 
 Board identifiers must be entered into the vetted employer registry from an employer's official careers page. Each record stores the employer careers URL, evidence URL, discovery method, verification timestamps, reviewer and access/reuse decision. A board is fetchable only after identity and access/reuse approval are recorded. The registry starts empty; no employer is silently treated as approved.
 
@@ -13,7 +13,7 @@ Connectors validate identifiers and returned job URLs, refuse cross-host redirec
 
 ## Coverage strategy
 
-The source catalogue tracks ATS career pages, licensed aggregators, specialist/remote boards, and country-specific government services. Ashby, SmartRecruiters, Workable, Recruitee, Personio and additional providers remain permission-review candidates until commercial reuse rights and access conditions are verified. Aggregator APIs require credentials and provider agreements where applicable. LinkedIn and Indeed must use approved partner access; this project will not scrape logged-in pages or bypass access controls.
+The source catalogue tracks ATS career pages, licensed aggregators, specialist/remote boards, and country-specific government services. Remote OK's public feed terms require source credit and a follow link to each original listing; the current normalizer preserves the original listing URL, but no production display/attribution integration or rights review has been completed. Ashby, SmartRecruiters, Workable, Recruitee, Personio and additional providers remain permission-review candidates until commercial reuse rights and access conditions are verified. Aggregator APIs require credentials and provider agreements where applicable. LinkedIn and Indeed must use approved partner access; this project will not scrape logged-in pages or bypass access controls.
 
 Public ATS endpoints are generally **per employer**, not global search endpoints. Broad coverage therefore also needs a vetted employer-board directory and licensed aggregator feeds. A connector alone cannot discover every employer's board.
 
