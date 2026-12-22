@@ -39,13 +39,11 @@
 
 ## 3. Closed findings
 
-| P3-SCHEMA-001 | 2026-12-22 | PR #70 adds isolated browser coverage proving an expired access token with an unusable refresh token cannot access the protected dashboard; API/web/browser and DB/RLS CI passed on final PR head `6eda25e`. |
-
-| SEC-003 | 2026-12-22 | PR #69 adds baseline `nosniff`, `DENY`, strict-origin referrer, restrictive Permissions-Policy and HSTS headers with exact Playwright assertions; final-head CI `51073697023` and DB/RLS `51073697058` passed. CSP remains a separate reviewed task. |
-
-| DATA-005 | 2026-12-22 | PR #67 adds evidence-backed remote applicant-country eligibility, safe unknown defaults and Discover evidence display; final-head CI and DB/RLS workflows passed. |
-
 | ID | Closed | Resolution |
+|---|---|---|
+| P3-SCHEMA-001 | 2026-12-22 | PR #70 adds isolated browser coverage proving an expired access token with an unusable refresh token cannot access the protected dashboard; API/web/browser and DB/RLS CI passed on final PR head `6eda25e`. |
+| SEC-003 | 2026-12-22 | PR #69 adds baseline `nosniff`, `DENY`, strict-origin referrer, restrictive Permissions-Policy and HSTS headers with exact Playwright assertions; final-head CI `51073697023` and DB/RLS `51073697058` passed. CSP remains a separate reviewed task. |
+| DATA-005 | 2026-12-22 | PR #67 adds evidence-backed remote applicant-country eligibility, safe unknown defaults and Discover evidence display; final-head CI and DB/RLS workflows passed. |
 | QA-002 | 2026-12-21 | PR #65 replaces raw substring matching with Unicode-aware normalized phrase boundaries and adds Java/JavaScript and C++/C# regression tests. CI `50783054664` and DB/RLS `50783054788` passed. |
 | DATA-001 | 2026-12-21 | PR #64 adds trigger-maintained normalized job URL identity, preserving original URLs and historical rows while rejecting tracking-only duplicates. Final-head CI `50771591504` and DB/RLS `50771591729` passed; hosted migration remains gated by OPS-003 and owner approval. |
 |---|---|---|
