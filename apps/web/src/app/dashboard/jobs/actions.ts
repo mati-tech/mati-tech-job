@@ -52,9 +52,9 @@ export async function addTrackedJob(formData: FormData) {
   const contacts = extractVacancyEmailContacts(vacancyText);
   const selectedContact = contacts.find((contact) => contact.email.toLocaleLowerCase() === contactEmail.toLocaleLowerCase());
   const contactNote = selectedContact
-    ? `Contact from pasted vacancy: ${selectedContact.email}\\nSource: ${selectedContact.sourceExcerpt}`
+    ? `Contact from pasted vacancy: ${selectedContact.email}\nSource: ${selectedContact.sourceExcerpt}`
     : "";
-  const savedNotes = [notes, contactNote].filter(Boolean).join("\\n\\n");
+  const savedNotes = [notes, contactNote].filter(Boolean).join("\n\n");
 
   if (
     !title || title.length > 180 ||
