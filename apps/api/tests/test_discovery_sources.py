@@ -208,6 +208,9 @@ def test_remoteok_feed_normalizes_jobs_and_skips_legal_header() -> None:
         "http://remoteok.com/remote-jobs/123",
         "https://evil.example/remote-jobs/123",
         "https://remoteok.com.evil.example/remote-jobs/123",
+        "https://user@remoteok.com/remote-jobs/123",
+        "https://remoteok.com:8443/remote-jobs/123",
+        "https://remoteok.com:invalid/remote-jobs/123",
     ],
 )
 def test_remoteok_feed_rejects_untrusted_listing_urls(url: str) -> None:
