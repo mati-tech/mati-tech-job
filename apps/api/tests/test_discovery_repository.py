@@ -132,7 +132,6 @@ def test_purge_deletes_only_rows_past_the_source_retention_deadline() -> None:
     assert seen[0].headers["Prefer"] == "return=minimal"
 
 
-
 def test_mark_aged_listings_stale_only_targets_old_active_rows_for_one_board() -> None:
     seen: list[tuple[httpx.Request, bytes]] = []
 
