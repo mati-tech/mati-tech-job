@@ -110,11 +110,32 @@ export async function updateTrackedJobStatus(formData: FormData) {
 export async function updateTrackedJobNotes(formData: FormData) {
   const { supabase, userId } = await getUserContext();
   const id = field(formData, "job_id");
-  const notes = field(formData, "notes");
+  const submittedNotes = field(formData, "notes");
 
-  if (!id || notes.length > 4000) {
+  if (!id || submittedNotes.length > 4000) {
     redirect("/dashboard/jobs?error=notes");
   }
+
+  const { data: existingJob, error: readError } = await supabase
+    .from("tracked_jobs")
+    .select("notes")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (readError || !existingJob) redirect("/dashboard/jobs?error=notes");
+
+  // Keep the separately labelled vacancy-contact provenance when a user edits
+  // the general preparation notes in this interim notes-backed implementation.
+  const contactLines = (existingJob.notes ?? "")
+    .split("\n")
+    .filter((line: string) => line.startsWith("Contact from pasted vacancy:") || line.startsWith("Source:"));
+  const cleanNotes = submittedNotes
+    .split("\n")
+    .filter((line) => !line.startsWith("Contact from pasted vacancy:") && !line.startsWith("Source:"))
+    .join("\n")
+    .trim();
+  const notes = [cleanNotes, contactLines.join("\n")].filter(Boolean).join("\n\n");
 
   const { error } = await supabase
     .from("tracked_jobs")
