@@ -24,7 +24,6 @@
 
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
-| DATA-006 | High | Discovery / data lifecycle | The ingestion worker used source retention_days as discovered_jobs.expires_at, conflating storage-retention policy with the employer's vacancy closing date. | PR #71 separates retention_expires_at from employer expires_at, backfills existing worker-derived values, and purges rows after the approved source retention deadline. Tracker rows remain via ON DELETE SET NULL. Close after final-head API and DB/RLS CI pass. | T-35 |
 
 | DATA-005 | High | Discovery / eligibility | Remote workplace type did not establish which countries an employer accepts. | Fixed in PR #67: explicit `unknown`, `worldwide` and `restricted` states; dated HTTPS evidence required for non-unknown states; restricted roles require a country allow-list. New and existing rows default to unknown. Final-head CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed. | T-32 |
 | QA-002 | Medium | Matching | Role matching used raw substring containment, which could produce false positives such as `Java` matching `JavaScript`. | Fixed in PR #65: Unicode-aware normalized phrase boundaries avoid substring collisions and preserve punctuation-sensitive terms. Unit tests cover Java/JavaScript and C++/C#; CI `50783054664` and DB/RLS `50783054788` passed on final PR head. | T-30 |
@@ -38,6 +37,10 @@
 | AUD-003 | High | Privacy | CV library, UUIDv4 validation, two-user browser tests, authenticated JSON export and password-confirmed account deletion with verified cleanup of the `cv-documents` bucket are merged (PRs #24, #29, #30, #32, #35). The owner-approved CV retention rule is documented: retain until user-initiated deletion, with no automatic expiry. Malware scanning is not implemented and is tracked as in progress but deferred while the platform is personal-use only; it is required before other users can upload CVs or public access. Backup window and Render service-role secret configuration remain unverified. Access JWTs remain valid until expiry after refresh-session revocation. | Document JWT lifetime; verify secret configuration without exposing values and confirm backup/restore settings. Add malware scanning before multi-user/public CV uploads. CV retention decision is closed: retain until user deletion, no automatic expiry. | T-09 follow-ups |
 
 ## 3. Closed findings
+
+| ID | Closed | Resolution |
+|---|---|---|
+| DATA-006 | 2026-12-22 | PR #71 separates `retention_expires_at` from employer vacancy `expires_at`, backfills legacy worker-generated values, and purges shared listing rows after source retention while preserving personal tracker rows via `ON DELETE SET NULL`. Final-head API, web, browser E2E and DB/RLS CI passed; hosted migration remains unapplied. |
 
 | ID | Closed | Resolution |
 |---|---|---|
