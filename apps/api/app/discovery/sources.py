@@ -74,8 +74,18 @@ def _safe_url(value: Any, allowed_hosts: set[str]) -> str:
     from urllib.parse import urlparse
 
     url = _text(value)
-    parsed = urlparse(url or "")
-    if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
+    try:
+        parsed = urlparse(url or "")
+        port = parsed.port
+    except ValueError as exc:
+        raise SourceFetchError("Source returned a malformed job URL") from exc
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname not in allowed_hosts
+        or parsed.username is not None
+        or parsed.password is not None
+        or port not in (None, 443)
+    ):
         raise SourceFetchError("Source returned a non-HTTPS or unexpected job URL")
     return url or ""
 
