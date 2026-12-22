@@ -130,3 +130,33 @@ def test_purge_deletes_only_rows_past_the_source_retention_deadline() -> None:
     assert seen[0].method == "DELETE"
     assert dict(seen[0].url.params) == {"retention_expires_at": f"lt.{NOW.isoformat()}"}
     assert seen[0].headers["Prefer"] == "return=minimal"
+
+
+def test_mark_aged_listings_stale_only_targets_old_active_rows_for_one_board() -> None:
+    seen: list[tuple[httpx.Request, bytes]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request, request.read()))
+        return httpx.Response(204)
+
+    cutoff = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            repository = SupabaseDiscoveryRepository(
+                supabase_url="https://project.supabase.co", service_role_key="secret", client=client
+            )
+            await repository.mark_aged_listings_stale(board_id="board-1", older_than=cutoff)
+
+    asyncio.run(run())
+    assert len(seen) == 1
+    request, body = seen[0]
+    assert request.method == "PATCH"
+    assert request.url.path.endswith("/discovered_jobs")
+    assert dict(request.url.params) == {
+        "employer_board_id": "eq.board-1",
+        "listing_status": "eq.active",
+        "last_seen_at": f"lt.{cutoff.isoformat()}",
+    }
+    assert request.headers["Prefer"] == "return=minimal"
+    assert body == b'{"listing_status":"stale","is_published":false}'
