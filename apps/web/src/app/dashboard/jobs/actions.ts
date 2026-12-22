@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { extractVacancyEmailContacts } from "@/lib/vacancy-contacts";
 
 const STATUSES = ["saved", "applied", "interviewing", "offer", "rejected", "withdrawn"] as const;
 type JobStatus = (typeof STATUSES)[number];
@@ -46,6 +47,14 @@ export async function addTrackedJob(formData: FormData) {
   const location = field(formData, "location");
   const workMode = field(formData, "work_mode");
   const notes = field(formData, "notes");
+  const vacancyText = field(formData, "vacancy_text");
+  const contactEmail = field(formData, "contact_email");
+  const contacts = extractVacancyEmailContacts(vacancyText);
+  const selectedContact = contacts.find((contact) => contact.email.toLocaleLowerCase() === contactEmail.toLocaleLowerCase());
+  const contactNote = selectedContact
+    ? `Contact from pasted vacancy: ${selectedContact.email}\\nSource: ${selectedContact.sourceExcerpt}`
+    : "";
+  const savedNotes = [notes, contactNote].filter(Boolean).join("\\n\\n");
 
   if (
     !title || title.length > 180 ||
@@ -53,6 +62,9 @@ export async function addTrackedJob(formData: FormData) {
     !originalUrl || originalUrl.length > 2048 ||
     location.length > 180 ||
     notes.length > 4000 ||
+    vacancyText.length > 20000 ||
+    (contactEmail && !selectedContact) ||
+    savedNotes.length > 4000 ||
     (workMode && !["remote", "hybrid", "onsite"].includes(workMode))
   ) {
     redirect("/dashboard/jobs?error=invalid");
@@ -65,7 +77,7 @@ export async function addTrackedJob(formData: FormData) {
     original_url: originalUrl,
     location: location || null,
     work_mode: workMode || null,
-    notes: notes || null,
+    notes: savedNotes || null,
     status: "saved",
   });
 
