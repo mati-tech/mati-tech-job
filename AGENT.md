@@ -427,3 +427,10 @@ Status values:
 - Keep, repurpose or suspend the FastAPI web service (it serves only health checks).
 - Enable Supabase leaked-password protection (may need a paid plan).
 - Focus: a personal tool first, or public SaaS polish (this affects onboarding, quotas and legal pages).
+
+
+### T-33 — Baseline web security headers · `In progress (PR pending)`
+- Add conservative browser security headers at the Next.js response layer: MIME sniffing protection, clickjacking protection, strict-origin referrer policy, disable unused camera/microphone/geolocation APIs, and HTTPS HSTS.
+- Keep CSP separate until the app's inline/script/style and Supabase OAuth requirements are audited; do not ship a guessed policy that breaks authentication.
+- Add Playwright response-header assertions and preserve the existing no-powered-by-header behavior.
+- **Accept:** web lint, unit, typecheck, build, browser E2E and DB/RLS CI pass on the final PR head; no hosting or deployment changes.
