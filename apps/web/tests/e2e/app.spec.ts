@@ -498,6 +498,32 @@ test("Discover renders untrusted descriptions as text and fits mobile and tablet
     await expect(repostCards).toHaveCount(2);
     await expect(repostCards.locator(".tracked-job-repost")).toHaveCount(2);
     const card = repostCards.filter({ hasText: 'alert("xss")' });
+
+    // Check the Discover filter and listing actions in their natural keyboard order.
+    const searchField = page.getByRole("textbox", { name: "Search roles" });
+    const sortField = page.getByRole("combobox", { name: "Sort by" });
+    const careerPathField = page.getByRole("combobox", { name: "Career path" });
+    const workModeField = page.getByRole("combobox", { name: "Work mode" });
+    const filterButton = page.getByRole("button", { name: "Filter" });
+    await searchField.focus();
+    await expect(searchField).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(sortField).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(careerPathField).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(workModeField).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(filterButton).toBeFocused();
+
+    const employerLink = card.getByRole("link", { name: "Open employer listing" });
+    const saveButton = card.getByRole("button", { name: "Save to tracker" });
+    await employerLink.focus();
+    await expect(employerLink).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(saveButton).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(employerLink).toBeFocused();
     await expect(card).toBeVisible();
     const description = card.locator(".tracked-job-notes");
     await expect(description).toContainText('alert("xss") Platform Engineer');

@@ -450,3 +450,10 @@ Status values:
 - Enforce retention by deleting discovered listing rows after their source retention deadline, even when a board scan fails or the approved-board registry is empty. Tracker references use ON DELETE SET NULL; candidate tracker records remain.
 - Add repository, worker and pgTAP tests. CI runs only against local Supabase; do not apply the migration to hosted databases or enable sources/schedules.
 - Delivered in PR #71 (`202dfbbd`): API repository/worker tests cover separate retention and vacancy-expiry fields and purge behavior; pgTAP verifies safe defaults; final-head API, web, browser E2E and DB/RLS CI all passed. Hosted migration remains unapplied; source activation and deployment remain disabled.
+
+
+### T-36 — Discover keyboard navigation coverage · `In progress`
+- Extend local-Supabase Playwright coverage beyond the match disclosure: verify keyboard focus moves through the Discover search, sort, career-path and work-mode controls to Filter, and from the employer listing link to Save to tracker and back.
+- Keep controls native and labelled; do not add custom keyboard handling where browser semantics already work.
+- This is focused keyboard-operability coverage, not a complete accessibility audit. Broad screen-reader and page-wide keyboard coverage remains open.
+- **Accept:** browser E2E passes on the final PR head; web lint/typecheck/build and DB/RLS workflows pass. No hosted data, source activation or deployment changes.
