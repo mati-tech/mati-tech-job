@@ -41,6 +41,18 @@ SOURCE_CATALOG = (
         ),
     ),
     SourceCapability(
+        provider="remoteok",
+        access_method="public JSON feed",
+        status="permission_review",
+        board_identifier_required=False,
+        notes=(
+            "A deterministic normalizer is available for fixture-backed testing. "
+            "Before activation, verify current feed terms, required Remote OK "
+            "attribution and follow links, authenticated-product display rights, "
+            "retention, and country-eligibility handling. No feed polling is enabled."
+        ),
+    ),
+    SourceCapability(
         provider="ashby",
         access_method="public job-posting API / partner feed",
         status="permission_review",
