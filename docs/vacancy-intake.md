@@ -13,7 +13,8 @@
 ## Remaining T-42 work
 
 - Store contacts in a dedicated owner-scoped `job_contacts` table with RLS and anonymous-access denial, rather than in free-form notes.
-- Add database isolation tests and browser coverage for paste → contact review → tracker save.
+- PR #79 adds Playwright coverage for paste → explicit contact review → save and verifies provenance survives preparation-note edits. Final-head CI is pending.
+- Add pgTAP owner-isolation and anonymous-access tests for the future dedicated contact table.
 - Decide whether manual contact entry without an email present in the pasted vacancy should be supported; current behavior only accepts an address found literally in the supplied text.
 - Preserve existing tracker URL identity and duplicate handling.
 
