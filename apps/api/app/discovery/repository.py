@@ -118,7 +118,7 @@ class SupabaseDiscoveryRepository:
         if not unique:
             return 0
 
-        expires_at = (
+        retention_expires_at = (
             now + timedelta(days=board.retention_days) if board.retention_days is not None else None
         )
         rows: list[dict[str, Any]] = []
@@ -141,7 +141,10 @@ class SupabaseDiscoveryRepository:
                     "published_at": job.published_at.isoformat() if job.published_at else None,
                     "retrieved_at": now.isoformat(),
                     "last_seen_at": now.isoformat(),
-                    "expires_at": expires_at.isoformat() if expires_at else None,
+                    # Source retention is a storage deadline, not the vacancy closing date.
+                    "retention_expires_at": (
+                        retention_expires_at.isoformat() if retention_expires_at else None
+                    ),
                     "listing_status": "active",
                     # This query only returns a source and board whose commercial
                     # redistribution permissions have both been explicitly approved.
@@ -158,6 +161,15 @@ class SupabaseDiscoveryRepository:
         )
         response.raise_for_status()
         return len(rows)
+
+    async def purge_expired_retention(self, *, now: datetime) -> None:
+        """Delete listings whose approved source retention window has elapsed."""
+        response = await self.client.delete(
+            f"{self.base_url}/discovered_jobs",
+            params={"retention_expires_at": f"lt.{now.isoformat()}"},
+            headers={"Prefer": "return=minimal"},
+        )
+        response.raise_for_status()
 
     async def mark_aged_listings_stale(
         self,
