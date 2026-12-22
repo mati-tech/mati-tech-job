@@ -39,6 +39,8 @@
 
 ## 3. Closed findings
 
+| SEC-003 | 2026-12-22 | PR #69 adds baseline `nosniff`, `DENY`, strict-origin referrer, restrictive Permissions-Policy and HSTS headers with exact Playwright assertions; final-head CI `51073697023` and DB/RLS `51073697058` passed. CSP remains a separate reviewed task. |
+
 | DATA-005 | 2026-12-22 | PR #67 adds evidence-backed remote applicant-country eligibility, safe unknown defaults and Discover evidence display; final-head CI and DB/RLS workflows passed. |
 
 | ID | Closed | Resolution |
