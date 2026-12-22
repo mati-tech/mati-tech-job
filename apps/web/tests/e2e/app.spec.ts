@@ -210,6 +210,31 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toHaveCount(0);
 });
 
+test("an expired session with an unusable refresh token is rejected", async ({ page }) => {
+  await signIn(page, accounts[0].email);
+
+  const authCookie = (await page.context().cookies()).find((cookie) =>
+    /^sb-.+-auth-token$/.test(cookie.name),
+  );
+  expect(authCookie, "Supabase auth cookie should exist after sign-in").toBeTruthy();
+
+  const expiredSession = {
+    access_token: "expired-access-token",
+    refresh_token: "invalid-refresh-token",
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: 1,
+  };
+  await page.context().addCookies([{
+    ...authCookie!,
+    value: `base64-${Buffer.from(JSON.stringify(expiredSession)).toString("base64url")}`,
+  }]);
+
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+  await expect(page.getByRole("heading", { name: /sign in|welcome back/i })).toBeVisible();
+});
+
 test("sign out ends the session and protects the dashboard", async ({ page }) => {
   await signIn(page, accounts[0].email);
   await page.getByRole("button", { name: "Sign out" }).click();

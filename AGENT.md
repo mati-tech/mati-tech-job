@@ -25,7 +25,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Area | State | Evidence / where |
 |---|---|---|
 | Web foundation (Next.js 16.5, React 19.3, TS 5.9) | ✅ on `main` | `apps/web`, CI job "Web typecheck and build" |
-| Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
+| Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview. PR #70 adds E2E coverage rejecting expired sessions when refresh is unusable. | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
 | Manual job tracker and application workflow | ✅ on `main`; T-29 merged in PR #64. Includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and an application attention overview. PR #64 adds a trigger-maintained URL identity that preserves original links, strips common tracking parameters and preserves path case. Its migration is not applied to hosted development. Hosted ledger version `20261220150736` differs from the original merged migration filename `20261220160000`; see OPS-003 before any future remote migration push. | `src/app/dashboard/jobs/*`, `tracked_job_events`, proposed migration `20261221100000_tracked_job_url_normalization.sql`; hosted ledger entry `20261220150736`; see OPS-003 and `supabase/README.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
@@ -43,7 +43,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 
 **Open PRs:** PR #58 is a Germany job-source shortlist; it remains subject to source-compliance review and is not approved for activation. PR #66 is merged. PR #55 was closed as superseded because it included projects from a separate GitHub identity; PR #56 and PR #60 are merged. Re-check GitHub before starting new work. PRs #49–#53 are merged. PR #37 was closed as superseded by #51; earlier drafts #5, #6 and #11 are also closed as superseded.
 
-**Recent merged work:** PR #67 adds evidence-backed remote applicant-country eligibility; final-head CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed. PR #66 adds keyboard E2E coverage for Discover match explanations; final-head CI `50864384786` and DB/RLS `50864384608` passed. PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
+**Recent merged work:** PR #69 adds baseline browser security headers (HSTS, `nosniff`, frame denial, strict-origin referrer policy and restrictive Permissions-Policy); final-head CI `51073697023` and DB/RLS `51073697058` passed. PR #68 reconciles PR #67 documentation. PR #67 adds evidence-backed remote applicant-country eligibility; final-head CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed. PR #66 adds keyboard E2E coverage for Discover match explanations; final-head CI `50864384786` and DB/RLS `50864384608` passed. PR #61 fixes the discovery worker's Ruff formatting regression; API, web and browser E2E CI all passed on the final head. PR #59 adds Academy's 77 career paths as a Discover filter; final-head web/API/browser E2E and DB/RLS checks passed. PR #50 recorded the hosted T-18 development migration and OPS-003 ledger mismatch; #51 integrated curated role-to-skill suggestions into `target_skill`; #52 documented user-controlled CV retention; #53 added negative CV upload E2E tests for misleading PDF signatures and oversized files. See `docs/CHANGELOG.md` for the merge records.
 
 **Rough progress estimate:** ~80% of the agreed foundation and core application-management journey is implemented on `main`. Profile, discovery UI, baseline matching, CV library, tracker notes/follow-ups and application overview are merged. This is not a production-readiness claim: live discovery, remaining CV privacy controls, recovery assurance and application assistance are incomplete; the T-18 migration is applied to hosted development only, with migration-history reconciliation still open.
 
@@ -429,8 +429,15 @@ Status values:
 - Focus: a personal tool first, or public SaaS polish (this affects onboarding, quotas and legal pages).
 
 
-### T-33 — Baseline web security headers · `In progress (PR pending)`
+### T-33 — Baseline web security headers · `Done (PR #69 merged; final-head CI + DB/RLS green)`
 - Add conservative browser security headers at the Next.js response layer: MIME sniffing protection, clickjacking protection, strict-origin referrer policy, disable unused camera/microphone/geolocation APIs, and HTTPS HSTS.
 - Keep CSP separate until the app's inline/script/style and Supabase OAuth requirements are audited; do not ship a guessed policy that breaks authentication.
 - Add Playwright response-header assertions and preserve the existing no-powered-by-header behavior.
-- **Accept:** web lint, unit, typecheck, build, browser E2E and DB/RLS CI pass on the final PR head; no hosting or deployment changes.
+- **Accept:** web lint, unit, typecheck, build, browser E2E and DB/RLS CI passed on final PR head `4e22e7918ccbe3f5acdab7ef846a3544d967e643` (CI `51073697023`, DB/RLS `51073697058`); merged as `f2a8211`. No hosting or deployment changes.
+
+
+### T-34 — Expired-session rejection · `In progress (PR pending)`
+- Extend isolated local-Supabase browser E2E to replace a signed-in session cookie with an expired access token and unusable refresh token.
+- Verify protected dashboard access returns to login instead of rendering authenticated content.
+- Keep the test local and synthetic; do not change hosted Supabase Auth settings, JWT lifetime, secrets or provider configuration.
+- **Accept:** browser E2E proves an expired session cannot access the dashboard; full web/API/browser and DB/RLS CI passes on the final PR head.
