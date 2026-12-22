@@ -31,7 +31,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
-| [#67](https://github.com/mati-tech/mati-tech-job/pull/67) | Added evidence-backed remote applicant-country eligibility with safe unknown defaults; CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed |
+| [#69](https://github.com/mati-tech/mati-tech-job/pull/69) | Added baseline browser security headers and exact response-header E2E assertions; CI `51073697023` and DB/RLS `51073697058` passed |\n| [#67](https://github.com/mati-tech/mati-tech-job/pull/67) | Added evidence-backed remote applicant-country eligibility with safe unknown defaults; CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed |
 | [#66](https://github.com/mati-tech/mati-tech-job/pull/66) | Added keyboard E2E coverage for Discover match explanations; CI `50864384786` and DB/RLS `50864384608` passed |
 | [#65](https://github.com/mati-tech/mati-tech-job/pull/65) | Replaced substring role matching with Unicode-aware phrase boundaries; CI `50783054664` and DB/RLS `50783054788` passed |
 | [#64](https://github.com/mati-tech/mati-tech-job/pull/64) | Added trigger-maintained tracked-job URL identity; preserved original links and case-sensitive paths; CI `50771591504` and DB/RLS `50771591729` passed |
@@ -56,7 +56,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | Priority | Work | Current position / constraint |
 |---|---|---|
-| Medium | Baseline web security headers | T-33 adds response headers and browser assertions; CSP remains a separately reviewed item. |
+| Medium | Baseline web security headers | Done in PR #69; CSP remains a separately reviewed item. |
 | High | Verify Render service-role secret wiring | Confirm that the web service receives `SUPABASE_SERVICE_ROLE_KEY` through the correct environment group. Verify presence only; never expose or change its value without approval. |
 | In progress (deferred) | CV malware scanning | Not implemented. Intentionally deferred while the platform is for the owner's personal use only; revisit before allowing other users to upload CVs or opening public access. Existing extension/MIME/size/signature checks are not malware scanning. |
 | High | CV privacy and recovery assurance | Verify backup retention/restore and document access-token lifetime. Provider-managed backup deletion behavior is not verified. |
@@ -64,7 +64,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 | Medium | Supabase migration history | OPS-003: hosted dev ledger version `20261220150736` differs from repository migration filename `20261220160000`. Do not manually edit the ledger or run hosted migrations until a supported repair is confirmed. |
 | Medium | Auth security | Leaked-password protection is disabled on dev. Review and obtain owner approval before changing Auth settings. |
 | Medium | Database performance | Review three unindexed foreign keys reported by the advisor; do not add/remove indexes without evidence and a reviewed migration. |
-| Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; expand coverage to other controls and screen readers, and test session expiry/sign-out. |
+| Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; expand coverage to other controls and screen readers, and test expired-session rejection in T-34; broader keyboard and screen-reader coverage remains open. |
 | Product | Application assistance | AI drafting/materials and application workflow are not built. Any submission must require explicit per-application user approval. |
 
 ## Guardrails
