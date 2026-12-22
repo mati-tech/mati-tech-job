@@ -103,4 +103,8 @@ def test_upsert_is_source_idempotent_and_sets_approved_publication_fields() -> N
     assert b'"redistribution_allowed":true' in body
     assert b'"is_published":true' in body
     assert b'"listing_status":"active"' in body
+    # ATS workplace type does not establish applicant-country eligibility.
+    # Leave the new database field untouched so its safe default remains unknown.
+    assert b'"remote_eligibility"' not in body
+    assert b'"eligible_countries"' not in body
     assert b'"expires_at":"2027-01-18T08:00:00+00:00"' in body

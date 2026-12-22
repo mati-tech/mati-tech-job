@@ -31,6 +31,8 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
+| [#66](https://github.com/mati-tech/mati-tech-job/pull/66) | Added keyboard E2E coverage for Discover match explanations; CI `50864384786` and DB/RLS `50864384608` passed |
+| [#65](https://github.com/mati-tech/mati-tech-job/pull/65) | Replaced substring role matching with Unicode-aware phrase boundaries; CI `50783054664` and DB/RLS `50783054788` passed |
 | [#64](https://github.com/mati-tech/mati-tech-job/pull/64) | Added trigger-maintained tracked-job URL identity; preserved original links and case-sensitive paths; CI `50771591504` and DB/RLS `50771591729` passed |
 | [#63](https://github.com/mati-tech/mati-tech-job/pull/63) | Added conservative possible-repost flags; listings remain separate; final-head CI and DB/RLS passed |
 | [#62](https://github.com/mati-tech/mati-tech-job/pull/62) | Added evidence-only profile skill mentions in Discover; final-head CI and DB/RLS passed |
@@ -60,7 +62,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 | Medium | Supabase migration history | OPS-003: hosted dev ledger version `20261220150736` differs from repository migration filename `20261220160000`. Do not manually edit the ledger or run hosted migrations until a supported repair is confirmed. |
 | Medium | Auth security | Leaked-password protection is disabled on dev. Review and obtain owner approval before changing Auth settings. |
 | Medium | Database performance | Review three unindexed foreign keys reported by the advisor; do not add/remove indexes without evidence and a reviewed migration. |
-| Medium | Quality and accessibility | Expand keyboard/screen-reader coverage and test session expiry/sign-out; review remaining checklist items in `improvement.md`. |
+| Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; expand coverage to other controls and screen readers, and test session expiry/sign-out. |
 | Product | Application assistance | AI drafting/materials and application workflow are not built. Any submission must require explicit per-application user approval. |
 
 ## Guardrails

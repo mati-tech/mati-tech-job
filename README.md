@@ -43,6 +43,7 @@ The tracker keeps the original employer URL for display and application use, whi
 - Listings with the same normalized company, title and location but different canonical URLs are flagged as possible reposts; they remain separate and are never automatically hidden or merged (PR #63).
 - Discovery must use only official APIs, licensed feeds, or employer ATS endpoints whose access and reuse have been reviewed. Public visibility alone is not permission to ingest or republish a listing.
 - Keep unknown requirements unknown. Do not infer work authorization, sponsorship, language level, salary, or seniority when the listing or profile does not establish them.
+- Treat remote workplace type and applicant-country eligibility as separate facts. A `remote` label is not proof of worldwide hiring. The T-32 schema stores `unknown` by default; only a dated source URL can support `worldwide` or `restricted`, and restricted listings carry an explicit country allow-list. Eligibility evidence is displayed separately from work authorization.
 - Daily discovery may run automatically only after the owner has reviewed and enabled the relevant sources/boards and explicitly enabled the schedule. It must remain safe to pause.
 - Job discovery and CV drafting do not authorize an application. **Every employer application submission and employer communication requires the user's explicit approval for that specific action.**
 
