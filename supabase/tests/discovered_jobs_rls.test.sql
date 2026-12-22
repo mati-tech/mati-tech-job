@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(17);
 
 insert into public.job_sources (
   provider, access_method, access_status, commercial_use_allowed, enabled
@@ -51,6 +51,16 @@ select is(
   (select remote_eligibility from public.discovered_jobs where external_job_id = 'public-1'),
   'unknown',
   'Remote country eligibility defaults to unknown'
+);
+select is(
+  (select expires_at from public.discovered_jobs where external_job_id = 'public-1'),
+  null::timestamptz,
+  'Vacancy closing date remains unknown unless the employer provides one'
+);
+select is(
+  (select retention_expires_at from public.discovered_jobs where external_job_id = 'public-1'),
+  null::timestamptz,
+  'Source data-retention deadline is separate and defaults to unknown'
 );
 select throws_ok(
   $q$update public.discovered_jobs
