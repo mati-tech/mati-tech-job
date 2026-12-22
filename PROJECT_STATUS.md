@@ -31,7 +31,8 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
-| [#69](https://github.com/mati-tech/mati-tech-job/pull/69) | Added baseline browser security headers and exact response-header E2E assertions; CI `51073697023` and DB/RLS `51073697058` passed |\n| [#67](https://github.com/mati-tech/mati-tech-job/pull/67) | Added evidence-backed remote applicant-country eligibility with safe unknown defaults; CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed |
+| [#69](https://github.com/mati-tech/mati-tech-job/pull/69) | Added baseline browser security headers and exact response-header E2E assertions; CI `51073697023` and DB/RLS `51073697058` passed |
+| [#67](https://github.com/mati-tech/mati-tech-job/pull/67) | Added evidence-backed remote applicant-country eligibility with safe unknown defaults; CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed |
 | [#66](https://github.com/mati-tech/mati-tech-job/pull/66) | Added keyboard E2E coverage for Discover match explanations; CI `50864384786` and DB/RLS `50864384608` passed |
 | [#65](https://github.com/mati-tech/mati-tech-job/pull/65) | Replaced substring role matching with Unicode-aware phrase boundaries; CI `50783054664` and DB/RLS `50783054788` passed |
 | [#64](https://github.com/mati-tech/mati-tech-job/pull/64) | Added trigger-maintained tracked-job URL identity; preserved original links and case-sensitive paths; CI `50771591504` and DB/RLS `50771591729` passed |
@@ -64,7 +65,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 | Medium | Supabase migration history | OPS-003: hosted dev ledger version `20261220150736` differs from repository migration filename `20261220160000`. Do not manually edit the ledger or run hosted migrations until a supported repair is confirmed. |
 | Medium | Auth security | Leaked-password protection is disabled on dev. Review and obtain owner approval before changing Auth settings. |
 | Medium | Database performance | Review three unindexed foreign keys reported by the advisor; do not add/remove indexes without evidence and a reviewed migration. |
-| Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; expand coverage to other controls and screen readers, and test expired-session rejection in T-34; broader keyboard and screen-reader coverage remains open. |
+| Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; PR #70 verifies expired-session rejection. Broader keyboard and screen-reader coverage remains open. |
 | Product | Application assistance | AI drafting/materials and application workflow are not built. Any submission must require explicit per-application user approval. |
 
 ## Guardrails
