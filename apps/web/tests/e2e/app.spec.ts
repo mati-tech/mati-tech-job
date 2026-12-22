@@ -159,6 +159,10 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await page.getByLabel("Job title *").fill("E2E Platform Engineer");
   await page.getByLabel("Company *").fill("Example Systems");
   await page.getByLabel("Original job URL *").fill("https://example.test/jobs/e2e-platform-engineer");
+  await page.getByLabel("Paste vacancy text (optional)").fill(
+    "For application questions, contact Hiring.Team@example.test."
+  );
+  await page.getByRole("radio", { name: /Hiring.Team@example.test/ }).check();
   await page.getByRole("button", { name: /save job/i }).click();
   await expect(page.getByRole("status")).toContainText("Job saved to your tracker.");
   await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toBeVisible();
@@ -167,7 +171,9 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await prepNotes.fill("Evidence: shipped a reliable API. Interview question: how is on-call handled?");
   await page.getByRole("button", { name: "Save preparation notes" }).click();
   await expect(page.getByRole("status")).toContainText("Your application preparation notes were saved.");
-  await expect(page.getByRole("textbox", { name: "Application preparation notes for E2E Platform Engineer at Example Systems" })).toHaveValue("Evidence: shipped a reliable API. Interview question: how is on-call handled?");
+  await expect(page.getByRole("textbox", { name: "Application preparation notes for E2E Platform Engineer at Example Systems" })).toHaveValue(
+    /Evidence: shipped a reliable API\. Interview question: how is on-call handled\?\n\nContact from pasted vacancy: Hiring\.Team@example\.test\nSource: For application questions, contact Hiring\.Team@example\.test\./
+  );
 
   const nextAction = page.getByRole("textbox", { name: "Next action for E2E Platform Engineer at Example Systems" });
   const followUpDate = page.getByLabel("Follow-up date for E2E Platform Engineer at Example Systems");
