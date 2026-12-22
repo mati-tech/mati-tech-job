@@ -24,6 +24,7 @@
 
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
+| DATA-006 | High | Discovery / data lifecycle | The ingestion worker used source retention_days as discovered_jobs.expires_at, conflating storage-retention policy with the employer's vacancy closing date. | PR #71 separates retention_expires_at from employer expires_at, backfills existing worker-derived values, and purges rows after the approved source retention deadline. Tracker rows remain via ON DELETE SET NULL. Close after final-head API and DB/RLS CI pass. | T-35 |
 
 | P3-SCHEMA-001 | High | DB / auth | pgTAP covers tenant isolation, verification-status protection, signup trigger, Auth-user deletion cascades and backfill conflict handling. Isolated Playwright E2E covers public signup, email confirmation, sign-out and protected-session behavior; expired-session rejection is covered by PR #70 using an expired access token and unusable refresh token. | Close after final-head CI confirms expired sessions are rejected and existing auth E2E remains green. | T-02, T-11, T-34 |
 | DATA-005 | High | Discovery / eligibility | Remote workplace type did not establish which countries an employer accepts. | Fixed in PR #67: explicit `unknown`, `worldwide` and `restricted` states; dated HTTPS evidence required for non-unknown states; restricted roles require a country allow-list. New and existing rows default to unknown. Final-head CI `50913453753` / `50913462073` and DB/RLS `50913453393` / `50913462034` passed. | T-32 |
