@@ -56,6 +56,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | Priority | Work | Current position / constraint |
 |---|---|---|
+| Medium | Baseline web security headers | T-33 adds response headers and browser assertions; CSP remains a separately reviewed item. |
 | High | Verify Render service-role secret wiring | Confirm that the web service receives `SUPABASE_SERVICE_ROLE_KEY` through the correct environment group. Verify presence only; never expose or change its value without approval. |
 | In progress (deferred) | CV malware scanning | Not implemented. Intentionally deferred while the platform is for the owner's personal use only; revisit before allowing other users to upload CVs or opening public access. Existing extension/MIME/size/signature checks are not malware scanning. |
 | High | CV privacy and recovery assurance | Verify backup retention/restore and document access-token lifetime. Provider-managed backup deletion behavior is not verified. |

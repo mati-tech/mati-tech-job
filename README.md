@@ -78,6 +78,10 @@ Remote workplace type and applicant-country eligibility are separate. A `remote`
 
 Role, seniority and country comparisons use normalized whole-phrase boundaries rather than substring matches, avoiding false positives such as `Java` matching `JavaScript`; punctuation-sensitive terms such as `C++` and `C#` remain distinct.
 
+## Web security
+
+The Next.js response layer sets baseline browser security headers: MIME sniffing protection, clickjacking protection, strict-origin referrer handling, disabled unused camera/microphone/geolocation APIs, and HSTS for HTTPS. A Content Security Policy is intentionally not claimed until inline assets and Supabase authentication flows are audited.
+
 ## Stack
 
 | Layer | Technology |
