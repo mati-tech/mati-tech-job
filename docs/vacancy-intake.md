@@ -1,21 +1,23 @@
 # Vacancy intake — T-42 implementation notes
 
-## Current slice
+## Implemented
 
-The first T-42 slice adds deterministic extraction of literal email addresses from vacancy text pasted by the user.
-
-- Only explicit email-shaped strings are extracted.
-- Addresses are deduplicated case-insensitively; the first spelling is preserved.
-- Each result carries the original source line (trimmed to 240 characters) as provenance.
-- Obfuscated text such as `name at company dot com` is not converted or guessed.
-- This helper does not fetch URLs, scrape pages, enrich contacts, send messages, or create tracker records.
+- PR #78 adds deterministic extraction of literal email addresses from vacancy text supplied by the user.
+- Addresses are deduplicated case-insensitively; the first spelling and the source line (trimmed to 240 characters) are preserved.
+- Obfuscated forms such as `name at company dot com` are never guessed or converted.
+- The tracker UI now accepts pasted vacancy text and displays extracted addresses with their source excerpts.
+- The user must explicitly select an extracted address. The server re-extracts and validates the selection against the submitted text.
+- On save, the selected email and exact source excerpt are appended to that user's private tracked-job notes. No selected contact means no contact is saved.
+- The vacancy text is processed for extraction only; it is not retained as a separate document.
 
 ## Remaining T-42 work
 
-- Add the paste-vacancy UI to `/dashboard/jobs`.
-- Add owner-scoped `job_contacts` storage with RLS and anonymous-access denial.
-- Save the vacancy as a `saved` tracked job while preserving the existing URL identity rules.
-- Require the user to select or enter the contact before storing it, and preserve the source excerpt.
-- Add database isolation tests and browser coverage for paste → contact review → tracker save.
+- Store contacts in a dedicated owner-scoped `job_contacts` table with RLS and anonymous-access denial, rather than in free-form notes.
+- PR #79 adds Playwright coverage for paste → explicit contact review → save and verifies provenance survives preparation-note edits. Final-head CI is pending.
+- Add pgTAP owner-isolation and anonymous-access tests for the future dedicated contact table.
+- Decide whether manual contact entry without an email present in the pasted vacancy should be supported; current behavior only accepts an address found literally in the supplied text.
+- Preserve existing tracker URL identity and duplicate handling.
 
-This slice is not the complete T-42 feature and does not change mailbox or AI behavior.
+## Boundaries
+
+No URL fetching, scraping, contact enrichment, AI, mailbox access, email sending, external provider calls, hosted migration, or deployment is part of this implementation. The user controls whether a contact is selected and saved. This is not the complete T-42 feature.

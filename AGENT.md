@@ -28,6 +28,7 @@ Approved decisions (owner, 2026-12-18). These are binding unless the owner chang
 | Email/password auth, callback, session proxy | ✅ on `main`; owner confirmed login works on the dev preview. PR #70 adds E2E coverage rejecting expired sessions when refresh is unusable. | `src/app/login`, `src/app/auth/callback`, `proxy.ts` |
 | Profile, career facts, preferences and guided completeness checklist | ✅ on `main` (PR #34); six user-entered completeness signals with section links and Playwright coverage | `src/app/dashboard/page.tsx`, `profile-actions.ts`, migration `20261218181131` |
 | Manual job tracker and application workflow | ✅ on `main`; T-29 merged in PR #64. Includes append-only status history, private preparation notes, owner-scoped next-action/follow-up planning and an application attention overview. PR #64 adds a trigger-maintained URL identity that preserves original links, strips common tracking parameters and preserves path case. Its migration is not applied to hosted development. Hosted ledger version `20261220150736` differs from the original merged migration filename `20261220160000`; see OPS-003 before any future remote migration push. | `src/app/dashboard/jobs/*`, `tracked_job_events`, proposed migration `20261221100000_tracked_job_url_normalization.sql`; hosted ledger entry `20261220150736`; see OPS-003 and `supabase/README.md` |
+| Vacancy intake / HR contact capture | 🟡 in progress; PR #78 merged literal-email extraction with source-line provenance and unit tests; PR #79 adds paste-and-review UI and saves an explicitly selected address with its source excerpt in private tracker notes. Dedicated `job_contacts` storage and pgTAP owner-isolation/anonymous-access coverage remain open; PR #79 adds the Playwright paste/review/save scenario. | `apps/web/src/lib/vacancy-contacts.ts`, `apps/web/src/app/dashboard/jobs/vacancy-contact-picker.tsx`, `docs/vacancy-intake.md` |
 | Greenhouse + Lever read connectors, source catalogue | ✅ on `main` (PR #12); provider hardening in PR #23 | `apps/api/app/discovery/sources.py`, `catalog.py` |
 | Board registry, shared `discovered_jobs` storage, one-shot ingestion worker | ✅ merged to `main` (PR #16; CI + DB tests green). Migrations through PR #16 are applied to hosted dev Supabase; registry is **empty**. Worker fails clearly rather than reporting a successful zero-board run (T-25, PR #56); Ruff formatting regression fixed in PR #61. PR #71 separates `retention_expires_at` from employer `expires_at` and purges expired shared listings; its migration is tested locally but not applied to hosted dev. | `registry.py`, `repository.py`, `worker.py`, migrations `20261219040000`, `20261219050000`, proposed `20261222120000_discovered_job_retention_deadline.sql` |
 | Scheduled discovery | 🟡 GitHub Actions workflow merged (PR #49), disabled by default; no source boards are enabled and no worker runs until owner opt-in | `.github/workflows/job-discovery.yml`; `JOB_DISCOVERY_ENABLED` repository variable |
@@ -420,11 +421,19 @@ Status values:
 - Correct stale capability descriptions, approval boundaries, QA findings and the merged-PR changelog without claiming unverified readiness.
 - **Accept:** all tracked Markdown files are reconciled; open work and hosted approval gates remain explicit.
 
-### T-37 — Verify stale-listing reconciliation boundaries · In progress
+### T-37 — Verify stale-listing reconciliation boundaries · Done (PR #75 merged; final-head CI + DB/RLS green)
 - Add repository-level HTTP contract coverage proving stale reconciliation is scoped to one employer board, only old active rows, and sets both `listing_status=stale` and `is_published=false`.
 - Keep worker behavior conservative: run reconciliation only after a successful board fetch; a failed fetch must leave existing listing state unchanged.
 - Verify the empty-registry path still performs the independent source-retention purge before failing clearly.
-- **Accept:** API lint/format/tests and the full web/browser plus local-Supabase DB/RLS workflows pass on the final PR head. No schema, hosted data, source activation, schedules, secrets or deployment changes.
+- **Accept:** PR #75 adds mocked repository-level stale-reconciliation coverage and proves empty-registry retention cleanup still runs. Final-head API/web/browser and DB/RLS workflows passed; merged as `fb4247f`. No schema, hosted data, source activation, schedules, secrets or deployment changes.
+
+
+### T-42 — Paste vacancy and review HR contact · In progress (PR #78 merged; PR #79 open)
+- Extract only literal email addresses from vacancy text supplied by the user; preserve the first spelling and source-line excerpt, deduplicate case-insensitively, and never guess obfuscated addresses.
+- Let the user paste vacancy text, review the extracted addresses and explicitly select one. Server-side validation must confirm the selected address occurs in the submitted text.
+- Current UI saves the selected address and source excerpt to the user's private tracked-job notes; no contact is saved unless selected.
+- Next: add dedicated owner-scoped `job_contacts` storage with RLS and anonymous-access denial, then add pgTAP isolation coverage. PR #79 adds Playwright paste/review/save coverage. Keep the existing per-user tracker URL identity.
+- **Accept:** final-head web/API/browser and DB/RLS CI passes; no scraping, enrichment, mailbox, AI, automatic sending, hosted migration or deployment.
 
 ### Open owner decisions
 - PR #37 review: keep open for revision; integrate its curated role suggestions into PR #39's `target_skill` workflow before considering merge.

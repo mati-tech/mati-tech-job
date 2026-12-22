@@ -6,7 +6,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 >
 > **AI agents and contributors:** start with [`AGENT.md`](AGENT.md). It has the current state, rules, commands and the prioritised task backlog.
 
-## Status (2026-12-21)
+## Status (2026-12-22)
 
 | Works on `main` | In progress / gated | Remaining work |
 |---|---|---|
@@ -14,6 +14,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 | Discover UI, Greenhouse/Lever connectors, shared storage, one-shot worker, explainable matching (PR #26) and evidence-only profile skill mentions (PR #62) | GitHub Actions discovery workflow merged (PR #49), disabled by default | Reviewed/approved employer boards and scheduled ingestion |
 | Safe registry CLI (PR #27); new sources and boards remain disabled pending review | CV retention decision documented: keep until user-initiated deletion; no automatic expiry | Malware scanning, backup/restore and access-token expiry verification |
 | Private CV library, UUIDv4 validation, browser lifecycle/isolation, authenticated JSON account export and password-confirmed account deletion with verified CV cleanup (PRs #24, #29, #30, #32, #35) | | AI-assisted application materials and application workflow |
+| Vacancy intake: paste vacancy text, review literal email addresses with source excerpts, and explicitly save a selected contact in private tracker notes (PR #78 extraction; PR #79 UI in progress) | Dedicated owner-scoped contact records and pgTAP isolation tests (Playwright flow added in PR #79; CI pending) |
 | Manual job tracker, search, filters, append-only status history, private preparation notes, next actions and follow-up overview (PRs #25, #40–#42, #45) | Hosted T-18 schema applied and verified on development; migration-history timestamp mismatch remains documented in `supabase/README.md` | Broader accessibility coverage and production release review |
 | Core Playwright suite: signup, profile, tracker, CV lifecycle, export, account deletion, discovery safety/responsive checks, evidence-only skill mentions (PR #62), keyboard-operable match explanation (PR #66) and cross-account isolation; PR #53 adds CV upload validation cases | T-18 planning UI can use the hosted development schema; PR #45 fallback remains for environments without the fields | Production deployment and release/privacy review |
 

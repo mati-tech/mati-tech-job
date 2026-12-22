@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { getApplicationOverview } from "@/lib/application-overview";
+import { VacancyContactPicker } from "./vacancy-contact-picker";
 import { addTrackedJob, deleteTrackedJob, updateTrackedJobFollowUp, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -195,7 +196,8 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
               <label className="profile-field profile-field-wide"><span>Original job URL *</span><input name="original_url" required type="url" maxLength={2048} placeholder="https://company.com/careers/job..." /></label>
               <label className="profile-field"><span>Location</span><input name="location" maxLength={180} placeholder="e.g. London, UK / Remote" /></label>
               <label className="profile-field"><span>Work mode</span><select name="work_mode" defaultValue=""><option value="">Not specified</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select></label>
-              <label className="profile-field profile-field-wide"><span>Notes (optional)</span><textarea name="notes" rows={3} maxLength={4000} placeholder="Salary range, key requirements, referral contact, or anything to remember." /></label>
+              <VacancyContactPicker />
+              <label className="profile-field profile-field-wide"><span>Notes (optional)</span><textarea name="notes" rows={3} maxLength={4000} placeholder="Salary range, key requirements, or anything to remember." /></label>
             </div>
             <div className="profile-form-footer">
               <span>Only jobs you add are stored in your private tracker.</span>
