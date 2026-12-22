@@ -147,3 +147,8 @@ cd apps/web && npm install --no-save @playwright/test@1.55.0 && npx playwright i
 ## Environment
 
 See `.env.example` and the table in `AGENT.md` §4. Supabase URL and publishable key are public by design. The **service-role key** is required by the discovery worker and, server-side only, the private CV upload/delete actions. Never put it in browser code, in a `NEXT_PUBLIC_*` variable, or in Git. The Render web service needs this secret configured before CV uploads/deletes can work.
+
+
+### Browser security headers
+
+The Next.js web app sends baseline response headers for MIME-sniffing protection, clickjacking protection, strict-origin referrer handling, disabled unused camera/microphone/geolocation permissions, and HSTS on HTTPS deployments. Playwright asserts the exact values. Content Security Policy (CSP) is intentionally not claimed or enabled until inline asset and Supabase authentication flows receive a dedicated compatibility audit.
