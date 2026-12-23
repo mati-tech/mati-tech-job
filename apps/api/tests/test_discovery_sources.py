@@ -170,7 +170,6 @@ def test_lever_pagination_honors_source_request_rate_limit(monkeypatch) -> None:
     assert delays[0] > 0
 
 
-
 def test_remoteok_feed_normalizes_jobs_and_skips_legal_header() -> None:
     from app.discovery.sources import parse_remoteok_feed
 
