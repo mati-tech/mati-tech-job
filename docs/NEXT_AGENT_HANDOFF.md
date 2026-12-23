@@ -105,6 +105,6 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 
 ## In-flight UX work (2026-12-23)
 
-- PR #89 adds a reusable `SubmitButton` with an accessible spinner, action-specific pending text, disabled/`aria-busy` state for server actions; GET filters get immediate optimistic feedback. It covers profile, tracker, Discover and CV forms and adds consistent hover, pressed, focus-visible, disabled and reduced-motion styles.
+- PR #89 adds a reusable `SubmitButton` with an accessible spinner, action-specific pending text, disabled/`aria-busy` state for server actions; GET filters get immediate optimistic feedback. It covers sign-in, profile, tracker, Discover and CV forms and adds consistent hover, pressed, focus-visible, disabled and reduced-motion styles.
 - This is not merged or deployed. Review final-head lint, typecheck, build and browser E2E; add a Playwright assertion that a representative slow action visibly enters pending state and that success/error feedback is still announced.
 - No database, source, environment, secret, schedule or deployment changes are part of PR #89.
