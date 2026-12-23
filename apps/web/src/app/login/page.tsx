@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { signIn, signUp } from "./actions";
 
 type LoginPageProps = {
@@ -46,7 +47,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <input id="signin-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
               <label htmlFor="signin-password">Password</label>
               <input id="signin-password" name="password" type="password" autoComplete="current-password" minLength={10} maxLength={128} placeholder="At least 10 characters" required />
-              <button className="primary-button auth-submit" type="submit">Sign in <span>→</span></button>
+              <SubmitButton className="primary-button auth-submit" pendingText="Signing in…">Sign in <span>→</span></SubmitButton>
             </form>
           </section>
 
@@ -60,7 +61,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <input id="signup-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
               <label htmlFor="signup-password">Create password</label>
               <input id="signup-password" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} placeholder="At least 10 characters" required />
-              <button className="secondary-button auth-submit" type="submit">Create account <span>→</span></button>
+              <SubmitButton className="secondary-button auth-submit" pendingText="Creating account…">Create account <span>→</span></SubmitButton>
             </form>
           </section>
           <p className="auth-terms">By continuing, you agree to use accurate information in your profile and applications.</p>
