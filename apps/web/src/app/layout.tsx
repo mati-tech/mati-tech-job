@@ -1,4 +1,9 @@
 import type { Metadata, Viewport } from "next";
+// Self-hosted variable fonts (installed from npm) so the build needs no network
+// to Google Fonts and renders identically offline and on the deploy host.
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/fraunces/index.css";
+import "@fontsource-variable/fraunces/wght-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1020",
+  themeColor: "#0a0a0c",
   width: "device-width",
   initialScale: 1,
 };
