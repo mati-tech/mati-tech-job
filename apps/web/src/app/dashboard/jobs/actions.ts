@@ -70,19 +70,39 @@ export async function addTrackedJob(formData: FormData) {
     redirect("/dashboard/jobs?error=invalid");
   }
 
-  const { error } = await supabase.from("tracked_jobs").insert({
-    user_id: userId,
-    title,
-    company,
-    original_url: originalUrl,
-    location: location || null,
-    work_mode: workMode || null,
-    notes: savedNotes || null,
-    status: "saved",
-  });
+  const { data: inserted, error } = await supabase
+    .from("tracked_jobs")
+    .insert({
+      user_id: userId,
+      title,
+      company,
+      original_url: originalUrl,
+      location: location || null,
+      work_mode: workMode || null,
+      notes: savedNotes || null,
+      status: "saved",
+    })
+    .select("id")
+    .single();
 
   if (error?.code === "23505") redirect("/dashboard/jobs?error=duplicate");
-  if (error) redirect("/dashboard/jobs?error=save");
+  if (error || !inserted) redirect("/dashboard/jobs?error=save");
+
+  // Persist the selected vacancy contact as a structured record (T-42), in
+  // addition to the provenance note. The note remains for backward
+  // compatibility; the structured record is the source of truth going forward.
+  if (selectedContact) {
+    await supabase.from("job_contacts").insert({
+      user_id: userId,
+      tracked_job_id: inserted.id,
+      email: selectedContact.email,
+      source_excerpt: selectedContact.sourceExcerpt || null,
+      status: "selected",
+    });
+    // A failure here is non-fatal: the job and its note are already saved. The
+    // user can re-add the contact from the job's contact panel.
+  }
+
   revalidatePath("/dashboard/jobs");
   redirect("/dashboard/jobs?saved=added");
 }
@@ -190,4 +210,87 @@ export async function deleteTrackedJob(formData: FormData) {
   if (error) redirect("/dashboard/jobs?error=delete");
   revalidatePath("/dashboard/jobs");
   redirect("/dashboard/jobs?saved=deleted");
+}
+
+// --- T-42: structured vacancy contacts -------------------------------------
+
+async function assertOwnsJob(
+  supabase: Awaited<ReturnType<typeof getUserContext>>["supabase"],
+  jobId: string,
+  userId: string,
+) {
+  const { data, error } = await supabase
+    .from("tracked_jobs")
+    .select("id")
+    .eq("id", jobId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  return !error && !!data;
+}
+
+export async function saveJobContact(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const jobId = field(formData, "job_id");
+  const vacancyText = field(formData, "vacancy_text");
+  const contactEmail = field(formData, "contact_email");
+
+  // Re-extract server-side and confirm the selected address actually occurs in
+  // the submitted text. The address is never guessed; obfuscated forms are not
+  // accepted (same rule as the add-job flow).
+  const contacts = extractVacancyEmailContacts(vacancyText);
+  const selected = contacts.find(
+    (c) => c.email.toLocaleLowerCase() === contactEmail.toLocaleLowerCase(),
+  );
+
+  if (!jobId || vacancyText.length > 20000 || !contactEmail || !selected) {
+    redirect("/dashboard/jobs?error=contact");
+  }
+  if (!(await assertOwnsJob(supabase, jobId, userId))) {
+    redirect("/dashboard/jobs?error=contact");
+  }
+
+  const { error } = await supabase.from("job_contacts").insert({
+    user_id: userId,
+    tracked_job_id: jobId,
+    email: selected.email,
+    source_excerpt: selected.sourceExcerpt || null,
+    status: "selected",
+  });
+
+  if (error?.code === "23505") redirect("/dashboard/jobs?error=contact_duplicate");
+  if (error) redirect("/dashboard/jobs?error=contact");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=contact");
+}
+
+export async function confirmJobContact(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const contactId = field(formData, "contact_id");
+  if (!contactId) redirect("/dashboard/jobs?error=contact");
+
+  const { error } = await supabase
+    .from("job_contacts")
+    .update({ status: "confirmed" })
+    .eq("id", contactId)
+    .eq("user_id", userId);
+
+  if (error) redirect("/dashboard/jobs?error=contact");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=contact_confirmed");
+}
+
+export async function deleteJobContact(formData: FormData) {
+  const { supabase, userId } = await getUserContext();
+  const contactId = field(formData, "contact_id");
+  if (!contactId) redirect("/dashboard/jobs?error=contact");
+
+  const { error } = await supabase
+    .from("job_contacts")
+    .delete()
+    .eq("id", contactId)
+    .eq("user_id", userId);
+
+  if (error) redirect("/dashboard/jobs?error=contact");
+  revalidatePath("/dashboard/jobs");
+  redirect("/dashboard/jobs?saved=contact_deleted");
 }

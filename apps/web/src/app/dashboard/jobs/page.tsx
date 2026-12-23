@@ -4,12 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { getApplicationOverview } from "@/lib/application-overview";
 import { VacancyContactPicker } from "./vacancy-contact-picker";
-import { addTrackedJob, deleteTrackedJob, updateTrackedJobFollowUp, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
+import { addTrackedJob, confirmJobContact, deleteJobContact, deleteTrackedJob, saveJobContact, updateTrackedJobFollowUp, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ q?: string; status?: string; saved?: string; error?: string }>;
 type TrackedJobEvent = { id: string; tracked_job_id: string; from_status: string | null; to_status: string; created_at: string };
+type JobContact = { id: string; tracked_job_id: string; email: string; source_excerpt: string | null; status: string; created_at: string };
 type TrackedJob = {
   id: string;
   title: string;
@@ -95,6 +96,32 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     eventsByJob.set(event.tracked_job_id, entries);
   }
 
+  // T-42: structured vacancy contacts. Degrade gracefully if the additive
+  // migration has not reached this database yet (missing table/column codes),
+  // so the tracker keeps working rather than erroring.
+  let contactsSchemaReady = true;
+  const contactsByJob = new Map<string, JobContact[]>();
+  if (jobs.length) {
+    const contactsResult = await supabase
+      .from("job_contacts")
+      .select("id, tracked_job_id, email, source_excerpt, status, created_at")
+      .eq("user_id", userId)
+      .in("tracked_job_id", jobs.map((job) => job.id))
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (contactsResult.error) {
+      if (["42P01", "42703", "PGRST204", "PGRST205"].includes(contactsResult.error.code)) {
+        contactsSchemaReady = false;
+      }
+    } else {
+      for (const contact of (contactsResult.data ?? []) as unknown as JobContact[]) {
+        const entries = contactsByJob.get(contact.tracked_job_id) ?? [];
+        entries.push(contact);
+        contactsByJob.set(contact.tracked_job_id, entries);
+      }
+    }
+  }
+
   const q = (params.q ?? "").trim().toLocaleLowerCase();
   const selectedStatus = STATUSES.includes(params.status as (typeof STATUSES)[number]) ? params.status : "";
   const filteredJobs = jobs.filter((job) => {
@@ -110,6 +137,9 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     deleted: "Job removed from your tracker.",
     notes: "Your application preparation notes were saved.",
     followup: "Your next action and follow-up date were saved.",
+    contact: "Contact saved to this job.",
+    contact_confirmed: "Contact marked as confirmed.",
+    contact_deleted: "Contact removed.",
   };
   const errorMessages: Record<string, string> = {
     invalid: "Check the required fields and try again.",
@@ -119,6 +149,8 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     delete: "The job could not be deleted.",
     notes: "Your preparation notes could not be saved. Please try again.",
     followup: "Your follow-up plan could not be saved. Check the action and date.",
+    contact: "The contact could not be saved. Paste the vacancy text and pick an address from it.",
+    contact_duplicate: "That contact is already saved for this job.",
   };
 
   return (
@@ -261,6 +293,50 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                       <button className="secondary-button" type="submit">Save follow-up plan</button>
                     </div>
                   </form> : null}
+                  {contactsSchemaReady ? (() => {
+                    const contacts = contactsByJob.get(job.id) ?? [];
+                    return (
+                    <section className="job-contacts" aria-label={`Contacts for ${job.title} at ${job.company}`}>
+                      <h4>Contacts</h4>
+                      {contacts.length ? (
+                        <ul className="job-contacts-list">
+                          {contacts.map((contact) => (
+                            <li key={contact.id} className="job-contact-item">
+                              <div className="job-contact-main">
+                                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                                <span className={"job-contact-status status-" + contact.status}>{contact.status === "confirmed" ? "Confirmed" : "Selected"}</span>
+                              </div>
+                              {contact.source_excerpt ? <small className="job-contact-source">From: {contact.source_excerpt}</small> : null}
+                              <div className="job-contact-actions">
+                                {contact.status !== "confirmed" ? (
+                                  <form action={confirmJobContact}>
+                                    <input type="hidden" name="contact_id" value={contact.id} />
+                                    <button className="secondary-button" type="submit">Mark confirmed</button>
+                                  </form>
+                                ) : null}
+                                <form action={deleteJobContact}>
+                                  <input type="hidden" name="contact_id" value={contact.id} />
+                                  <button className="tracked-job-delete" type="submit">Remove contact</button>
+                                </form>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p className="job-contacts-empty">No contacts saved. Paste the vacancy text below and pick an address — nothing is guessed or enriched.</p>}
+                      <details className="job-contact-add">
+                        <summary>Add a contact from vacancy text</summary>
+                        <form action={saveJobContact} className="application-prep-form">
+                          <input type="hidden" name="job_id" value={job.id} />
+                          <VacancyContactPicker />
+                          <div className="profile-form-footer">
+                            <span>Only an address written literally in the pasted text can be saved.</span>
+                            <button className="secondary-button" type="submit">Save contact</button>
+                          </div>
+                        </form>
+                      </details>
+                    </section>
+                    );
+                  })() : null}
                   <div className="tracked-job-meta">Added {dateLabel(job.created_at)}{job.applied_at ? " · Applied " + dateLabel(job.applied_at) : ""}</div>
                   {history.length ? (
                     <ol className="tracked-job-history" aria-label="Application status history">

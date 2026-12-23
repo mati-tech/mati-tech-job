@@ -190,7 +190,42 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(dueSoonPanel.getByRole("link", { name: "E2E Platform Engineer — Example Systems" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Application overview" })).toContainText("Due in the next 7 days");
 
+  // T-42: the contact selected while adding the job is stored as a structured
+  // record, shown on the card, and can be confirmed. A second contact can be
+  // added from the per-job paste-and-review form, and contacts can be removed.
+  const contactsRegion = page.getByRole("region", { name: "Contacts for E2E Platform Engineer at Example Systems" });
+  await expect(contactsRegion.getByRole("link", { name: "Hiring.Team@example.test" })).toBeVisible();
+  await expect(contactsRegion.getByText("Selected", { exact: true })).toBeVisible();
+  await contactsRegion.getByRole("button", { name: "Mark confirmed" }).click();
+  await expect(page.getByRole("status")).toContainText("Contact marked as confirmed.");
+  const contactsRegionAfter = page.getByRole("region", { name: "Contacts for E2E Platform Engineer at Example Systems" });
+  await expect(contactsRegionAfter.getByText("Confirmed", { exact: true })).toBeVisible();
 
+  // Add a second contact from the job's own paste-and-review form.
+  await contactsRegionAfter.getByText("Add a contact from vacancy text").click();
+  await contactsRegionAfter.getByLabel("Paste vacancy text (optional)").fill(
+    "Recruiting lead: recruiting@example.test handles scheduling.",
+  );
+  await contactsRegionAfter.getByRole("radio", { name: /recruiting@example.test/ }).check();
+  await contactsRegionAfter.getByRole("button", { name: "Save contact" }).click();
+  await expect(page.getByRole("status")).toContainText("Contact saved to this job.");
+  const contactsRegion2 = page.getByRole("region", { name: "Contacts for E2E Platform Engineer at Example Systems" });
+  await expect(contactsRegion2.getByRole("link", { name: "recruiting@example.test" })).toBeVisible();
+
+  // Contacts persist across reload.
+  await page.reload();
+  const contactsRegion3 = page.getByRole("region", { name: "Contacts for E2E Platform Engineer at Example Systems" });
+  await expect(contactsRegion3.getByRole("link", { name: "Hiring.Team@example.test" })).toBeVisible();
+  await expect(contactsRegion3.getByRole("link", { name: "recruiting@example.test" })).toBeVisible();
+
+  // Remove the second contact.
+  const recruitingItem = contactsRegion3.locator(".job-contact-item").filter({ hasText: "recruiting@example.test" });
+  await recruitingItem.getByRole("button", { name: "Remove contact" }).click();
+  await expect(page.getByRole("status")).toContainText("Contact removed.");
+  await expect(
+    page.getByRole("region", { name: "Contacts for E2E Platform Engineer at Example Systems" })
+      .getByRole("link", { name: "recruiting@example.test" }),
+  ).toHaveCount(0);
 
   await page.getByLabel("Job title *").fill("Duplicate Platform Engineer");
   await page.getByLabel("Company *").fill("Example Systems");

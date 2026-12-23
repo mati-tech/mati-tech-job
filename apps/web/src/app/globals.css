@@ -323,6 +323,25 @@ h3 { margin: 0; font-size: 13px; font-weight: 650; }
 .light .tracked-job-history li { color: #45516a; }
 .light .tracked-job-history time { color: #78839a; }
 
+.job-contacts { margin-top: 14px; padding: 13px; border: 1px solid rgba(159,177,211,.12); border-radius: 9px; background: rgba(255,255,255,.025); }
+.job-contacts h4 { margin: 0 0 8px; font-size: 11px; color: #aebbd2; text-transform: uppercase; letter-spacing: .04em; }
+.job-contacts-empty { margin: 0; color: #8290a9; font-size: 11px; }
+.job-contacts-list { display: grid; gap: 10px; margin: 0 0 10px; padding: 0; list-style: none; }
+.job-contact-item { display: grid; gap: 5px; padding: 9px 11px; border: 1px solid rgba(159,177,211,.12); border-radius: 8px; background: rgba(255,255,255,.02); }
+.job-contact-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.job-contact-main a { color: #b7a3ff; font-size: 12px; text-decoration: none; word-break: break-all; }
+.job-contact-main a:hover { text-decoration: underline; }
+.job-contact-status { border-radius: 20px; padding: 3px 8px; font-size: 10px; color: #c4b5fd; background: #282044; }
+.job-contact-status.status-confirmed { color: #86efac; background: #173629; }
+.job-contact-source { color: #7786a1; font-size: 10px; word-break: break-word; }
+.job-contact-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.job-contact-add { margin-top: 4px; }
+.job-contact-add summary { cursor: pointer; color: #aebbd2; font-size: 11px; }
+.light .job-contacts { background: #f7f8fc; border-color: #e1e5ee; }
+.light .job-contacts h4 { color: #45516a; }
+.light .job-contact-item { background: #fff; border-color: #e1e5ee; }
+.light .job-contact-source { color: #78839a; }
+
 .tracked-job-link { display: inline-block; margin-top: 10px; color: #b7a3ff; font-size: 11px; text-decoration: none; }
 .tracked-job-link:hover { text-decoration: underline; }
 .tracked-job-status { border-radius: 20px; padding: 4px 9px; color: #c4b5fd; background: #282044; font-size: 10px; }
