@@ -3,7 +3,8 @@
 One line per merged PR, newest first: date · PR · merge commit · summary · verification.
 
 | Date | PR | Merge commit | Summary | Verification |
-| 2026-12-22 | #79 | `9ad844a` | Added paste-and-review vacancy contact UI, server-side literal-address revalidation, private tracker-note provenance preservation and Playwright coverage | Final-head CI passed; no hosted migration or deployment; dedicated `job_contacts` table remains future work |\n| 2026-12-22 | #78 | `af43eb0` | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests | Final-head web/API/browser and DB/RLS CI passed; no database or hosted changes |
+| 2026-12-22 | #79 | `9ad844a` | Added paste-and-review vacancy contact UI, server-side literal-address revalidation, private tracker-note provenance preservation and Playwright coverage | Final-head CI passed; no hosted migration or deployment; dedicated `job_contacts` table remains future work |
+| 2026-12-22 | #78 | `af43eb0` | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests | Final-head web/API/browser and DB/RLS CI passed; no database or hosted changes |
 | 2026-12-22 | #75 | `fb4247f` | Added mocked repository-level stale-listing reconciliation boundary coverage and verified source-retention cleanup still runs with an empty registry | Final-head CI and DB/RLS workflows passed; no hosted migration or deployment |
 | 2026-12-22 | #73 | `eec6ac5` | Added keyboard focus-order E2E coverage for Discover filters and listing actions | Final-head web/API/browser E2E and DB/RLS CI passed |
 | 2026-12-22 | #71 | `202dfbb` | Separated source retention from employer vacancy expiry; added retention cleanup and tracker-reference preservation | Final-head API/web/browser E2E and DB/RLS CI passed; no hosted migration or deployment |
