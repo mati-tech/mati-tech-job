@@ -216,9 +216,7 @@ def test_remoteok_feed_rejects_untrusted_listing_urls(url: str) -> None:
     from app.discovery.sources import parse_remoteok_feed
 
     with pytest.raises(SourceFetchError):
-        parse_remoteok_feed(
-            [{"id": 1, "position": "Engineer", "company": "Example", "url": url}]
-        )
+        parse_remoteok_feed([{"id": 1, "position": "Engineer", "company": "Example", "url": url}])
 
 
 def test_remoteok_feed_rejects_non_list_payload() -> None:
