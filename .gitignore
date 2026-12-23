@@ -11,6 +11,7 @@ out/
 dist/
 build/
 coverage/
+*.egg-info/
 
 # Local environment and secrets
 .env

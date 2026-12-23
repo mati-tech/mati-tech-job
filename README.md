@@ -104,6 +104,9 @@ The Next.js response layer sets baseline browser security headers: MIME sniffing
 | `PROJECT_STATUS.md` | Concise project progress tracker |
 | `improvement.md` | Findings and test checklists |
 | `product_spec.md` | Product and UX specification |
+| `docs/PATH_TO_USEFUL.md` | Shortest realistic route from empty Discover to real, usable job listings |
+| `docs/starter-boards.json` | Curated starter employer boards (Germany / EU-remote / junior-friendly), verified vs candidate |
+| `docs/discovery-activation-runbook.md` | How to see real jobs: local demo and the hosted dev activation sequence |
 | `docs/CHANGELOG.md` | One line per merged PR |
 
 ## Run locally
