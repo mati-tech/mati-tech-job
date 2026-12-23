@@ -32,7 +32,8 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Result |
 |---|---|
-| [#79](https://github.com/mati-tech/mati-tech-job/pull/79) | Added paste-and-review vacancy contact capture, server-side address revalidation and provenance-preserving private notes; final-head CI passed; dedicated contact table remains open |\n| [#78](https://github.com/mati-tech/mati-tech-job/pull/78) | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests; final-head web/API/browser and DB/RLS CI passed |
+| [#79](https://github.com/mati-tech/mati-tech-job/pull/79) | Added paste-and-review vacancy contact capture, server-side address revalidation and provenance-preserving private notes; final-head CI passed; dedicated contact table remains open |
+| [#78](https://github.com/mati-tech/mati-tech-job/pull/78) | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests; final-head web/API/browser and DB/RLS CI passed |
 | [#73](https://github.com/mati-tech/mati-tech-job/pull/73) | Added keyboard focus-order E2E coverage for Discover filters and listing actions; final-head web/API/browser and DB/RLS CI passed |
 | [#71](https://github.com/mati-tech/mati-tech-job/pull/71) | Separated source retention from employer vacancy expiry; added retention cleanup while preserving tracker records; final-head API/web/browser E2E and DB/RLS CI passed; hosted migration not applied |
 | [#70](https://github.com/mati-tech/mati-tech-job/pull/70) | Added expired-session rejection browser E2E with unusable refresh token; API/web/browser and DB/RLS CI passed on final PR head |
