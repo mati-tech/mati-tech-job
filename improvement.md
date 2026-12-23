@@ -143,3 +143,9 @@ Use these to write tests and acceptance checks. Tick an item only when it is cov
 | IMP-006 | Follow-up reminders (no automatic messages) | Medium |
 | IMP-008 | Employer career-page discovery, only where permitted | Medium |
 | IMP-010 | Multi-language CV and cover-letter versions with human review | Medium |
+
+
+## UI interaction and visual pass (PR #89)
+- Browser CI on commit `ee71592` failed in the profile-save pending-state assertion; API, web build and database checks passed. Playwright artifact shows the profile-save request eventually succeeds, so the immediate pending feedback assertion is the specific area under correction.
+- Fix: submit buttons now consider their local submit-start state in addition to `useFormStatus`, so feedback is immediate while navigation/server action completes.
+- Visual pass: improve card surfaces, spacing, focus states, empty states and mobile action layout. Re-run the browser suite before merge.
