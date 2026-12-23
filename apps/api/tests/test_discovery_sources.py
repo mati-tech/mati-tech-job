@@ -314,3 +314,180 @@ def test_remoteok_fetch_rejects_bad_http_responses(response, message: str) -> No
 
     with pytest.raises(SourceFetchError, match=message):
         asyncio.run(run())
+
+
+def test_ashby_jobs_are_normalized() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "api.ashbyhq.com"
+        return httpx.Response(
+            200,
+            json={
+                "jobs": [
+                    {
+                        "id": "ab-1",
+                        "title": "Customer Success Manager",
+                        "location": "Berlin, Germany",
+                        "isRemote": True,
+                        "isListed": True,
+                        "descriptionPlain": "Own the customer relationship.",
+                        "jobUrl": "https://jobs.ashbyhq.com/example/ab-1",
+                        "publishedAt": "2026-12-01T08:00:00Z",
+                    },
+                    {
+                        "id": "ab-2",
+                        "title": "Hidden role",
+                        "isListed": False,
+                        "jobUrl": "https://jobs.ashbyhq.com/example/ab-2",
+                    },
+                ]
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("ashby", "example"), client)
+
+    jobs = asyncio.run(run())
+    assert len(jobs) == 1
+    assert jobs[0].source == "ashby"
+    assert jobs[0].source_job_id == "ab-1"
+    assert jobs[0].title == "Customer Success Manager"
+    assert jobs[0].location == "Berlin, Germany"
+    assert jobs[0].workplace_type == "remote"
+    assert jobs[0].description == "Own the customer relationship."
+    assert jobs[0].canonical_url.endswith("/ab-1")
+    assert jobs[0].published_at == datetime(2026, 12, 1, 8, tzinfo=UTC)
+
+
+def test_ashby_rejects_untrusted_job_url() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={"jobs": [{"id": "x", "title": "Role", "jobUrl": "https://evil.example/x"}]},
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("ashby", "example"), client)
+
+    with pytest.raises(SourceFetchError):
+        asyncio.run(run())
+
+
+def test_smartrecruiters_jobs_are_normalized_with_detail_description() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "api.smartrecruiters.com"
+        if request.url.path.endswith("/postings"):
+            return httpx.Response(
+                200,
+                json={
+                    "totalFound": 1,
+                    "content": [
+                        {
+                            "id": "sr-1",
+                            "name": "Accounts Payable Specialist",
+                            "releasedDate": "2026-11-20T00:00:00.000Z",
+                            "location": {"city": "Berlin", "country": "Germany", "remote": False},
+                            "company": {"name": "Example AG"},
+                        }
+                    ],
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "postingUrl": "https://jobs.smartrecruiters.com/Example/sr-1-accounts-payable",
+                "jobAd": {
+                    "sections": {
+                        "jobDescription": {"text": "<p>Process invoices.</p>"},
+                        "qualifications": {"text": "<ul><li>Excel</li><li>Accounting</li></ul>"},
+                    }
+                },
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("smartrecruiters", "Example"), client)
+
+    jobs = asyncio.run(run())
+    assert len(jobs) == 1
+    assert jobs[0].source == "smartrecruiters"
+    assert jobs[0].source_job_id == "sr-1"
+    assert jobs[0].title == "Accounts Payable Specialist"
+    assert jobs[0].company == "Example AG"
+    assert jobs[0].location == "Berlin, Germany"
+    assert "Process invoices" in jobs[0].description
+    assert "Excel" in jobs[0].description
+    assert jobs[0].canonical_url.startswith("https://jobs.smartrecruiters.com/")
+
+
+def test_smartrecruiters_drops_posting_without_public_url() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/postings"):
+            return httpx.Response(
+                200,
+                json={"totalFound": 1, "content": [{"id": "sr-9", "name": "Role"}]},
+            )
+        return httpx.Response(200, json={"jobAd": {"sections": {}}})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("smartrecruiters", "Example"), client)
+
+    assert asyncio.run(run()) == []
+
+
+def test_personio_xml_is_parsed() -> None:
+    xml = """<?xml version="1.0" encoding="utf-8"?>
+    <workzag-jobs>
+      <position>
+        <id>7788</id>
+        <office>Munich</office>
+        <department>People</department>
+        <name>HR Generalist</name>
+        <jobDescriptions>
+          <jobDescription>
+            <name>Role</name>
+            <value><![CDATA[<p>Own onboarding &amp; payroll.</p>]]></value>
+          </jobDescription>
+          <jobDescription>
+            <name>You</name>
+            <value><![CDATA[<p>Recruiting experience.</p>]]></value>
+          </jobDescription>
+        </jobDescriptions>
+        <employmentType>permanent</employmentType>
+        <schedule>full-time</schedule>
+        <createdAt>2026-11-15T10:00:00+00:00</createdAt>
+      </position>
+    </workzag-jobs>"""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.host == "example.jobs.personio.de"
+        return httpx.Response(200, text=xml, headers={"content-type": "text/xml"})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("personio", "example"), client)
+
+    jobs = asyncio.run(run())
+    assert len(jobs) == 1
+    assert jobs[0].source == "personio"
+    assert jobs[0].source_job_id == "7788"
+    assert jobs[0].title == "HR Generalist"
+    assert jobs[0].location == "Munich"
+    assert "onboarding & payroll" in jobs[0].description
+    assert "Recruiting experience." in jobs[0].description
+    assert jobs[0].canonical_url == "https://example.jobs.personio.de/job/7788"
+    assert jobs[0].published_at == datetime(2026, 11, 15, 10, tzinfo=UTC)
+
+
+def test_personio_invalid_xml_is_reported() -> None:
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, text="<not-xml"))
+        ) as client:
+            return await fetch_board_jobs(BoardConfig("personio", "example"), client)
+
+    with pytest.raises(SourceFetchError):
+        asyncio.run(run())
