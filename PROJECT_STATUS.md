@@ -16,7 +16,7 @@ BROADER PRODUCT VISION                    35%
 - **Core foundation: ~80% complete.** This covers the existing authentication/profile, Discover interface, baseline matching, CV library and manual tracker journey.
 - **Broader product vision: ~35% complete (~65% remaining).** This also includes reliable approved job supply across Germany and worldwide remote markets; all 77 Academy career paths and role levels; verified eligibility and stronger matching; CV-to-job assistance; application drafting/support; notifications; and production operations.
 
-These are rough planning estimates, not measured code coverage or a production-readiness score. The 80% core-foundation estimate must not be described as 80% of the complete product. The source registry remains empty, so no live jobs are ingested; PR #80 is parser preparation only. Malware scanning is deferred for the current personal-use scope and required before multi-user/public CV uploads.
+These are rough planning estimates, not measured code coverage or a production-readiness score. The 80% core-foundation estimate must not be described as 80% of the complete product. The source registry remains empty, so no live jobs are ingested; PR #80 merged parser preparation; PR #81 proposes a disabled-by-default HTTP client, both review-only. Malware scanning is deferred for the current personal-use scope and required before multi-user/public CV uploads.
 
 ## Delivered
 
@@ -38,6 +38,7 @@ These are rough planning estimates, not measured code coverage or a production-r
 
 | PR | Result |
 |---|---|
+| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Merged as `ab518f6`: Remote OK JSON normalizer and URL validation hardening; catalogue remains `permission_review`, no fetcher/activation |
 | [#79](https://github.com/mati-tech/mati-tech-job/pull/79) | Added paste-and-review vacancy contact capture, server-side address revalidation and provenance-preserving private notes; final-head CI passed; dedicated contact table remains open |
 | [#78](https://github.com/mati-tech/mati-tech-job/pull/78) | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests; final-head web/API/browser and DB/RLS CI passed |
 | [#73](https://github.com/mati-tech/mati-tech-job/pull/73) | Added keyboard focus-order E2E coverage for Discover filters and listing actions; final-head web/API/browser and DB/RLS CI passed |
@@ -56,6 +57,10 @@ These are rough planning estimates, not measured code coverage or a production-r
 | [#51](https://github.com/mati-tech/mati-tech-job/pull/51) | Curated role-to-skill suggestions integrated into the existing target-skill workflow |
 | [#52](https://github.com/mati-tech/mati-tech-job/pull/52) | Documented user-initiated CV retention/deletion policy |
 | [#53](https://github.com/mati-tech/mati-tech-job/pull/53) | Added CV upload validation E2E tests; merged as `774dd420e6f798e7598711821f19d4ecf23ced05` |
+
+## Next-agent priorities
+
+See [docs/NEXT_AGENT_HANDOFF.md](docs/NEXT_AGENT_HANDOFF.md) for the ranked blocker analysis, recommended order and acceptance criteria. Immediate work: resolve PR #81's API Ruff formatting failure and rerun CI on its latest head. Do not enable Remote OK or any other source until rights review and owner approval are complete.
 
 ## Hosting and environments
 
