@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
@@ -164,7 +165,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
           <Link className="secondary-button" href="/dashboard">Profile</Link>
           <Link className="secondary-button" href="/dashboard/discover">Discover</Link>
           <form action={signOut}>
-            <button className="secondary-button signout-button" type="submit">Sign out</button>
+            <SubmitButton className="secondary-button signout-button" pendingText="Signing out…">Sign out</SubmitButton>
           </form>
         </div>
       </header>
@@ -233,7 +234,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
             </div>
             <div className="profile-form-footer">
               <span>Only jobs you add are stored in your private tracker.</span>
-              <button className="primary-button" type="submit">＋ Save job</button>
+              <SubmitButton className="primary-button" pendingText="Saving job…">＋ Save job</SubmitButton>
             </div>
           </form>
         </section>
@@ -245,7 +246,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
           <form className="jobs-filter-form" method="get">
             <label className="profile-field"><span>Search</span><input name="q" defaultValue={params.q ?? ""} placeholder="Role, company or location" /></label>
             <label className="profile-field"><span>Status</span><select name="status" defaultValue={selectedStatus}><option value="">All statuses</option>{STATUSES.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label>
-            <button className="secondary-button" type="submit">Filter</button>
+            <SubmitButton className="secondary-button" optimistic pendingText="Filtering…">Filter</SubmitButton>
             {(q || selectedStatus) ? <Link className="secondary-button" href="/dashboard/jobs">Clear</Link> : null}
           </form>
 
@@ -275,7 +276,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                     </label>
                     <div className="profile-form-footer">
                       <span>Use accurate examples from your own experience. These notes stay private.</span>
-                      <button className="secondary-button" type="submit">Save preparation notes</button>
+                      <SubmitButton className="secondary-button" pendingText="Saving notes…">Save preparation notes</SubmitButton>
                     </div>
                   </form>
                   {followUpSchemaReady ? <form action={updateTrackedJobFollowUp} className="application-follow-up-form">
@@ -290,7 +291,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                     </label>
                     <div className="profile-form-footer">
                       <span>Planning only — no messages or reminders are sent automatically.</span>
-                      <button className="secondary-button" type="submit">Save follow-up plan</button>
+                      <SubmitButton className="secondary-button" pendingText="Saving plan…">Save follow-up plan</SubmitButton>
                     </div>
                   </form> : null}
                   {contactsSchemaReady ? (() => {
@@ -311,12 +312,12 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                                 {contact.status !== "confirmed" ? (
                                   <form action={confirmJobContact}>
                                     <input type="hidden" name="contact_id" value={contact.id} />
-                                    <button className="secondary-button" type="submit">Mark confirmed</button>
+                                    <SubmitButton className="secondary-button" pendingText="Confirming…">Mark confirmed</SubmitButton>
                                   </form>
                                 ) : null}
                                 <form action={deleteJobContact}>
                                   <input type="hidden" name="contact_id" value={contact.id} />
-                                  <button className="tracked-job-delete" type="submit">Remove contact</button>
+                                  <SubmitButton className="tracked-job-delete" pendingText="Removing…">Remove contact</SubmitButton>
                                 </form>
                               </div>
                             </li>
@@ -330,7 +331,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                           <VacancyContactPicker />
                           <div className="profile-form-footer">
                             <span>Only an address written literally in the pasted text can be saved.</span>
-                            <button className="secondary-button" type="submit">Save contact</button>
+                            <SubmitButton className="secondary-button" pendingText="Saving contact…">Save contact</SubmitButton>
                           </div>
                         </form>
                       </details>
@@ -354,11 +355,11 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                   <form action={updateTrackedJobStatus}>
                     <input type="hidden" name="job_id" value={job.id} />
                     <label className="profile-field"><span>Update status</span><select name="status" defaultValue={job.status}>{STATUSES.map((status) => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}</select></label>
-                    <button className="secondary-button" type="submit">Update</button>
+                    <SubmitButton className="secondary-button" pendingText="Updating…">Update</SubmitButton>
                   </form>
                   <form action={deleteTrackedJob}>
                     <input type="hidden" name="job_id" value={job.id} />
-                    <button className="tracked-job-delete" type="submit">Remove</button>
+                    <SubmitButton className="tracked-job-delete" pendingText="Removing…">Remove</SubmitButton>
                   </form>
                 </div>
               </article>
