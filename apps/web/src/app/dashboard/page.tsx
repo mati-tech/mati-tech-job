@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
@@ -163,7 +164,7 @@ export default async function DashboardPage({
           <Link className="secondary-button" href="/dashboard/cv">CV library</Link>
           <a className="secondary-button" href="/api/account/export">Export data</a>
           <form action={signOut}>
-            <button className="secondary-button signout-button" type="submit">Sign out</button>
+            <SubmitButton className="secondary-button signout-button" pendingText="Signing out…">Sign out</SubmitButton>
           </form>
         </div>
       </header>
@@ -258,7 +259,7 @@ export default async function DashboardPage({
             </div>
             <div className="profile-form-footer">
               <span>Changes are saved to your private profile.</span>
-              <button className="primary-button" type="submit">Save profile</button>
+              <SubmitButton className="primary-button" pendingText="Saving profile…">Save profile</SubmitButton>
             </div>
           </form>
         </section>
@@ -310,7 +311,7 @@ export default async function DashboardPage({
             </fieldset>
             <div className="profile-form-footer">
               <span>Preferences can be changed at any time.</span>
-              <button className="primary-button" type="submit">Save preferences</button>
+              <SubmitButton className="primary-button" pendingText="Saving preferences…">Save preferences</SubmitButton>
             </div>
           </form>
         </section>
@@ -340,7 +341,7 @@ export default async function DashboardPage({
             </div>
             <div className="profile-form-footer">
               <span>Facts are added as unverified; you cannot self-mark them verified.</span>
-              <button className="primary-button" type="submit">Add fact</button>
+              <SubmitButton className="primary-button" pendingText="Adding fact…">Add fact</SubmitButton>
             </div>
           </form>
 
@@ -356,7 +357,7 @@ export default async function DashboardPage({
                   <span className="fact-status">{fact.verification_status.replace("_", " ")}</span>
                   <form action={deleteProfileFact}>
                     <input type="hidden" name="fact_id" value={fact.id} />
-                    <button className="fact-delete" type="submit" aria-label={`Delete ${fact.fact_key}`}>Delete</button>
+                    <SubmitButton className="fact-delete" pendingText="Deleting…" aria-label={`Delete ${fact.fact_key}`}>Delete</SubmitButton>
                   </form>
                 </div>
               </article>
@@ -399,7 +400,7 @@ export default async function DashboardPage({
                                 <input type="hidden" name="fact_key" value="target_skill" />
                                 <input type="hidden" name="fact_value" value={area} />
                                 <input type="hidden" name="evidence_source" value={`Curated exploration idea for ${suggestion.role}`} />
-                                <button className="career-suggestion-add" type="submit" aria-label={`Add skill goal: ${area}`}>＋ Add goal</button>
+                                <SubmitButton className="career-suggestion-add" pendingText="Adding…" aria-label={`Add skill goal: ${area}`}>＋ Add goal</SubmitButton>
                               </form>
                             )}
                           </li>
@@ -423,7 +424,7 @@ export default async function DashboardPage({
             </div>
             <div className="profile-form-footer">
               <span>Goals are private and remain unverified until reviewed through a trusted process.</span>
-              <button className="primary-button" type="submit">Add skill goal</button>
+              <SubmitButton className="primary-button" pendingText="Adding goal…">Add skill goal</SubmitButton>
             </div>
           </form>
           <div className="profile-facts-list">
@@ -441,7 +442,7 @@ export default async function DashboardPage({
                     <span className="fact-status">{listed ? "Listed" : "Review"}</span>
                     <form action={deleteProfileFact}>
                       <input type="hidden" name="fact_id" value={goal.id} />
-                      <button className="fact-delete" type="submit" aria-label={`Delete skill goal ${goalValue}`}>Delete</button>
+                      <SubmitButton className="fact-delete" pendingText="Deleting…" aria-label={`Delete skill goal ${goalValue}`}>Delete</SubmitButton>
                     </form>
                   </div>
                 </article>
@@ -477,7 +478,7 @@ export default async function DashboardPage({
             </label>
             <div className="profile-form-footer">
               <span>We verify your password, remove and verify private CV files, revoke refresh sessions, then delete the account.</span>
-              <button className="danger-button" type="submit">Permanently delete account</button>
+              <SubmitButton className="danger-button" pendingText="Deleting account…">Permanently delete account</SubmitButton>
             </div>
           </form>
         </section>

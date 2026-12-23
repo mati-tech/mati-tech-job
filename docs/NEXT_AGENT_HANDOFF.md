@@ -102,3 +102,15 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 - PR #87 merged as `b34f756`: explicit owner-approved hosted-dev Greenhouse source plus eight first-party boards; 11 listings loaded from cached snapshots. Scheduled discovery remains disabled, and continuous freshness still needs verification on a network that can reach Greenhouse.
 - Hosted Discover schema blocker fixed 2026-12-23: applied the narrow eligibility migration; verified five columns, evidence constraint and 11 active/published/redistributable rows. All 11 remain eligibility-unknown. Authenticated browser rendering has not yet been independently verified. Hosted ledger version `20261223183421` differs from repository filename `20261222100000_discovered_job_remote_eligibility.sql`; track with OPS-003 and do not manually edit migration history.
 - PR #58 and #76 are documentation-only proposals still open; review and merge only after rebasing to current main.
+
+
+## In-flight UX work (2026-12-23)
+
+- PR #89 adds a reusable `SubmitButton` with an accessible spinner, action-specific pending text, disabled/`aria-busy` state for server actions; GET filters get immediate optimistic feedback. It covers sign-in, profile, tracker, Discover and CV forms and adds consistent hover, pressed, focus-visible, disabled and reduced-motion styles.
+- This is not merged or deployed. Review final-head lint, typecheck, build and browser E2E; add a Playwright assertion that a representative slow action visibly enters pending state and that success/error feedback is still announced.
+- No database, source, environment, secret, schedule or deployment changes are part of PR #89.
+
+
+## Current UI work
+
+PR #89 is an open, unmerged workspace interaction and visual refresh. The latest known CI failure on `ee71592` was the profile-save pending-state browser assertion; API, web build and database checks passed. Playwright evidence shows the save completes and redirects successfully. A follow-up change now treats local submit-start as pending immediately. Re-run all checks on the latest head. Do not merge or deploy until browser CI is green. No hosted infrastructure or database changes are part of this UI work.

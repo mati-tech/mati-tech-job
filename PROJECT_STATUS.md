@@ -25,14 +25,16 @@ These are rough planning estimates, not measured code coverage or a production-r
 - **Vacancy intake (in progress):** PRs #78–#79 merged literal email extraction and paste-and-review capture with server-side validation, provenance-preserving private notes and Playwright coverage. Dedicated contact records and pgTAP isolation tests remain open; PR #79 merged as `9ad844a` and final-head CI passed.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
-- **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage; PR #73 adds Discover keyboard focus-order coverage. Final-head CI and DB/RLS checks passed for both. Broader screen-reader coverage remains open.
+- **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #89 is in progress to add accessible pending states and consistent interaction feedback to workspace actions; final-head CI/browser verification is pending. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage; PR #73 adds Discover keyboard focus-order coverage. Final-head CI and DB/RLS checks passed for both. Broader screen-reader coverage remains open.
 - **Operational documentation:** product, privacy, migration and contributor guidance maintained in the repository.
 
 ## Current open work
 
 | PR | Status |
 |---|---|
-| — | No open PR was confirmed at the last repository check. PR #80 (Remote OK normalizer) and PR #81 (disabled-by-default client) are merged; neither is connected to ingestion. |
+| [#89](https://github.com/mati-tech/mati-tech-job/pull/89) | Merged: shared pending submit feedback and interaction-state polish for profile, tracker, Discover and CV actions, with a fix so the submit button no longer cancels its own submission. |
+| [#88](https://github.com/mati-tech/mati-tech-job/pull/88) | Merged: documentation closeout for the hosted Discover schema fix. |
+| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Merged as `ab518f6`: Remote OK JSON normalizer, URL validation hardening and fixture tests. PR #81 adds a manually callable, disabled-by-default HTTP client; neither code path is connected to ingestion. |
 
 ## Recent merged work
 
@@ -100,3 +102,10 @@ After each substantial merged task, update this snapshot and the relevant detail
 - Update the current-state table/backlog in [AGENT.md](AGENT.md).
 - Update or close confirmed findings in [improvement.md](improvement.md).
 - Keep this file as the concise project overview; do not copy secrets or personal data here.
+
+
+## Workspace UI refresh — PR #89
+
+- Implemented on `feat/clear-interaction-feedback`: immediate submit pending feedback, refined panel/card hierarchy, form focus treatment, empty states and mobile action layout.
+- Browser CI failed on `ee71592` at the profile-save pending-state assertion; API, web lint/typecheck/build and DB/RLS checks passed. The captured Playwright run shows the save ultimately succeeds. A local pending-state fix is now included; verify the new head before merge.
+- Not merged and not deployed. Render continues serving the current `main` deployment until the PR is merged and auto-deploy completes.

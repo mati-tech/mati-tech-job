@@ -6,7 +6,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 >
 > **AI agents and contributors:** start with [`AGENT.md`](AGENT.md). It has the current state, rules, commands and the prioritised task backlog.
 
-## Status (2026-12-22)
+## Status (2026-12-23)
 
 | Works on `main` | In progress / gated | Remaining work |
 |---|---|---|
@@ -16,6 +16,7 @@ A multi-user job-search workspace for IT/software roles: discover jobs from perm
 | Private CV library, UUIDv4 validation, browser lifecycle/isolation, authenticated JSON account export and password-confirmed account deletion with verified CV cleanup (PRs #24, #29, #30, #32, #35) | | AI-assisted application materials and application workflow |
 | Vacancy intake: paste vacancy text, review literal email addresses with source excerpts, and explicitly save a selected contact in private tracker notes (PRs #78–#79 merged) | Dedicated owner-scoped contact records and pgTAP isolation tests |
 | Manual job tracker, search, filters, append-only status history, private preparation notes, next actions and follow-up overview (PRs #25, #40–#42, #45) | Hosted T-18 schema applied and verified on development; migration-history timestamp mismatch remains documented in `supabase/README.md` | Broader accessibility coverage and production release review |
+| Workspace action-feedback polish (PR #89, open): shared pending buttons for sign-in and authenticated workspace actions, action-specific progress labels, disabled/aria-busy states and consistent keyboard/hover/pressed feedback | | |
 | Core Playwright suite: signup, profile, tracker, CV lifecycle, export, account deletion, discovery safety/responsive checks, evidence-only skill mentions (PR #62), keyboard-operable match explanation (PR #66) and cross-account isolation; PR #53 adds CV upload validation cases | T-18 planning UI can use the hosted development schema; PR #45 fallback remains for environments without the fields | Production deployment and release/privacy review |
 
 The development preview runs on Render's free tier at https://mati-tech-jobs-web-4brd.onrender.com (it sleeps when idle). Supabase development data is in `mati-tech-job-dev`; the discovery registry is currently empty, so the Discover UI does not yet have live employer-board listings. The GitHub Actions discovery workflow is present but its job is gated off unless an owner explicitly sets `JOB_DISCOVERY_ENABLED=true` and configures repository secrets; no source or board is enabled. There is no production deployment. Render auto-deploys from `main`; no manual deployment is part of the workflow.
@@ -165,3 +166,7 @@ The Next.js web app sends baseline response headers for MIME-sniffing protection
 ### Vacancy expiry versus source data retention
 
 A source's retention_days is a data-storage limit, not a vacancy closing date. Discovery stores that deadline separately as retention_expires_at; expires_at remains unknown unless an employer-provided closing date is available. The worker purges shared listing rows after their retention deadline, while saved personal tracker records remain and lose only their optional discovered-listing reference. The migration is code-reviewed and tested locally; hosted application remains separately gated.
+
+
+### UI update in progress
+PR [#89](https://github.com/mati-tech/mati-tech-job/pull/89) adds immediate submit feedback and a visual refinement pass for workspace cards, forms and responsive layouts. It is not yet merged or deployed; see `PROJECT_STATUS.md` for verification state.
