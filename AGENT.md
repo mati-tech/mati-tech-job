@@ -548,7 +548,7 @@ Rules that apply to every task in this section:
 - **Accept:** classifier tests with the fake provider and fixture emails; Playwright for the Inbox view; status changes appear in history.
 
 ### T-48 — Responsive interaction feedback and workspace polish · `In progress (PR #89)`
-- Add a shared submit control that exposes pending state, spinner, disabled state, accessible busy announcement and clear action-specific copy for server actions.
+- Add a shared submit control that exposes pending state, spinner, disabled state, accessible busy announcement and clear action-specific copy for sign-in and authenticated server actions.
 - Give GET filter submissions immediate feedback; make hover, pressed, focus-visible and disabled states consistent across the workspace; respect reduced-motion preferences.
 - Cover profile, tracker, Discover and CV actions without changing server-side authorization or action semantics.
 - **Accept:** web lint, unit, typecheck, build and browser E2E pass on the final PR head; Playwright verifies pending state and success/error feedback for representative actions. No hosted config or deployment changes.
