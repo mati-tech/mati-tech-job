@@ -166,3 +166,7 @@ The Next.js web app sends baseline response headers for MIME-sniffing protection
 ### Vacancy expiry versus source data retention
 
 A source's retention_days is a data-storage limit, not a vacancy closing date. Discovery stores that deadline separately as retention_expires_at; expires_at remains unknown unless an employer-provided closing date is available. The worker purges shared listing rows after their retention deadline, while saved personal tracker records remain and lose only their optional discovered-listing reference. The migration is code-reviewed and tested locally; hosted application remains separately gated.
+
+
+### UI update in progress
+PR [#89](https://github.com/mati-tech/mati-tech-job/pull/89) adds immediate submit feedback and a visual refinement pass for workspace cards, forms and responsive layouts. It is not yet merged or deployed; see `PROJECT_STATUS.md` for verification state.
