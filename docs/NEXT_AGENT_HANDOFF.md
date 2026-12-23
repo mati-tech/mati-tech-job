@@ -108,3 +108,8 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 - PR #89 adds a reusable `SubmitButton` with an accessible spinner, action-specific pending text, disabled/`aria-busy` state for server actions; GET filters get immediate optimistic feedback. It covers sign-in, profile, tracker, Discover and CV forms and adds consistent hover, pressed, focus-visible, disabled and reduced-motion styles.
 - This is not merged or deployed. Review final-head lint, typecheck, build and browser E2E; add a Playwright assertion that a representative slow action visibly enters pending state and that success/error feedback is still announced.
 - No database, source, environment, secret, schedule or deployment changes are part of PR #89.
+
+
+## Current UI work
+
+PR #89 is an open, unmerged workspace interaction and visual refresh. The latest known CI failure on `ee71592` was the profile-save pending-state browser assertion; API, web build and database checks passed. Playwright evidence shows the save completes and redirects successfully. A follow-up change now treats local submit-start as pending immediately. Re-run all checks on the latest head. Do not merge or deploy until browser CI is green. No hosted infrastructure or database changes are part of this UI work.
