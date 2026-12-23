@@ -16,12 +16,12 @@ BROADER PRODUCT VISION                    35%
 - **Core foundation: ~80% complete.** This covers the existing authentication/profile, Discover interface, baseline matching, CV library and manual tracker journey.
 - **Broader product vision: ~35% complete (~65% remaining).** This also includes reliable approved job supply across Germany and worldwide remote markets; all 77 Academy career paths and role levels; verified eligibility and stronger matching; CV-to-job assistance; application drafting/support; notifications; and production operations.
 
-These are rough planning estimates, not measured code coverage or a production-readiness score. The 80% core-foundation estimate must not be described as 80% of the complete product. The source registry remains empty, so no live jobs are ingested; PR #80 is parser preparation only. Malware scanning is deferred for the current personal-use scope and required before multi-user/public CV uploads.
+These are rough planning estimates, not measured code coverage or a production-readiness score. The 80% core-foundation estimate must not be described as 80% of the complete product. Hosted dev has eight owner-approved Greenhouse boards and 11 listings after PR #87. Continuous freshness remains unverified; scheduled discovery is disabled. Remote OK remains review-only. Malware scanning is deferred for the current personal-use scope and required before multi-user/public CV uploads.
 
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested. PR #80 is merged; a follow-up adds a disabled-by-default manual Remote OK HTTP client. Neither is activated or connected to ingestion; the catalogue remains `permission_review`.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. PR #87 enabled eight owner-approved Greenhouse boards on hosted dev and loaded 11 listings from cached snapshots; continuous freshness needs verification. PR #81's Remote OK client is disabled and not connected to ingestion; its catalogue entry remains `permission_review`.
 - **Vacancy intake (in progress):** PRs #78–#79 merged literal email extraction and paste-and-review capture with server-side validation, provenance-preserving private notes and Playwright coverage. Dedicated contact records and pgTAP isolation tests remain open; PR #79 merged as `9ad844a` and final-head CI passed.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
@@ -56,6 +56,10 @@ These are rough planning estimates, not measured code coverage or a production-r
 | [#51](https://github.com/mati-tech/mati-tech-job/pull/51) | Curated role-to-skill suggestions integrated into the existing target-skill workflow |
 | [#52](https://github.com/mati-tech/mati-tech-job/pull/52) | Documented user-initiated CV retention/deletion policy |
 | [#53](https://github.com/mati-tech/mati-tech-job/pull/53) | Added CV upload validation E2E tests; merged as `774dd420e6f798e7598711821f19d4ecf23ced05` |
+
+## Next-agent handoff
+
+See [docs/NEXT_AGENT_HANDOFF.md](docs/NEXT_AGENT_HANDOFF.md) for current blockers, acceptance criteria and next steps.
 
 ## Hosting and environments
 
