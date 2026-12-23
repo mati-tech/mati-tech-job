@@ -32,7 +32,7 @@ This is the existing repository estimate for the agreed foundation and core appl
 
 | PR | Status |
 |---|---|
-| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Remote OK JSON feed normalizer, URL validation hardening and fixture tests; catalogue remains `permission_review`. Latest API CI is blocked by Ruff formatting; web and browser E2E plus DB/RLS passed on the prior head. No source activation or ingestion. |
+| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Remote OK JSON feed normalizer, URL validation hardening and fixture tests; catalogue remains `permission_review`. Final-head API, web, browser E2E and DB/RLS checks all passed on `517e512`; PR remains open and unmerged. No source activation or ingestion. |
 
 ## Recent merged work
 
