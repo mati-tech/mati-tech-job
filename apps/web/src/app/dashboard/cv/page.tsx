@@ -7,7 +7,7 @@ import { deleteCv, uploadCv } from "../cv-actions";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ saved?: string; error?: string }>;
+type SearchParams = Promise<{ saved?: string; error?: string; skills?: string }>;
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -48,6 +48,29 @@ export default async function CvLibraryPage({
     .order("created_at", { ascending: false })
     .limit(50);
 
+  const { data: skillFactRows } = await supabase
+    .from("profile_facts")
+    .select("fact_value, evidence_source")
+    .eq("user_id", userId)
+    .in("fact_key", ["skill", "skills", "technical_skill"])
+    .order("created_at", { ascending: true })
+    .limit(200);
+
+  const portfolioSkills: string[] = [];
+  const seenSkill = new Set<string>();
+  for (const row of skillFactRows ?? []) {
+    const value = (row as { fact_value?: unknown }).fact_value;
+    const parts = typeof value === "string" ? value.split(",") : Array.isArray(value) ? value : [];
+    for (const part of parts) {
+      const label = typeof part === "string" ? part.trim() : "";
+      const key = label.toLocaleLowerCase();
+      if (label && !seenSkill.has(key)) {
+        seenSkill.add(key);
+        portfolioSkills.push(label);
+      }
+    }
+  }
+
   const savedMessages: Record<string, string> = {
     upload: "Your CV was uploaded to private storage.",
     delete: "The CV file and its metadata were deleted.",
@@ -86,7 +109,23 @@ export default async function CvLibraryPage({
           <p>Store master CVs and role-specific versions. Files are private to your account and are never served from a public bucket.</p>
         </div>
 
-        {params.saved && savedMessages[params.saved] ? (
+        {params.saved === "upload" ? (
+          <p className="profile-alert success cv-portfolio-note" role="status">
+            {savedMessages.upload}{" "}
+            {params.skills && Number(params.skills) > 0 ? (
+              <>
+                We added {Number(params.skills)} skill{Number(params.skills) === 1 ? "" : "s"} to your portfolio.{" "}
+                <Link href="/dashboard/discover?sort=match">See your matching jobs →</Link>
+              </>
+            ) : (
+              <>
+                We could not read new technical skills from it automatically — add them on your{" "}
+                <Link href="/dashboard">profile</Link>, then{" "}
+                <Link href="/dashboard/discover?sort=match">see matching jobs →</Link>
+              </>
+            )}
+          </p>
+        ) : params.saved && savedMessages[params.saved] ? (
           <p className="profile-alert success" role="status">{savedMessages[params.saved]}</p>
         ) : null}
         {params.error && errorMessages[params.error] ? (
@@ -95,6 +134,31 @@ export default async function CvLibraryPage({
         {documentsError ? (
           <p className="profile-alert error" role="alert">Your CV library could not be loaded. Refresh the page to try again.</p>
         ) : null}
+
+        <section className="profile-section cv-portfolio" aria-label="Your skill portfolio">
+          <div className="profile-section-heading">
+            <div>
+              <div className="eyebrow">YOUR PORTFOLIO</div>
+              <h2>Skill portfolio</h2>
+              <p>Skills we read from your CVs, plus any you added yourself. We only list a skill when its name appears in your own document — nothing is invented. These drive your job recommendations.</p>
+            </div>
+            {portfolioSkills.length ? (
+              <Link className="secondary-button" href="/dashboard/discover?sort=match">See matching jobs →</Link>
+            ) : null}
+          </div>
+          {portfolioSkills.length ? (
+            <ul className="cv-skill-chips" aria-label="Skills in your portfolio">
+              {portfolioSkills.map((skill) => (
+                <li key={skill.toLocaleLowerCase()}>{skill}</li>
+              ))}
+            </ul>
+          ) : (
+            <div className="profile-empty-state">
+              <strong>No skills in your portfolio yet</strong>
+              <span>Upload a CV below and we will read its technical skills automatically, then match them to real job listings.</span>
+            </div>
+          )}
+        </section>
 
         <section className="profile-section">
           <div className="profile-section-heading">
