@@ -552,3 +552,8 @@ Rules that apply to every task in this section:
 - Give GET filter submissions immediate feedback; make hover, pressed, focus-visible and disabled states consistent across the workspace; respect reduced-motion preferences.
 - Cover profile, tracker, Discover and CV actions without changing server-side authorization or action semantics.
 - **Accept:** web lint, unit, typecheck, build and browser E2E pass on the final PR head; Playwright verifies pending state and success/error feedback for representative actions. No hosted config or deployment changes.
+
+
+### Current UI work (PR #89)
+- Submit controls now provide immediate local pending feedback as well as React server-action pending state. Browser regression coverage is being corrected against the captured Playwright failure.
+- Visual refinement pass improves workspace surface hierarchy, form focus states, card density, empty states and mobile form actions. This remains unmerged and undeployed until CI passes.
