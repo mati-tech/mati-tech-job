@@ -1,6 +1,6 @@
 # Project status — Mati-Tech Jobs
 
-**Last reviewed:** 2026-12-22  
+**Last reviewed:** 2026-12-23  
 **Repository:** [mati-tech/mati-tech-job](https://github.com/mati-tech/mati-tech-job)  
 **Development preview:** [Web app](https://mati-tech-jobs-web-4brd.onrender.com) · [API](https://mati-tech-jobs-api-4brd.onrender.com)
 
@@ -9,29 +9,36 @@
 ## Overall progress
 
 <pre>
-PROJECT FOUNDATION & CORE APPLICATION JOURNEY
-
-████████░░  80% complete
+FOUNDATION & CORE APPLICATION JOURNEY     80%
+BROADER PRODUCT VISION                    35%
 </pre>
 
-**Estimated completion: 80%**
+- **Core foundation: ~80% complete.** This covers the existing authentication/profile, Discover interface, baseline matching, CV library and manual tracker journey.
+- **Broader product vision: ~35% complete (~65% remaining).** This also includes reliable approved job supply across Germany and worldwide remote markets; all 77 Academy career paths and role levels; verified eligibility and stronger matching; CV-to-job assistance; application drafting/support; notifications; and production operations.
 
-This is the existing repository estimate for the agreed foundation and core application-management journey—not a measured percentage of every possible product feature, and not a production-readiness score. The remaining 20% includes unfinished core product capabilities and release gates. Live job ingestion, application assistance, and several privacy/security/operations checks remain incomplete. Malware scanning is tracked as in progress but deferred for the current personal-use scope. Update this estimate when the agreed scope or evidence changes.
+These are rough planning estimates, not measured code coverage or a production-readiness score. The 80% core-foundation estimate must not be described as 80% of the complete product. The source registry remains empty, so no live jobs are ingested; PR #80 is parser preparation only. Malware scanning is deferred for the current personal-use scope and required before multi-user/public CV uploads.
 
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested.
-- **Vacancy intake (in progress):** PR #78 adds literal email extraction with source-line provenance; PR #79 adds a paste-and-review flow and stores a user-selected contact in private tracker notes. Dedicated contact records and pgTAP isolation tests remain open; PR #79 adds the Playwright paste/review/save flow, with CI pending.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested. The Remote OK normalizer is proposed separately in open PR #80 and is not yet merged or activated.
+- **Vacancy intake (in progress):** PRs #78–#79 merged literal email extraction and paste-and-review capture with server-side validation, provenance-preserving private notes and Playwright coverage. Dedicated contact records and pgTAP isolation tests remain open; PR #79 merged as `9ad844a` and final-head CI passed.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
 - **Quality and CI:** web lint/unit/typecheck/build, API lint/tests, local Supabase migration/RLS tests and Playwright browser E2E checks. PR #53 added negative CV upload tests; PR #62 added exact skill-mention comparison coverage; PR #73 adds Discover keyboard focus-order coverage. Final-head CI and DB/RLS checks passed for both. Broader screen-reader coverage remains open.
 - **Operational documentation:** product, privacy, migration and contributor guidance maintained in the repository.
 
+## Current open work
+
+| PR | Status |
+|---|---|
+| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Remote OK JSON feed normalizer, URL validation hardening and fixture tests; catalogue remains `permission_review`. Final-head API, web, browser E2E and DB/RLS checks all passed on `517e512`; PR remains open and unmerged. No source activation or ingestion. |
+
 ## Recent merged work
 
 | PR | Result |
 |---|---|
+| [#79](https://github.com/mati-tech/mati-tech-job/pull/79) | Added paste-and-review vacancy contact capture, server-side address revalidation and provenance-preserving private notes; final-head CI passed; dedicated contact table remains open |
 | [#78](https://github.com/mati-tech/mati-tech-job/pull/78) | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests; final-head web/API/browser and DB/RLS CI passed |
 | [#73](https://github.com/mati-tech/mati-tech-job/pull/73) | Added keyboard focus-order E2E coverage for Discover filters and listing actions; final-head web/API/browser and DB/RLS CI passed |
 | [#71](https://github.com/mati-tech/mati-tech-job/pull/71) | Separated source retention from employer vacancy expiry; added retention cleanup while preserving tracker records; final-head API/web/browser E2E and DB/RLS CI passed; hosted migration not applied |

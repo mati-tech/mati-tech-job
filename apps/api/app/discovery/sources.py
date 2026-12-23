@@ -74,10 +74,76 @@ def _safe_url(value: Any, allowed_hosts: set[str]) -> str:
     from urllib.parse import urlparse
 
     url = _text(value)
-    parsed = urlparse(url or "")
-    if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
+    try:
+        parsed = urlparse(url or "")
+        port = parsed.port
+    except ValueError as exc:
+        raise SourceFetchError("Source returned a malformed job URL") from exc
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname not in allowed_hosts
+        or parsed.username is not None
+        or parsed.password is not None
+        or port not in (None, 443)
+    ):
         raise SourceFetchError("Source returned a non-HTTPS or unexpected job URL")
     return url or ""
+
+
+def parse_remoteok_feed(payload: Any) -> list[DiscoveredJob]:
+    """Normalize a Remote OK public-feed payload without activating ingestion.
+
+    The API response starts with a legal/attribution object, followed by job
+    records. The caller must display Remote OK attribution and link to each
+    original listing before any use of these records. This parser deliberately
+    leaves applicant-country eligibility unset: remote does not mean worldwide.
+    """
+    if not isinstance(payload, list):
+        raise SourceFetchError("Remote OK returned an unexpected payload")
+
+    jobs: list[DiscoveredJob] = []
+    retrieved_at = datetime.now(UTC)
+    for item in payload:
+        if not isinstance(item, dict) or "legal" in item:
+            continue
+
+        source_job_id = _text(item.get("id"))
+        if source_job_id is None:
+            # Ignore feed metadata/empty rows, but never create synthetic IDs.
+            continue
+
+        url = _safe_url(item.get("url"), {"remoteok.com", "www.remoteok.com"})
+        title = _text(item.get("position"))
+        company = _text(item.get("company"))
+        if title is None or company is None:
+            continue
+
+        location = _text(item.get("location"))
+        tags = item.get("tags")
+        tag_text = (
+            ", ".join(str(tag).strip() for tag in tags if str(tag).strip())
+            if isinstance(tags, list)
+            else ""
+        )
+        description = _text(item.get("description"))
+        if tag_text:
+            description = f"{description or ''}\nTags: {tag_text}".strip()
+
+        jobs.append(
+            DiscoveredJob(
+                source="remoteok",
+                source_job_id=source_job_id,
+                title=title,
+                company=company,
+                location=location,
+                workplace_type="remote",
+                description=description,
+                canonical_url=url,
+                published_at=_date(item.get("date")),
+                retrieved_at=retrieved_at,
+            )
+        )
+    return jobs
 
 
 async def _get(
