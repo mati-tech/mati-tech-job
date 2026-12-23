@@ -246,7 +246,7 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await page.getByRole("button", { name: "Filter" }).click();
   await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toBeVisible();
 
-  await jobCard.getByRole("button", { name: "Remove" }).click();
+  await jobCard.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Job removed from your tracker.");
   await expect(page.getByRole("heading", { name: "E2E Platform Engineer" })).toHaveCount(0);
 });
