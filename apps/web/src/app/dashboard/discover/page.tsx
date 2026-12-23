@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
@@ -131,7 +132,7 @@ export default async function DiscoverPage({
           <Link className="secondary-button" href="/dashboard">Profile</Link>
           <Link className="secondary-button" href="/dashboard/jobs">My tracker</Link>
           <form action={signOut}>
-            <button className="secondary-button signout-button" type="submit">Sign out</button>
+            <SubmitButton className="secondary-button signout-button" pendingText="Signing out…">Sign out</SubmitButton>
           </form>
         </div>
       </header>
@@ -200,7 +201,7 @@ export default async function DiscoverPage({
                   ))}
                 </select>
               </label>
-              <button className="secondary-button" type="submit">Filter</button>
+              <SubmitButton className="secondary-button" optimistic pendingText="Filtering…">Filter</SubmitButton>
               {(q || selectedMode || selectedCareerPath || params.sort) ? (
                 <Link className="secondary-button" href="/dashboard/discover">Clear</Link>
               ) : null}
@@ -307,7 +308,7 @@ export default async function DiscoverPage({
                   <div className="tracked-job-actions">
                     <form action={saveDiscoveredJob}>
                       <input type="hidden" name="job_id" value={job.id} />
-                      <button className="primary-button" type="submit">＋ Save to tracker</button>
+                      <SubmitButton className="primary-button" pendingText="Saving to tracker…">＋ Save to tracker</SubmitButton>
                     </form>
                   </div>
                 </article>
