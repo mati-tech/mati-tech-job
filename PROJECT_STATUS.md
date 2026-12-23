@@ -21,7 +21,7 @@ These are rough planning estimates, not measured code coverage or a production-r
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested. The Remote OK normalizer is proposed separately in open PR #80 and is not yet merged or activated.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. The registry is currently empty; no live listings are being ingested. PR #80 is merged; a follow-up adds a disabled-by-default manual Remote OK HTTP client. Neither is activated or connected to ingestion; the catalogue remains `permission_review`.
 - **Vacancy intake (in progress):** PRs #78–#79 merged literal email extraction and paste-and-review capture with server-side validation, provenance-preserving private notes and Playwright coverage. Dedicated contact records and pgTAP isolation tests remain open; PR #79 merged as `9ad844a` and final-head CI passed.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
@@ -32,7 +32,7 @@ These are rough planning estimates, not measured code coverage or a production-r
 
 | PR | Status |
 |---|---|
-| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Remote OK JSON feed normalizer, URL validation hardening and fixture tests; catalogue remains `permission_review`. Final-head API, web, browser E2E and DB/RLS checks all passed on `517e512`; PR remains open and unmerged. No source activation or ingestion. |
+| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Merged as `ab518f6`: Remote OK JSON normalizer, URL validation hardening and fixture tests. A follow-up PR adds a manually callable, disabled-by-default HTTP client; neither code path is connected to ingestion. |
 
 ## Recent merged work
 

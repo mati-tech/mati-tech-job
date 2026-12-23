@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -144,6 +145,71 @@ def parse_remoteok_feed(payload: Any) -> list[DiscoveredJob]:
             )
         )
     return jobs
+
+
+REMOTEOK_FEED_URL = "https://remoteok.com/api"
+REMOTEOK_MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+
+
+async def fetch_remoteok_jobs(
+    client: httpx.AsyncClient | None = None,
+    *,
+    enabled: bool = False,
+) -> list[DiscoveredJob]:
+    """Fetch Remote OK only after an explicit per-call opt-in.
+
+    This adapter is intentionally not wired into the discovery worker. The
+    default is disabled, and callers must separately ensure the source's
+    display, attribution, retention and reuse terms have been approved.
+    """
+    if not enabled:
+        raise SourceFetchError("Remote OK feed access is disabled; explicit opt-in required")
+
+    owns_client = client is None
+    http = client or httpx.AsyncClient(
+        timeout=TIMEOUT,
+        follow_redirects=False,
+    )
+    # Apply identifying and content-negotiation headers on the request itself so
+    # they are sent regardless of whether the caller injected the client. Setting
+    # them only as client defaults would silently drop them for an injected client.
+    request_headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+    }
+    try:
+        body = bytearray()
+        async with http.stream("GET", REMOTEOK_FEED_URL, headers=request_headers) as response:
+            if response.history or response.url.host not in {"remoteok.com", "www.remoteok.com"}:
+                raise SourceFetchError("Remote OK feed redirected outside the approved host")
+            if response.url.scheme != "https":
+                raise SourceFetchError("Remote OK feed must use HTTPS")
+            response.raise_for_status()
+            content_type = response.headers.get("content-type", "").casefold()
+            if "json" not in content_type:
+                raise SourceFetchError("Remote OK returned a non-JSON response")
+            declared_size = response.headers.get("content-length")
+            if declared_size is not None:
+                try:
+                    if int(declared_size) > REMOTEOK_MAX_RESPONSE_BYTES:
+                        raise SourceFetchError("Remote OK response exceeded the size limit")
+                except ValueError as exc:
+                    raise SourceFetchError("Remote OK returned an invalid content length") from exc
+            async for chunk in response.aiter_bytes():
+                body.extend(chunk)
+                if len(body) > REMOTEOK_MAX_RESPONSE_BYTES:
+                    raise SourceFetchError("Remote OK response exceeded the size limit")
+
+        try:
+            payload = json.loads(body)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise SourceFetchError("Remote OK returned invalid JSON") from exc
+        return parse_remoteok_feed(payload)
+    except httpx.HTTPError as exc:
+        raise SourceFetchError("Remote OK feed request failed") from exc
+    finally:
+        if owns_client:
+            await http.aclose()
 
 
 async def _get(
