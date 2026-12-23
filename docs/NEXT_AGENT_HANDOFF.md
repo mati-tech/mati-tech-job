@@ -20,7 +20,7 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 - All 77 Academy paths are available as a Discover filter; comprehensive role-title/skill normalization and seniority/employment-type coverage remain incomplete.
 - Matching is deterministic and explainable but baseline-level; absent profile evidence is not proof of a skill gap.
 - CV evidence foundations exist, but candidate project records need personal-contribution confirmation before first-person claims.
-- Vacancy contact intake now includes a dedicated owner-scoped `job_contacts` table, migration, server actions and pgTAP owner-isolation coverage (PR #83). Hosted migration remains owner-gated and has not been applied.
+- Vacancy contact intake includes a dedicated owner-scoped `job_contacts` table, migration, server actions and pgTAP owner-isolation coverage (PR #83). Hosted migration remains unapplied pending OPS-003 review and separate approval.
 - AI drafting, tailored application materials, notifications and full production operations are not built/verified.
 
 ## Greatest barriers and what is needed
@@ -33,9 +33,9 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 **Done when:** the enabled boards are refreshed successfully on a network that can reach Greenhouse, stale/closed listings are reconciled, source health is observable, and additional sources/boards are added only after documented permission and owner approval. The scheduled action remains disabled until separately approved.
 
 ### P0 — Trustworthy eligibility
-**Barrier:** remote roles may be country-, region-, timezone- or work-authorisation-limited.
+**Barrier:** the schema now stores explicit country eligibility, but the 11 hosted starter listings all correctly remain `unknown`; evidence-backed classification and broader work-authorisation, sponsorship, timezone, language and relocation conditions are still incomplete.
 
-**Needs:** structured applicant-country eligibility, location/work mode, work authorisation and sponsorship evidence, timezone, language and relocation constraints, with evidence dates and provenance.
+**Needs:** verify each listing against employer evidence; record source URL and checked date; extend work-authorisation and sponsorship, timezone, language and relocation constraints without inferring personal status.
 
 **Done when:** tests cover US-only, EU-only, Germany-based, worldwide, restricted, ambiguous and missing-evidence cases. Eligibility is a gate separate from match score. Never infer citizenship, visa or work permission.
 
@@ -54,7 +54,7 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 **Done when:** every generated claim traces to user-confirmed facts; missing facts are asked, never invented.
 
 ### P1 — Structured tracker contacts
-**Barrier:** structured `job_contacts` code and local RLS tests are on main, but the migration has not been applied to hosted dev because OPS-003 migration-history reconciliation and owner approval remain outstanding.
+**Barrier:** structured `job_contacts` code and local RLS tests are on main, but the migration has not been applied to hosted dev because OPS-003 migration-history reconciliation and separate owner approval remain outstanding.
 
 **Needs:** reconcile OPS-003 safely; review the migration and rollback plan; then obtain explicit owner approval before applying it to hosted dev. Keep contact provenance and owner-scoped RLS.
 
@@ -100,6 +100,7 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 - PR #81 merged as `a01ff5f`; Remote OK fetch client remains disabled and disconnected from the worker.
 - PR #83 merged: starter Greenhouse boards, seed script and runbook; the structured `job_contacts` implementation is on main. Hosted migration remains gated.
 - PR #87 merged as `b34f756`: explicit owner-approved hosted-dev Greenhouse source plus eight first-party boards; 11 listings loaded from cached snapshots. Scheduled discovery remains disabled, and continuous freshness still needs verification on a network that can reach Greenhouse.
+- Hosted Discover schema blocker fixed 2026-12-23: applied the narrow eligibility migration; verified five columns, evidence constraint and 11 active/published/redistributable rows. All 11 remain eligibility-unknown. Authenticated browser rendering has not yet been independently verified. Hosted ledger version `20261223183421` differs from repository filename `20261222100000_discovered_job_remote_eligibility.sql`; track with OPS-003 and do not manually edit migration history.
 - PR #58 and #76 are documentation-only proposals still open; review and merge only after rebasing to current main.
 
 

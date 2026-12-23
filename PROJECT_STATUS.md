@@ -21,7 +21,7 @@ These are rough planning estimates, not measured code coverage or a production-r
 ## Delivered
 
 - **Authentication and profile:** email/password sign-in, protected dashboard, profile facts, preferences and guided profile-completeness checklist.
-- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. PR #87 enabled eight owner-approved Greenhouse boards on hosted dev and loaded 11 listings from cached snapshots; continuous freshness needs verification. PR #81's Remote OK client is disabled and not connected to ingestion; its catalogue entry remains `permission_review`.
+- **Job discovery foundation:** Greenhouse and Lever read connectors, approved-board registry, shared listing storage, one-shot ingestion worker, Discover UI and explainable baseline matching, exact mentions of explicitly listed profile skills (PR #62), conservative possible-repost flags (PR #63; no automatic deduplication), evidence-backed applicant-country eligibility (PR #67), and separate source-retention deadlines from employer vacancy expiry with retention cleanup (PR #71). Remote labels do not imply worldwide eligibility; unknown remains the default. PR #87 enabled eight owner-approved Greenhouse boards on hosted dev and loaded 11 listings from cached snapshots; continuous freshness needs verification. The missing hosted eligibility schema that broke the Discover query was applied on 2026-12-23; all 11 listings now satisfy the active/published/redistributable filter, but eligibility remains unknown pending evidence. Authenticated browser rendering is not yet independently verified. PR #81's Remote OK client is disabled and not connected to ingestion; its catalogue entry remains `permission_review`.
 - **Vacancy intake (in progress):** PRs #78–#79 merged literal email extraction and paste-and-review capture with server-side validation, provenance-preserving private notes and Playwright coverage. Dedicated contact records and pgTAP isolation tests remain open; PR #79 merged as `9ad844a` and final-head CI passed.
 - **Application tracking:** manual tracker, filters, append-only status history, private preparation notes, next actions, follow-up dates, application attention overview and safer per-user URL identity (PR #64; original employer URLs preserved, tracking-only variants rejected). Hosted migration remains unapplied.
 - **CV and account lifecycle:** private CV library, upload validation, owner-checked signed downloads, authenticated JSON export and password-confirmed account deletion with verified CV Storage cleanup. Retention decision: keep CVs until the user deletes them; no automatic expiry.
@@ -32,9 +32,9 @@ These are rough planning estimates, not measured code coverage or a production-r
 
 | PR | Status |
 |---|---|
-| [#89](https://github.com/mati-tech/mati-tech-job/pull/89) | Open: shared pending submit feedback and interaction-state polish for profile, tracker, Discover and CV actions. Not merged or deployed; CI pending. |
-| [#88](https://github.com/mati-tech/mati-tech-job/pull/88) | Open: documentation closeout for the hosted Discover schema fix. |
-| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Merged as `ab518f6`: Remote OK JSON normalizer, URL validation hardening and fixture tests. A follow-up PR adds a manually callable, disabled-by-default HTTP client; neither code path is connected to ingestion. |
+| [#89](https://github.com/mati-tech/mati-tech-job/pull/89) | Merged: shared pending submit feedback and interaction-state polish for profile, tracker, Discover and CV actions, with a fix so the submit button no longer cancels its own submission. |
+| [#88](https://github.com/mati-tech/mati-tech-job/pull/88) | Merged: documentation closeout for the hosted Discover schema fix. |
+| [#80](https://github.com/mati-tech/mati-tech-job/pull/80) | Merged as `ab518f6`: Remote OK JSON normalizer, URL validation hardening and fixture tests. PR #81 adds a manually callable, disabled-by-default HTTP client; neither code path is connected to ingestion. |
 
 ## Recent merged work
 
@@ -69,7 +69,7 @@ See [docs/NEXT_AGENT_HANDOFF.md](docs/NEXT_AGENT_HANDOFF.md) for current blocker
 - The API service is deployed separately.
 - Supabase project `mati-tech-job-dev` is the hosted development database.
 - **No production Supabase project or separate production environment is configured/verified.** Do not describe the development preview as production.
-- Discovery remains disabled by default; no employer board/source has been enabled.
+- Hosted development has eight owner-approved Greenhouse boards; the scheduled discovery workflow remains disabled. Remote OK remains `permission_review` and inactive.
 
 ## Open work and release gates
 
@@ -80,7 +80,7 @@ See [docs/NEXT_AGENT_HANDOFF.md](docs/NEXT_AGENT_HANDOFF.md) for current blocker
 | In progress (deferred) | CV malware scanning | Not implemented. Intentionally deferred while the platform is for the owner's personal use only; revisit before allowing other users to upload CVs or opening public access. Existing extension/MIME/size/signature checks are not malware scanning. |
 | High | CV privacy and recovery assurance | Verify backup retention/restore and document access-token lifetime. Provider-managed backup deletion behavior is not verified. |
 | High | Source compliance and live discovery | Review terms, attribution, retention and rate limits for each source; approve boards explicitly before enabling ingestion. |
-| Medium | Supabase migration history | OPS-003: hosted dev ledger version `20261220150736` differs from repository migration filename `20261220160000`. Do not manually edit the ledger or run hosted migrations until a supported repair is confirmed. |
+| Medium | Supabase migration history | OPS-003: hosted dev has existing filename/version drift (`20261220150736` vs repo `20261220160000`); the newly approved eligibility migration is recorded as hosted version `20261223183421` vs repo filename `20261222100000`. Do not manually edit the ledger; reconcile using a supported procedure before future migration pushes. |
 | Medium | Auth security | Leaked-password protection is disabled on dev. Review and obtain owner approval before changing Auth settings. |
 | Medium | Database performance | Review three unindexed foreign keys reported by the advisor; do not add/remove indexes without evidence and a reviewed migration. |
 | Medium | Quality and accessibility | PR #66 adds keyboard coverage for the Discover match disclosure; PR #73 verifies Discover keyboard focus order. T-37 adds repository-level tests for stale-listing reconciliation boundaries; broader screen-reader and page-wide accessibility coverage remains open. |
