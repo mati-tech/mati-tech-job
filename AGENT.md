@@ -560,6 +560,12 @@ Rules that apply to every task in this section:
 - Visual refinement pass improves workspace surface hierarchy, form focus states, card density, empty states and mobile form actions. This remains unmerged and undeployed until CI passes.
 
 
+### T-51 — Monetization foundation (Free/Pro plans, gating, pricing) · `In progress`
+- Introduce a Free/Pro plan model as the basis for monetization: `plans.ts` (single source of truth for features and placeholder EUR prices), a `user_subscriptions` table (one row per user, written only by trusted server code; clients read-only via RLS; default-safe so no row = Free), pure/unit-tested `subscription.ts` resolver (Pro requires an active/trialing status and an unexpired period — fails closed), and a public `/pricing` page linked from the landing header and footer.
+- No live payments yet and no existing Free behaviour removed: premium flags (unlimited tracking, job alerts, advanced matching, AI tools) gate features that are Pro-only when they ship. Stripe wiring is a separate task (T-52), inert until keys exist.
+- Hosted apply of the migration is owner-gated; the web surface deploys without it (pricing page reads no DB; resolver defaults to Free).
+- **Accept:** web lint, unit (subscription resolver + plan helpers), typecheck, build, DB/RLS (new `user_subscriptions_rls` pgTAP) and browser E2E green on the final PR head.
+
 ### T-50 — Additional ATS provider adapters (Ashby, SmartRecruiters, Personio) · `Done (PR #97 merged; CI green; adapters live in apps/api)`
 - Extend the discovery connector layer (`sources.py`) beyond Greenhouse/Lever with read-only adapters for Ashby (public job-board JSON API), SmartRecruiters (Posting API, list + per-posting detail for descriptions) and Personio (per-company career XML). Same safety model: HTTPS-only, per-provider host allowlists on canonical URLs, strict identifier validation, rate-limit pacing, no scraping/credentials.
 - Catalogue `status` for these stays `permission_review` (code support ≠ redistribution approval); each board is still gated by registry access-review + `enabled` before the worker fetches it. Part of the "go broad" Tier B direction — big for DACH/EU coverage (Personio especially).
