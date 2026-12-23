@@ -10,7 +10,7 @@ from urllib.parse import quote
 
 import httpx
 
-Provider = Literal["greenhouse", "lever"]
+Provider = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "personio"]
 
 
 @dataclass(frozen=True)
@@ -89,6 +89,24 @@ def _safe_url(value: Any, allowed_hosts: set[str]) -> str:
     ):
         raise SourceFetchError("Source returned a non-HTTPS or unexpected job URL")
     return url or ""
+
+
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_INLINE_WS_RE = re.compile(r"[ \t\r\f\v]+")
+
+
+def _strip_html(value: Any) -> str | None:
+    """Reduce an HTML fragment to readable plain text (tags removed, entities decoded)."""
+    import html as _html
+
+    text = _text(value)
+    if text is None:
+        return None
+    cleaned = _HTML_TAG_RE.sub(" ", text)
+    cleaned = _html.unescape(cleaned)
+    cleaned = _INLINE_WS_RE.sub(" ", cleaned)
+    cleaned = re.sub(r" *\n *", "\n", cleaned)
+    return cleaned.strip() or None
 
 
 def parse_remoteok_feed(payload: Any) -> list[DiscoveredJob]:
@@ -310,6 +328,73 @@ async def fetch_board_jobs(
                 skip += len(payload)
             return jobs
 
+        if board.provider == "ashby":
+            endpoint = (
+                "https://api.ashbyhq.com/posting-api/job-board/"
+                f"{quote(board.identifier, safe='')}"
+            )
+            response = await _get(
+                http, endpoint, params={"includeCompensation": "false"}, board=board
+            )
+            if response.status_code == 404:
+                raise SourceFetchError(
+                    "Ashby board not found; check the employer job-board name"
+                )
+            response.raise_for_status()
+            payload = response.json()
+            items = payload.get("jobs", []) if isinstance(payload, dict) else None
+            if not isinstance(items, list):
+                raise SourceFetchError("Ashby returned an unexpected payload")
+            return [
+                _ashby_job(item, board)
+                for item in items
+                if isinstance(item, dict) and item.get("isListed", True)
+            ]
+
+        if board.provider == "smartrecruiters":
+            base = (
+                "https://api.smartrecruiters.com/v1/companies/"
+                f"{quote(board.identifier, safe='')}/postings"
+            )
+            jobs = []
+            offset = 0
+            while offset < 10_000:
+                response = await _get(
+                    http, base, params={"limit": 100, "offset": offset}, board=board
+                )
+                if response.status_code == 404:
+                    raise SourceFetchError(
+                        "SmartRecruiters company not found; check the company identifier"
+                    )
+                response.raise_for_status()
+                payload = response.json()
+                content = payload.get("content") if isinstance(payload, dict) else None
+                if not isinstance(content, list):
+                    raise SourceFetchError("SmartRecruiters returned an unexpected payload")
+                for item in content:
+                    if isinstance(item, dict):
+                        job = await _smartrecruiters_job(http, item, board)
+                        if job is not None:
+                            jobs.append(job)
+                total = payload.get("totalFound")
+                offset += len(content)
+                if not content or (isinstance(total, int) and offset >= total):
+                    break
+            return jobs
+
+        if board.provider == "personio":
+            host = f"{board.identifier}.jobs.personio.de"
+            endpoint = f"https://{host}/xml"
+            response = await _get(
+                http, endpoint, params={"language": "en"}, board=board
+            )
+            if response.status_code == 404:
+                raise SourceFetchError(
+                    "Personio board not found; check the company subdomain"
+                )
+            response.raise_for_status()
+            return _parse_personio_xml(response.text, board, host)
+
         raise SourceFetchError("Unsupported job source")
     except (httpx.HTTPError, ValueError) as exc:
         raise SourceFetchError(f"{board.provider} source request failed") from exc
@@ -336,6 +421,127 @@ def _greenhouse_job(item: dict[str, Any], board: BoardConfig) -> DiscoveredJob:
         published_at=_date(item.get("first_published") or item.get("updated_at")),
         retrieved_at=datetime.now(UTC),
     )
+
+
+def _ashby_job(item: dict[str, Any], board: BoardConfig) -> DiscoveredJob:
+    workplace_type = "remote" if item.get("isRemote") is True else None
+    return DiscoveredJob(
+        source="ashby",
+        source_job_id=str(item.get("id", "")),
+        title=_text(item.get("title")) or "Untitled role",
+        company=board.company or _text(item.get("companyName")) or board.identifier,
+        location=_text(item.get("location")),
+        workplace_type=workplace_type,
+        description=_text(item.get("descriptionPlain")) or _strip_html(item.get("descriptionHtml")),
+        canonical_url=_safe_url(item.get("jobUrl"), {"jobs.ashbyhq.com"}),
+        published_at=_date(item.get("publishedAt")),
+        retrieved_at=datetime.now(UTC),
+    )
+
+
+async def _smartrecruiters_job(
+    http: httpx.AsyncClient, item: dict[str, Any], board: BoardConfig
+) -> DiscoveredJob | None:
+    posting_id = _text(item.get("id"))
+    if posting_id is None:
+        return None
+
+    location = item.get("location") if isinstance(item.get("location"), dict) else {}
+    location_parts = [location.get("city"), location.get("region"), location.get("country")]
+    location_text = ", ".join(p for p in (_text(x) for x in location_parts) if p) or None
+    workplace_type = "remote" if location.get("remote") is True else None
+
+    company_obj = item.get("company") if isinstance(item.get("company"), dict) else {}
+    company = board.company or _text(company_obj.get("name")) or board.identifier
+
+    description: str | None = None
+    canonical: Any = None
+    detail_endpoint = (
+        "https://api.smartrecruiters.com/v1/companies/"
+        f"{quote(board.identifier, safe='')}/postings/{quote(posting_id, safe='')}"
+    )
+    detail_response = await _get(http, detail_endpoint, params={}, board=board)
+    if detail_response.status_code == 200:
+        detail = detail_response.json()
+        if isinstance(detail, dict):
+            canonical = detail.get("postingUrl") or detail.get("applyUrl")
+            job_ad = detail.get("jobAd") if isinstance(detail.get("jobAd"), dict) else {}
+            sections = job_ad.get("sections") if isinstance(job_ad.get("sections"), dict) else {}
+            parts: list[str] = []
+            section_keys = (
+                "companyDescription",
+                "jobDescription",
+                "qualifications",
+                "additionalInformation",
+            )
+            for key in section_keys:
+                section = sections.get(key) if isinstance(sections.get(key), dict) else {}
+                text = _strip_html(section.get("text"))
+                if text:
+                    parts.append(text)
+            description = "\n\n".join(parts) or None
+
+    if canonical is None:
+        # Never fall back to the API ref as a public link; drop rather than mislead.
+        return None
+
+    return DiscoveredJob(
+        source="smartrecruiters",
+        source_job_id=posting_id,
+        title=_text(item.get("name")) or "Untitled role",
+        company=company,
+        location=location_text,
+        workplace_type=workplace_type,
+        description=description,
+        canonical_url=_safe_url(
+            canonical, {"jobs.smartrecruiters.com", "careers.smartrecruiters.com"}
+        ),
+        published_at=_date(item.get("releasedDate")),
+        retrieved_at=datetime.now(UTC),
+    )
+
+
+def _parse_personio_xml(xml_text: str, board: BoardConfig, host: str) -> list[DiscoveredJob]:
+    import xml.etree.ElementTree as ET
+
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        raise SourceFetchError("Personio returned invalid XML") from exc
+
+    jobs: list[DiscoveredJob] = []
+    retrieved_at = datetime.now(UTC)
+    for position in root.iter("position"):
+        posting_id = _text(position.findtext("id"))
+        if posting_id is None:
+            continue
+
+        parts: list[str] = []
+        descriptions = position.find("jobDescriptions")
+        if descriptions is not None:
+            for description in descriptions.findall("jobDescription"):
+                name = _text(description.findtext("name"))
+                value = _strip_html(description.findtext("value"))
+                if value:
+                    parts.append(f"{name}: {value}" if name else value)
+
+        jobs.append(
+            DiscoveredJob(
+                source="personio",
+                source_job_id=posting_id,
+                title=_text(position.findtext("name")) or "Untitled role",
+                company=board.company or board.identifier,
+                location=_text(position.findtext("office")),
+                workplace_type=None,
+                description="\n\n".join(parts) or None,
+                canonical_url=_safe_url(
+                    f"https://{host}/job/{quote(posting_id, safe='')}", {host}
+                ),
+                published_at=_date(position.findtext("createdAt")),
+                retrieved_at=retrieved_at,
+            )
+        )
+    return jobs
 
 
 def _lever_job(item: dict[str, Any], board: BoardConfig, api_host: str) -> DiscoveredJob:
