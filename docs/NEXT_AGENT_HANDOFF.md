@@ -12,7 +12,7 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 ## Verified baseline
 
 - Stack: Next.js 16 / React / TypeScript, FastAPI / Python, Supabase Postgres + Auth + RLS, Render.
-- Greenhouse and Lever connectors and one-shot worker exist. Employer-board registry is empty: no live jobs are ingested; scheduled discovery remains disabled.
+- Greenhouse and Lever connectors and one-shot worker exist. Hosted dev `mati-tech-job-dev` has eight owner-approved Greenhouse employer boards and 11 listings loaded from cached snapshots (PR #87). Continuous freshness is not yet verified because the agent sandbox could not reach Greenhouse's board API; the scheduled GitHub Action remains disabled.
 - PR #80 merged as `ab518f6`: Remote OK parser/normalizer and URL hardening only.
 - PR #81 is merged (final fix `a01ff5f`): disabled-by-default Remote OK HTTP client, not connected to worker or schedule. Its `Accept` and `User-Agent` headers are set on the request. Remote OK remains `permission_review` and is not active.
 - Remote OK remains `permission_review`. Public API access and attribution wording do not alone establish authenticated-product display, retention or commercial reuse rights.
@@ -20,17 +20,17 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 - All 77 Academy paths are available as a Discover filter; comprehensive role-title/skill normalization and seniority/employment-type coverage remain incomplete.
 - Matching is deterministic and explainable but baseline-level; absent profile evidence is not proof of a skill gap.
 - CV evidence foundations exist, but candidate project records need personal-contribution confirmation before first-person claims.
-- Vacancy contact intake supports pasted text, explicit selection and provenance in private notes. Dedicated `job_contacts` storage and pgTAP isolation tests remain open.
+- Vacancy contact intake now includes a dedicated owner-scoped `job_contacts` table, migration, server actions and pgTAP owner-isolation coverage (PR #83). Hosted migration remains owner-gated and has not been applied.
 - AI drafting, tailored application materials, notifications and full production operations are not built/verified.
 
 ## Greatest barriers and what is needed
 
 ### P0 — Permitted, dependable job supply
-**Barrier:** Discover is empty because no source/board is approved. A connector does not discover employers or grant reuse rights.
+**Barrier:** Hosted dev has a small starter set of approved Greenhouse boards and 11 listings, but coverage is narrow and continuous freshness is unverified. A connector does not discover employers or grant reuse rights.
 
 **Needs:** source-by-source compliance register; employer-board onboarding; approved API/feed access; attribution and original links; documented display/redistribution/retention rights; rate limits; freshness/closure verification; source failure monitoring.
 
-**Done when:** a small initial set of sources/boards has documented permission, evidence URLs, reviewer and timestamps, tested ingestion and original links. Seek separate owner approval before hosted configuration or schedule activation. Unapproved sources stay disabled.
+**Done when:** the enabled boards are refreshed successfully on a network that can reach Greenhouse, stale/closed listings are reconciled, source health is observable, and additional sources/boards are added only after documented permission and owner approval. The scheduled action remains disabled until separately approved.
 
 ### P0 — Trustworthy eligibility
 **Barrier:** remote roles may be country-, region-, timezone- or work-authorisation-limited.
@@ -54,11 +54,11 @@ A trustworthy job-intelligence platform covering eligible worldwide-remote roles
 **Done when:** every generated claim traces to user-confirmed facts; missing facts are asked, never invented.
 
 ### P1 — Structured tracker contacts
-**Barrier:** selected vacancy contacts currently live in notes, not structured records.
+**Barrier:** structured `job_contacts` code and local RLS tests are on main, but the migration has not been applied to hosted dev because OPS-003 migration-history reconciliation and owner approval remain outstanding.
 
-**Needs:** private `job_contacts` table linked to tracked jobs; source excerpt/provenance; selected/confirmed state; owner-scoped RLS and server validation. Preserve original employer URL and history.
+**Needs:** reconcile OPS-003 safely; review the migration and rollback plan; then obtain explicit owner approval before applying it to hosted dev. Keep contact provenance and owner-scoped RLS.
 
-**Done when:** pgTAP covers owner isolation, anonymous access and mutation boundaries; E2E covers add/edit/review/delete and notes preservation. Reconcile OPS-003 before hosted migration.
+**Done when:** hosted migration is applied with a verified rollback/recovery path; pgTAP owner isolation and browser lifecycle tests remain green.
 
 ### P1 — Operations and security
 **Barrier:** dev preview is not production readiness; backup/restore, secret wiring, rate limits, monitoring and recovery remain unverified.
