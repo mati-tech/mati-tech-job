@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
@@ -73,7 +74,7 @@ export default async function CvLibraryPage({
           <Link className="secondary-button" href="/dashboard/discover">Discover</Link>
           <Link className="secondary-button" href="/dashboard/jobs">Jobs</Link>
           <form action={signOut}>
-            <button className="secondary-button signout-button" type="submit">Sign out</button>
+            <SubmitButton className="secondary-button signout-button" pendingText="Signing out…">Sign out</SubmitButton>
           </form>
         </div>
       </header>
@@ -132,7 +133,7 @@ export default async function CvLibraryPage({
             </div>
             <div className="profile-form-footer">
               <span>Unique paths prevent overwriting. Maximum 50 documents per account.</span>
-              <button className="primary-button" type="submit">Upload CV</button>
+              <SubmitButton className="primary-button" pendingText="Uploading CV…">Upload CV</SubmitButton>
             </div>
           </form>
         </section>
@@ -163,7 +164,7 @@ export default async function CvLibraryPage({
                   <Link className="cv-download" href={`/api/cv/${document.id}/download`}>Download</Link>
                   <form action={deleteCv}>
                     <input type="hidden" name="document_id" value={document.id} />
-                    <button className="fact-delete" type="submit" aria-label={`Delete ${document.file_name}`}>Delete</button>
+                    <SubmitButton className="fact-delete" pendingText="Deleting…" aria-label={`Delete ${document.file_name}`}>Delete</SubmitButton>
                   </form>
                 </div>
               </article>
