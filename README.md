@@ -73,7 +73,7 @@ The following is a **proposed conceptual scoring breakdown, not a deployed set o
 
 ### Implementation boundary
 
-The CV library, profile foundation, discovery connectors, ingestion worker, Discover UI, and baseline matching exist. However, the employer-board registry is currently empty, the scheduled GitHub Actions workflow is disabled by default, and AI-assisted CV tailoring/application materials are not implemented. This README describes the intended workflow, not a claim that those features are already live. See [AGENT.md](AGENT.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified implementation state and release gates.
+The CV library, profile foundation, discovery connectors, ingestion worker, Discover UI, and baseline matching exist. Hosted development currently has eight owner-approved Greenhouse boards and 11 listings loaded from cached snapshots; continuous freshness is not yet verified, and the scheduled GitHub Actions workflow remains disabled by default. A missing hosted eligibility schema was applied on 2026-12-23; all 11 existing listings remain eligibility-unknown until evidence is collected. AI-assisted CV tailoring/application materials are not implemented. This README describes the intended workflow and verified development state, not production readiness. See [AGENT.md](AGENT.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for release gates.
 
 Remote workplace type and applicant-country eligibility are separate. A `remote` label does not mean worldwide hiring: listings default to `unknown`, and `worldwide` / `restricted` states require dated HTTPS evidence; restricted listings require an explicit eligible-country list. Discover shows the recorded evidence rather than inferring visa, work authorization or sponsorship.
 

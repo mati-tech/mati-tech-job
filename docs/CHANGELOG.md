@@ -2,6 +2,8 @@
 
 One line per merged PR, newest first: date · PR · merge commit · summary · verification.
 
+| 2026-12-23 | Hosted dev DB | — | Applied the approved `discovered_job_remote_eligibility` schema migration to fix the missing-column failure in Discover; verified all five fields, the evidence constraint and 11 active/published/redistributable rows (all eligibility unknown). Hosted ledger version `20261223183421` differs from repository migration filename version `20261222100000`; tracked under OPS-003. | Hosted schema change only; no code deploy, source activation, schedule enablement or authenticated-browser verification |
+
 | Date | PR | Merge commit | Summary | Verification |\n| 2026-12-23 | #83 | `25c3fe5` | Added the path-to-usable-jobs plan, a curated starter employer-board list (Germany / EU-remote / junior-friendly; 8 verified), a disabled-by-default seed script with tests, and a discovery activation runbook | Final-head API/web/browser E2E and DB/RLS CI passed; no source/board activation, hosted write, migration or deployment |
 | 2026-12-23 | #85 | `fe38caa` | Added a dedicated owner-scoped `job_contacts` table (RLS, column grants, FK cascade), structured save/confirm/delete actions, a per-job Contacts panel and pgTAP + Playwright coverage (T-42) | Final-head API/web/browser E2E and DB/RLS CI passed; hosted migration not applied (owner-gated, OPS-003 pending) |
 | 2026-12-23 | #81 | `a01ff5f` | Unblocked the Remote OK manual client: send `Accept: application/json` on the request itself (fixes a header bug masked by CI ordering) and fix test formatting | Final-head API/web/browser E2E and DB/RLS CI passed; client stays disabled-by-default and disconnected from the worker |
