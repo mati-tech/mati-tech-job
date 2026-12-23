@@ -216,9 +216,7 @@ def test_remoteok_feed_rejects_untrusted_listing_urls(url: str) -> None:
     from app.discovery.sources import parse_remoteok_feed
 
     with pytest.raises(SourceFetchError):
-        parse_remoteok_feed(
-            [{"id": 1, "position": "Engineer", "company": "Example", "url": url}]
-        )
+        parse_remoteok_feed([{"id": 1, "position": "Engineer", "company": "Example", "url": url}])
 
 
 def test_remoteok_feed_rejects_non_list_payload() -> None:
@@ -270,9 +268,7 @@ def test_remoteok_fetches_json_only_after_explicit_opt_in() -> None:
     jobs = asyncio.run(run())
     assert len(jobs) == 1
     assert jobs[0].source_job_id == "feed-1"
-    assert jobs[0].canonical_url == (
-        "https://remoteok.com/remote-jobs/python-engineer-feed-1"
-    )
+    assert jobs[0].canonical_url == ("https://remoteok.com/remote-jobs/python-engineer-feed-1")
 
 
 @pytest.mark.parametrize(

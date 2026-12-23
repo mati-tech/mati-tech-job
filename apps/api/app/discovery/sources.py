@@ -169,14 +169,17 @@ async def fetch_remoteok_jobs(
     http = client or httpx.AsyncClient(
         timeout=TIMEOUT,
         follow_redirects=False,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json",
-        },
     )
+    # Apply identifying and content-negotiation headers on the request itself so
+    # they are sent regardless of whether the caller injected the client. Setting
+    # them only as client defaults would silently drop them for an injected client.
+    request_headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+    }
     try:
         body = bytearray()
-        async with http.stream("GET", REMOTEOK_FEED_URL) as response:
+        async with http.stream("GET", REMOTEOK_FEED_URL, headers=request_headers) as response:
             if response.history or response.url.host not in {"remoteok.com", "www.remoteok.com"}:
                 raise SourceFetchError("Remote OK feed redirected outside the approved host")
             if response.url.scheme != "https":
