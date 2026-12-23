@@ -102,3 +102,10 @@ After each substantial merged task, update this snapshot and the relevant detail
 - Update the current-state table/backlog in [AGENT.md](AGENT.md).
 - Update or close confirmed findings in [improvement.md](improvement.md).
 - Keep this file as the concise project overview; do not copy secrets or personal data here.
+
+
+## Workspace UI refresh — PR #89
+
+- Implemented on `feat/clear-interaction-feedback`: immediate submit pending feedback, refined panel/card hierarchy, form focus treatment, empty states and mobile action layout.
+- Browser CI failed on `ee71592` at the profile-save pending-state assertion; API, web lint/typecheck/build and DB/RLS checks passed. The captured Playwright run shows the save ultimately succeeds. A local pending-state fix is now included; verify the new head before merge.
+- Not merged and not deployed. Render continues serving the current `main` deployment until the PR is merged and auto-deploy completes.
