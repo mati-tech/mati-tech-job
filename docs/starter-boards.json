@@ -1,0 +1,175 @@
+{
+  "_comment": "Curated starter employer boards for Mati-Tech Jobs discovery. Focus: Germany-based software/IT, EU/worldwide remote, junior/internship-friendly. 'verified' boards were confirmed live against the provider's official public API on the date shown. Registering any board creates a DISABLED, review-required row only; enabling is a separate owner decision after an access/reuse review (see AGENT.md rule 3 and AUD-002). This file is reviewable data, not an activation.",
+  "sources": [
+    {
+      "provider": "greenhouse",
+      "official_docs_url": "https://developers.greenhouse.io/job-board.html",
+      "terms_url": "https://www.greenhouse.com/legal/customer-terms-of-service",
+      "rate_limit_per_minute": 30,
+      "retention_days": 30,
+      "notes": "Greenhouse public Job Board JSON API (boards-api.greenhouse.io). Reading a company's own board is the intended public use; review redistribution terms before any public republication."
+    },
+    {
+      "provider": "lever",
+      "official_docs_url": "https://help.lever.co/hc/en-us/articles/360042617651-The-Lever-Postings-API",
+      "terms_url": "https://www.lever.co/legal/terms-of-service/",
+      "rate_limit_per_minute": 30,
+      "retention_days": 30,
+      "notes": "Lever public Postings API (api.lever.co / api.eu.lever.co). Review redistribution terms before any public republication."
+    }
+  ],
+  "boards": [
+    {
+      "provider": "greenhouse",
+      "identifier": "gitlab",
+      "company_name": "GitLab",
+      "careers_url": "https://about.gitlab.com/jobs/",
+      "evidence_url": "https://boards.greenhouse.io/gitlab",
+      "region": "global",
+      "focus": ["worldwide-remote", "junior-friendly"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "Remote-first, hires worldwide including junior engineers."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "n26",
+      "company_name": "N26",
+      "careers_url": "https://n26.com/en/careers",
+      "evidence_url": "https://boards.greenhouse.io/n26",
+      "region": "eu",
+      "focus": ["germany"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "Berlin-based fintech; many Berlin roles."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "celonis",
+      "company_name": "Celonis",
+      "careers_url": "https://www.celonis.com/careers/jobs/",
+      "evidence_url": "https://boards.greenhouse.io/celonis",
+      "region": "eu",
+      "focus": ["germany", "eu-remote"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "Munich-based process mining; Germany + Remote Germany roles."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "contentful",
+      "company_name": "Contentful",
+      "careers_url": "https://www.contentful.com/careers/",
+      "evidence_url": "https://boards.greenhouse.io/contentful",
+      "region": "eu",
+      "focus": ["germany"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "Berlin/Munich; software engineering roles in Germany."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "hellofresh",
+      "company_name": "HelloFresh",
+      "careers_url": "https://www.hellofreshgroup.com/en/careers/",
+      "evidence_url": "https://boards.greenhouse.io/hellofresh",
+      "region": "eu",
+      "focus": ["germany"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "Berlin HQ; large board with Berlin engineering roles."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "sumup",
+      "company_name": "SumUp",
+      "careers_url": "https://www.sumup.com/careers/",
+      "evidence_url": "https://boards.greenhouse.io/sumup",
+      "region": "eu",
+      "focus": ["germany", "eu-remote"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "Berlin-HQ fintech; EU locations."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "elastic",
+      "company_name": "Elastic",
+      "careers_url": "https://www.elastic.co/careers/",
+      "evidence_url": "https://boards.greenhouse.io/elastic",
+      "region": "global",
+      "focus": ["worldwide-remote", "eu-remote", "germany"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "Remote-first; Germany roles and EU-wide remote engineering."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "datadog",
+      "company_name": "Datadog",
+      "careers_url": "https://careers.datadoghq.com/",
+      "evidence_url": "https://boards.greenhouse.io/datadog",
+      "region": "global",
+      "focus": ["eu-remote", "junior-friendly"],
+      "status": "verified",
+      "verified_on": "2026-12-23",
+      "notes": "EU remote (FR/ES/NL) and internships present."
+    },
+
+    {
+      "provider": "greenhouse",
+      "identifier": "project-a",
+      "company_name": "Project A Ventures (portfolio)",
+      "careers_url": "https://www.project-a.com/careers",
+      "evidence_url": "https://job-boards.greenhouse.io/projectaservicesgmbhcokg",
+      "region": "eu",
+      "focus": ["germany", "junior-friendly"],
+      "status": "candidate",
+      "notes": "Berlin VC + portfolio roles. IMPORTANT: the board token may be 'projectaservicesgmbhcokg', not 'project-a'. Verify before registering."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "pitch",
+      "company_name": "Pitch",
+      "careers_url": "https://pitch.com/jobs",
+      "evidence_url": "https://boards.greenhouse.io/pitch",
+      "region": "eu",
+      "focus": ["germany", "eu-remote"],
+      "status": "candidate",
+      "notes": "Berlin. Verify token and current openings before registering."
+    },
+    {
+      "provider": "greenhouse",
+      "identifier": "forto",
+      "company_name": "Forto",
+      "careers_url": "https://forto.com/en/careers/",
+      "evidence_url": "https://boards.greenhouse.io/forto",
+      "region": "eu",
+      "focus": ["germany"],
+      "status": "candidate",
+      "notes": "Berlin logistics-tech. Verify token and openings."
+    },
+    {
+      "provider": "lever",
+      "identifier": "netlify",
+      "company_name": "Netlify",
+      "careers_url": "https://www.netlify.com/careers/",
+      "evidence_url": "https://jobs.lever.co/netlify",
+      "region": "global",
+      "focus": ["worldwide-remote", "junior-friendly"],
+      "status": "candidate",
+      "notes": "Remote-first. Lever board. Verify token/openings before registering."
+    },
+    {
+      "provider": "lever",
+      "identifier": "voiceflow",
+      "company_name": "Voiceflow",
+      "careers_url": "https://www.voiceflow.com/careers",
+      "evidence_url": "https://jobs.lever.co/voiceflow",
+      "region": "global",
+      "focus": ["worldwide-remote"],
+      "status": "candidate",
+      "notes": "Remote. Lever board. Verify token/openings before registering."
+    }
+  ]
+}

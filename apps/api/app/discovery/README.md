@@ -10,6 +10,8 @@ This server-side discovery layer uses official ATS read endpoints and a vetted e
 
 Board identifiers must be entered into the vetted employer registry from an employer's official careers page. Each record stores the employer careers URL, evidence URL, discovery method, verification timestamps, reviewer and access/reuse decision. A board is fetchable only after identity and access/reuse approval are recorded. The registry starts empty; no employer is silently treated as approved.
 
+A curated **starter board list** (Germany / EU-remote / junior-friendly software employers) is maintained in `docs/starter-boards.json`, with boards marked `verified` (token resolved and had jobs when checked) or `candidate` (verify first). `scripts/seed_starter_boards.py` registers them as **disabled, review-required** rows via the CLI logic — it cannot enable or approve anything. See `docs/discovery-activation-runbook.md` for a local demo and the hosted activation sequence.
+
 Connectors validate identifiers and returned job URLs, refuse cross-host redirects, use bounded timeouts, and normalize source IDs, canonical URLs and retrieval timestamps.
 
 ## Coverage strategy
