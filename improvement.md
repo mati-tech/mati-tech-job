@@ -24,7 +24,7 @@
 
 | ID | Sev | Area | Finding | Done when | Task |
 |---|---|---|---|---|---|
-| QA-004 | Medium | Workspace UX | Submit actions provide no immediate pending/disabled feedback, so users cannot tell whether profile, tracker, Discover or CV actions were received; interaction states are inconsistent. Fix in progress in PR #89. | Shared action buttons show an accessible spinner and action-specific pending label; success/error feedback remains visible; keyboard focus, pressed, hover and reduced-motion states are consistent; representative browser tests cover the behavior. | T-48 |
+| QA-004 | Medium | Workspace UX | Submit actions provide no immediate pending/disabled feedback, so users cannot tell whether sign-in, profile, tracker, Discover or CV actions were received; interaction states are inconsistent. Fix in progress in PR #89. | Shared action buttons show an accessible spinner and action-specific pending label; success/error feedback remains visible; keyboard focus, pressed, hover and reduced-motion states are consistent; representative browser tests cover the behavior. | T-48 |
 
 | DATA-007 | High | Eligibility | Country eligibility does not yet fully model work authorization, sponsorship, timezone, language and relocation conditions. | Add sourced, dated fields and tests; unknown remains explicit and separate from match score. | T-43 |
 | MATCH-001 | High | Matching | The 77 Academy paths are filterable, but role-title aliases, skill concepts, seniority and employment-type normalization are incomplete; required vs preferred requirements remain future work. | Reviewed mappings for all paths; fixtures cover internship/graduate through senior and FT/PT/contract/freelance; explanations distinguish confirmed, missing and unknown evidence. | T-44 |
