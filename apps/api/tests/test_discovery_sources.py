@@ -196,7 +196,7 @@ def test_remoteok_feed_normalizes_jobs_and_skips_legal_header() -> None:
     assert jobs[0].company == "Example GmbH"
     assert jobs[0].location == "Germany / Europe"
     assert jobs[0].workplace_type == "remote"
-    assert "Tags: python, backend" in (jobs[0].description or "")
+    assert "Build reliable APIs.\nTags: python, backend" == jobs[0].description
     assert jobs[0].canonical_url.endswith("-123")
     assert jobs[0].published_at == datetime(2026, 12, 20, 9, 30, tzinfo=UTC)
 
