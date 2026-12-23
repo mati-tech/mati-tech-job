@@ -104,6 +104,7 @@ The Next.js response layer sets baseline browser security headers: MIME sniffing
 | `PROJECT_STATUS.md` | Concise project progress tracker |
 | `improvement.md` | Findings and test checklists |
 | `product_spec.md` | Product and UX specification |
+| `docs/PATH_TO_USEFUL.md` | Shortest realistic route from empty Discover to real, usable job listings |
 | `docs/CHANGELOG.md` | One line per merged PR |
 
 ## Run locally
