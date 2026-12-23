@@ -126,8 +126,18 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await page.getByLabel("Display name").fill("E2E Example User");
   await page.getByLabel("Professional headline").fill("Platform Engineer");
   await page.getByLabel("Professional summary").fill("E2E test summary with verified example experience.");
-  await page.getByRole("button", { name: "Save profile" }).click();
+  await page.route("**/dashboard*", async (route) => {
+    if (route.request().method() === "POST") {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+    await route.continue();
+  });
+  const saveProfileButton = page.getByRole("button", { name: "Save profile" });
+  await saveProfileButton.click();
+  await expect(saveProfileButton).toHaveText("Saving profile…");
+  await expect(saveProfileButton).toBeDisabled();
   await expect(page.getByRole("status")).toContainText("Your profile details were saved.");
+  await page.unroute("**/dashboard*");
   await expect(completeness).toHaveAttribute("aria-valuenow", "2");
   await expect(page.getByRole("link", { name: "Choose target roles" })).toBeVisible();
 
