@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { getApplicationOverview } from "@/lib/application-overview";
 import { VacancyContactPicker } from "./vacancy-contact-picker";
+import { ApplicationDraft } from "./application-draft";
 import { addTrackedJob, confirmJobContact, deleteJobContact, deleteTrackedJob, saveJobContact, updateTrackedJobFollowUp, updateTrackedJobNotes, updateTrackedJobStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -119,6 +120,39 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         const entries = contactsByJob.get(contact.tracked_job_id) ?? [];
         entries.push(contact);
         contactsByJob.set(contact.tracked_job_id, entries);
+      }
+    }
+  }
+
+  // For the application-draft helper: the user's own profile and skill facts.
+  // Loaded best-effort; the draft simply omits any part that is missing.
+  let draftDisplayName = "";
+  let draftHeadline = "";
+  const draftSkills: string[] = [];
+  if (jobs.length) {
+    const [{ data: profileRow }, { data: skillRows }] = await Promise.all([
+      supabase.from("user_profiles").select("display_name, headline").eq("id", userId).maybeSingle(),
+      supabase
+        .from("profile_facts")
+        .select("fact_value")
+        .eq("user_id", userId)
+        .in("fact_key", ["skill", "skills", "technical_skill"])
+        .order("created_at", { ascending: true })
+        .limit(200),
+    ]);
+    draftDisplayName = typeof profileRow?.display_name === "string" ? profileRow.display_name : "";
+    draftHeadline = typeof profileRow?.headline === "string" ? profileRow.headline : "";
+    const seen = new Set<string>();
+    for (const row of skillRows ?? []) {
+      const value = (row as { fact_value?: unknown }).fact_value;
+      const parts = typeof value === "string" ? value.split(",") : Array.isArray(value) ? value : [];
+      for (const part of parts) {
+        const label = typeof part === "string" ? part.trim() : "";
+        const key = label.toLocaleLowerCase();
+        if (label && !seen.has(key)) {
+          seen.add(key);
+          draftSkills.push(label);
+        }
       }
     }
   }
@@ -294,6 +328,13 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                       <SubmitButton className="secondary-button" pendingText="Saving plan…">Save follow-up plan</SubmitButton>
                     </div>
                   </form> : null}
+                  <ApplicationDraft
+                    title={job.title}
+                    company={job.company}
+                    displayName={draftDisplayName}
+                    headline={draftHeadline}
+                    skills={draftSkills}
+                  />
                   {contactsSchemaReady ? (() => {
                     const contacts = contactsByJob.get(job.id) ?? [];
                     return (

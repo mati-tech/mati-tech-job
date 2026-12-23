@@ -387,6 +387,19 @@ h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .recommend-banner a:hover { text-decoration: underline; }
 .light .recommend-banner { color: #5e5748; background: #faf3e4; border-color: #e6d6ad; }
 
+.application-draft { margin-top: 12px; padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: rgba(201, 169, 106, .04); }
+.application-draft summary { cursor: pointer; color: #c7c1b3; font-size: 12px; font-weight: 600; }
+.light .application-draft summary { color: #5e5748; }
+.application-draft-note { margin: 10px 0 10px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.application-draft .profile-field { display: grid; gap: 7px; }
+.application-draft-label { color: #c7c1b3; font-size: 11px; }
+.light .application-draft-label { color: #5e5748; }
+.application-draft textarea { width: 100%; min-height: 180px; resize: vertical; border: 1px solid var(--border); border-radius: 10px; background: #0c0c0e; color: #f3efe6; padding: 11px 13px; font: inherit; font-size: 12px; line-height: 1.6; }
+.light .application-draft textarea { background: #fff; color: #1c1a16; border-color: #e6ddca; }
+.application-draft textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 169, 106, .16); outline: none; }
+.application-draft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+.light .application-draft { background: #faf7f0; border-color: #e6ddca; }
+
 .cv-portfolio-note a { color: var(--gold-soft); text-decoration: none; font-weight: 600; }
 .cv-portfolio-note a:hover { text-decoration: underline; }
 .cv-skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
