@@ -21,7 +21,7 @@ export function SubmitButton({
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   const [navigationStarted, setNavigationStarted] = useState(false);
-  const isPending = pending || (optimistic && navigationStarted);
+  const isPending = pending || navigationStarted;
   return (
     <button
       {...props}
