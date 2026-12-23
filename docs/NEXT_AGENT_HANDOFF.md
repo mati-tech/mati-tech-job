@@ -1,0 +1,95 @@
+# Next-agent handoff — Mati-Tech Jobs
+
+**Reviewed:** 2026-12-23  
+**Repository:** `mati-tech/mati-tech-job`
+
+This is the ranked engineering handoff for the next coding agent. Read it with `AGENT.md` and `improvement.md`. It is not authorization to activate sources, change hosted infrastructure, deploy, contact employers or submit applications.
+
+## Product goal
+
+A trustworthy job-intelligence platform covering eligible worldwide-remote roles and Germany-based roles; all 77 Academy career paths; internships, graduate, junior through senior; full-time, part-time, contract and freelance. Actual coverage must be evidenced source-by-source. “Remote” never means “worldwide” by default.
+
+## Verified baseline
+
+- Stack: Next.js 16 / React / TypeScript, FastAPI / Python, Supabase Postgres + Auth + RLS, Render.
+- Greenhouse and Lever connectors and one-shot worker exist. Employer-board registry is empty: no live jobs are ingested; scheduled discovery remains disabled.
+- PR #80 merged as `ab518f6`: Remote OK parser/normalizer and URL hardening only.
+- PR #81 is open: disabled-by-default Remote OK HTTP client, not connected to worker or schedule. Corrected head `bc494cfc37b13978384202361b6988dc20770517`; CI run `51377721759`: web and browser E2E passed, API `ruff format --check .` failed and pytest was skipped. Recheck latest head, fix formatting and rerun before considering merge. Do not merge without owner approval.
+- Remote OK remains `permission_review`. Public API access and attribution wording do not alone establish authenticated-product display, retention or commercial reuse rights.
+- Existing eligibility logic is conservative and unknown-aware, but broader work-authorisation, sponsorship, timezone, language and relocation conditions need structured evidence.
+- All 77 Academy paths are available as a Discover filter; comprehensive role-title/skill normalization and seniority/employment-type coverage remain incomplete.
+- Matching is deterministic and explainable but baseline-level; absent profile evidence is not proof of a skill gap.
+- CV evidence foundations exist, but candidate project records need personal-contribution confirmation before first-person claims.
+- Vacancy contact intake supports pasted text, explicit selection and provenance in private notes. Dedicated `job_contacts` storage and pgTAP isolation tests remain open.
+- AI drafting, tailored application materials, notifications and full production operations are not built/verified.
+
+## Greatest barriers and what is needed
+
+### P0 — Permitted, dependable job supply
+**Barrier:** Discover is empty because no source/board is approved. A connector does not discover employers or grant reuse rights.
+
+**Needs:** source-by-source compliance register; employer-board onboarding; approved API/feed access; attribution and original links; documented display/redistribution/retention rights; rate limits; freshness/closure verification; source failure monitoring.
+
+**Done when:** a small initial set of sources/boards has documented permission, evidence URLs, reviewer and timestamps, tested ingestion and original links. Seek separate owner approval before hosted configuration or schedule activation. Unapproved sources stay disabled.
+
+### P0 — Trustworthy eligibility
+**Barrier:** remote roles may be country-, region-, timezone- or work-authorisation-limited.
+
+**Needs:** structured applicant-country eligibility, location/work mode, work authorisation and sponsorship evidence, timezone, language and relocation constraints, with evidence dates and provenance.
+
+**Done when:** tests cover US-only, EU-only, Germany-based, worldwide, restricted, ambiguous and missing-evidence cases. Eligibility is a gate separate from match score. Never infer citizenship, visa or work permission.
+
+### P1 — Role taxonomy and matching
+**Barrier:** 77 paths are filterable, but title aliases, skill concepts, required/preferred skills, seniority and employment types are not comprehensive.
+
+**Needs:** reviewed mapping for every Academy path; normalize titles, role level and employment type; parse mandatory vs preferred requirements; cover internship/graduate/junior through senior and FT/PT/contract/freelance; validate explainable scoring against fixtures.
+
+**Done when:** 77-path coverage, phrase-boundary, level/type and representative job fixtures pass; explanations distinguish confirmed, missing and unknown evidence.
+
+### P1 — Candidate evidence quality
+**Barrier:** unverified facts or unconfirmed project ownership must not become CV/application claims.
+
+**Needs:** fact verification, provenance, dates and confidence; confirm project contribution; preserve original CV versions; map evidence to requirements. Do not use repositories from identities the candidate has not confirmed.
+
+**Done when:** every generated claim traces to user-confirmed facts; missing facts are asked, never invented.
+
+### P1 — Structured tracker contacts
+**Barrier:** selected vacancy contacts currently live in notes, not structured records.
+
+**Needs:** private `job_contacts` table linked to tracked jobs; source excerpt/provenance; selected/confirmed state; owner-scoped RLS and server validation. Preserve original employer URL and history.
+
+**Done when:** pgTAP covers owner isolation, anonymous access and mutation boundaries; E2E covers add/edit/review/delete and notes preservation. Reconcile OPS-003 before hosted migration.
+
+### P1 — Operations and security
+**Barrier:** dev preview is not production readiness; backup/restore, secret wiring, rate limits, monitoring and recovery remain unverified.
+
+**Needs:** backup/restore drill; service-role secret presence verification without exposing/changing it; error reporting and alerts; source freshness/health monitoring; idempotent jobs; rate limits; migration rollback/repair; Auth review; malware scanning before multi-user/public CV uploads.
+
+**Done when:** recovery and kill-switch procedures are tested; ingestion failures/staleness alert; release gates have evidence.
+
+### P2 — Application assistance
+**Barrier:** tailored CV/cover letters/interview help, answer vault, saved searches and notifications are mostly future work.
+
+**Needs:** provider-agnostic AI adapter only after deterministic eligibility/permission gates; drafts based only on confirmed facts; user edits and explicit approval for each employer communication/submission; opt-out notifications.
+
+**Done when:** no auto-send/auto-submit; uncertain/failed actions never marked submitted; employer AI restrictions are respected.
+
+## Recommended sequence
+
+1. Unblock PR #81: inspect current head/CI, fix Ruff format, run API pytest and all workflows; keep source review-only.
+2. Resolve source rights for Remote OK (display, attribution, follow links, retention, commercial use). If unclear, do not enable; choose an explicitly permitted source.
+3. Build source/board onboarding and owner-visible source health.
+4. Strengthen structured eligibility evidence.
+5. Expand all-77-path taxonomy and matching fixtures.
+6. Finish structured vacancy contacts with migration, RLS/pgTAP and E2E after OPS-003 review.
+7. Close operations gates: recovery, monitoring, rate limits, secret verification, malware scanning before public CV uploads.
+8. Build application assistance and notifications only after the above.
+
+## Non-negotiable guardrails
+
+- Work only in `mati-tech/mati-tech-job`; recheck open PRs and CI before duplicating work.
+- Keep Markdown docs synchronized; claim CI green only for the exact final commit.
+- No source activation, live polling/ingestion, schedule enablement, hosted migration, secret/env change, Render deployment or hosted-service change without explicit owner approval.
+- No login scraping, access-control bypass or assumption that public visibility grants reuse rights.
+- No employer communication/application without explicit approval for that specific action. Never fabricate candidate facts or generate prohibited AI application content.
+- Prefer small PRs, mocked network tests and pgTAP tenant-isolation coverage.
