@@ -380,6 +380,13 @@ h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .light .job-contact-item { background: #fff; border-color: #e6ddca; }
 .light .job-contact-source { color: #726b5d; }
 
+.recommend-badge { display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(201, 169, 106, .45); border-radius: 20px; padding: 3px 10px; font-size: 10px; font-weight: 600; color: #17130a; background: linear-gradient(135deg, #e2cb95, #c9a96a); white-space: nowrap; }
+.light .recommend-badge { color: #17130a; }
+.recommend-banner { margin: 16px 0 6px; padding: 12px 15px; border: 1px solid rgba(201, 169, 106, .26); border-radius: 11px; background: rgba(201, 169, 106, .06); color: #cdc6b6; font-size: 12px; line-height: 1.6; }
+.recommend-banner a { color: var(--gold-soft); text-decoration: none; font-weight: 600; }
+.recommend-banner a:hover { text-decoration: underline; }
+.light .recommend-banner { color: #5e5748; background: #faf3e4; border-color: #e6d6ad; }
+
 .cv-portfolio-note a { color: var(--gold-soft); text-decoration: none; font-weight: 600; }
 .cv-portfolio-note a:hover { text-decoration: underline; }
 .cv-skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }

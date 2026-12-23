@@ -104,15 +104,32 @@ export default async function DiscoverPage({
     match: scoreJobMatch(preferences ?? {}, job),
     skillComparison: compareProfileSkillsToListing(skillFacts, plainText(job.description)),
   }));
-  if (params.sort === "match") {
+  const byNewest = (a: (typeof rankedJobs)[number], b: (typeof rankedJobs)[number]) => {
+    const aDate = a.job.published_at ? new Date(a.job.published_at).getTime() : 0;
+    const bDate = b.job.published_at ? new Date(b.job.published_at).getTime() : 0;
+    return bDate - aDate;
+  };
+  if (params.sort === "recommended") {
+    // Rank by how many of the user's own portfolio skills the listing names,
+    // then by the known-factors match score, then by recency. Transparent and
+    // based only on skills the user has explicitly listed (e.g. from their CV).
+    rankedJobs.sort((a, b) => {
+      const overlap = b.skillComparison.mentionedSkills.length - a.skillComparison.mentionedSkills.length;
+      if (overlap !== 0) return overlap;
+      const scoreDiff = (b.match.score ?? -1) - (a.match.score ?? -1);
+      if (scoreDiff !== 0) return scoreDiff;
+      return byNewest(a, b);
+    });
+  } else if (params.sort === "match") {
     rankedJobs.sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1));
   } else {
-    rankedJobs.sort((a, b) => {
-      const aDate = a.job.published_at ? new Date(a.job.published_at).getTime() : 0;
-      const bDate = b.job.published_at ? new Date(b.job.published_at).getTime() : 0;
-      return bDate - aDate;
-    });
+    rankedJobs.sort(byNewest);
   }
+
+  const portfolioSkillCount = compareProfileSkillsToListing(skillFacts, "").listedSkills.length;
+  const recommendedMatchCount = rankedJobs.filter(
+    (item) => item.skillComparison.mentionedSkills.length > 0,
+  ).length;
 
   const errorMessages: Record<string, string> = {
     invalid: "That listing could not be saved because its details were invalid.",
@@ -170,6 +187,33 @@ export default async function DiscoverPage({
             </div>
           </div>
 
+          {portfolioSkillCount > 0 ? (
+            <div className="recommend-banner" role="note">
+              {params.sort === "recommended" ? (
+                recommendedMatchCount > 0 ? (
+                  <span>
+                    Ranked for you by your {portfolioSkillCount} portfolio skill{portfolioSkillCount === 1 ? "" : "s"}.{" "}
+                    {recommendedMatchCount} listing{recommendedMatchCount === 1 ? "" : "s"} name{recommendedMatchCount === 1 ? "s" : ""} at least one of your skills.
+                  </span>
+                ) : (
+                  <span>None of the current listings name your {portfolioSkillCount} portfolio skills yet — showing newest first instead. Add more skills from your CV, or check back as listings refresh.</span>
+                )
+              ) : (
+                <span>
+                  You have {portfolioSkillCount} skill{portfolioSkillCount === 1 ? "" : "s"} in your portfolio.{" "}
+                  <Link href="/dashboard/discover?sort=recommended">Sort by what matches your CV →</Link>
+                </span>
+              )}
+            </div>
+          ) : (
+            <div className="recommend-banner" role="note">
+              <span>
+                Add a CV to build your skill portfolio and get personalised recommendations.{" "}
+                <Link href="/dashboard/cv">Upload your CV →</Link>
+              </span>
+            </div>
+          )}
+
           {!error && jobs.length ? (
             <form className="jobs-filter-form" method="get">
               <label className="profile-field">
@@ -178,8 +222,9 @@ export default async function DiscoverPage({
               </label>
               <label className="profile-field">
                 <span>Sort by</span>
-                <select name="sort" defaultValue={params.sort === "match" ? "match" : "newest"}>
+                <select name="sort" defaultValue={params.sort === "match" ? "match" : params.sort === "recommended" ? "recommended" : "newest"}>
                   <option value="newest">Newest</option>
+                  <option value="recommended">Recommended for you</option>
                   <option value="match">Best match</option>
                 </select>
               </label>
@@ -227,6 +272,14 @@ export default async function DiscoverPage({
                       <span className="tracked-job-status">
                         {WORK_MODE_LABELS[job.workplace_type ?? "unspecified"] ?? "Not specified"}
                       </span>
+                      {skillComparison.mentionedSkills.length ? (
+                        <span
+                          className="recommend-badge"
+                          title={`This listing names ${skillComparison.mentionedSkills.length} of your portfolio skills: ${skillComparison.mentionedSkills.join(", ")}`}
+                        >
+                          ★ {skillComparison.mentionedSkills.length} of your skills match
+                        </span>
+                      ) : null}
                       {possibleRepostIds.has(job.id) ? (
                         <span
                           className="tracked-job-repost"
