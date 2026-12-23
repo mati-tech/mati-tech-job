@@ -127,8 +127,7 @@ def parse_remoteok_feed(payload: Any) -> list[DiscoveredJob]:
         )
         description = _text(item.get("description"))
         if tag_text:
-            description = f"{description or ''}
-Tags: {tag_text}".strip()
+            description = f"{description or ''}\nTags: {tag_text}".strip()
 
         jobs.append(
             DiscoveredJob(
