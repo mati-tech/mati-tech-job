@@ -9,14 +9,14 @@
 ## Overall progress
 
 <pre>
-PROJECT FOUNDATION & CORE APPLICATION JOURNEY
-
-████████░░  80% complete
+FOUNDATION & CORE APPLICATION JOURNEY     80%
+BROADER PRODUCT VISION                    35%
 </pre>
 
-**Estimated completion: 80%**
+- **Core foundation: ~80% complete.** This covers the existing authentication/profile, Discover interface, baseline matching, CV library and manual tracker journey.
+- **Broader product vision: ~35% complete (~65% remaining).** This also includes reliable approved job supply across Germany and worldwide remote markets; all 77 Academy career paths and role levels; verified eligibility and stronger matching; CV-to-job assistance; application drafting/support; notifications; and production operations.
 
-This is the existing repository estimate for the agreed foundation and core application-management journey—not a measured percentage of every possible product feature, and not a production-readiness score. The remaining 20% includes unfinished core product capabilities and release gates. Live job ingestion, application assistance, and several privacy/security/operations checks remain incomplete. Malware scanning is tracked as in progress but deferred for the current personal-use scope. Update this estimate when the agreed scope or evidence changes.
+These are rough planning estimates, not measured code coverage or a production-readiness score. The 80% core-foundation estimate must not be described as 80% of the complete product. The source registry remains empty, so no live jobs are ingested; PR #80 is parser preparation only. Malware scanning is deferred for the current personal-use scope and required before multi-user/public CV uploads.
 
 ## Delivered
 
