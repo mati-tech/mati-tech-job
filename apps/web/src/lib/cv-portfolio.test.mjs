@@ -61,6 +61,28 @@ test("buildPortfolio wraps the skills", () => {
   assert.ok(portfolio.skills.includes("Python"));
 });
 
+test("extracts non-tech skills (finance CV)", () => {
+  const text = "Accounting professional. Financial Reporting, Accounts Payable, QuickBooks and Payroll. Strong in Microsoft Excel.";
+  const skills = extractSkillsFromText(text);
+  for (const expected of ["Accounting", "Financial Reporting", "Accounts Payable", "QuickBooks", "Payroll", "Excel"]) {
+    assert.ok(skills.includes(expected), `expected ${expected}`);
+  }
+});
+
+test("extracts non-tech skills (healthcare CV)", () => {
+  const skills = extractSkillsFromText("Registered nurse. Skilled in Patient Care, CPR, Care Planning and Electronic Health Records.");
+  for (const expected of ["Patient Care", "CPR", "Care Planning", "Electronic Health Records"]) {
+    assert.ok(skills.includes(expected), `expected ${expected}`);
+  }
+});
+
+test("extracts non-tech skills (marketing CV)", () => {
+  const skills = extractSkillsFromText("Growth marketer: SEO, Google Ads, Content Marketing, Salesforce and Copywriting.");
+  for (const expected of ["SEO", "Google Ads", "Content Marketing", "Salesforce", "Copywriting"]) {
+    assert.ok(skills.includes(expected), `expected ${expected}`);
+  }
+});
+
 import { detectRolesFromText, detectSeniorityFromText } from "./cv-portfolio.ts";
 
 test("detects role families named in the CV", () => {
@@ -71,6 +93,13 @@ test("detects role families named in the CV", () => {
 
 test("detects software engineer generically", () => {
   assert.ok(detectRolesFromText("Experienced Software Engineer").includes("Software Engineer"));
+});
+
+test("detects non-tech role families", () => {
+  assert.ok(detectRolesFromText("Staff Nurse on a busy ward").includes("Nurse"));
+  assert.ok(detectRolesFromText("Senior Financial Analyst, FP&A").includes("Financial Analyst"));
+  assert.ok(detectRolesFromText("Primary school teacher").includes("Teacher"));
+  assert.ok(detectRolesFromText("Marketing Manager at a retail brand").includes("Marketing Manager"));
 });
 
 test("role detection returns empty when no role named", () => {

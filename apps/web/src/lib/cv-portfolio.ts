@@ -1,15 +1,18 @@
 /**
  * CV portfolio extraction.
  *
- * Reads a plain-text rendering of a user's own CV and returns the technical
- * skills it mentions, drawn from a fixed, transparent vocabulary. This is an
+ * Reads a plain-text rendering of a user's own CV and returns the skills it
+ * mentions, across professions (software, data, finance, healthcare, legal,
+ * marketing, sales, design, education, operations, trades and general
+ * professional skills), drawn from a fixed, transparent vocabulary. This is an
  * aid, not a judgement: a skill is returned only when its name appears verbatim
  * as a whole word in the user's own document. Nothing is inferred, weighted or
  * invented, and the result is always the user's self-reported evidence.
  *
  * The extracted skills are stored as ordinary `skill` profile facts, so the
  * existing, exact skills-to-listing comparison on the Discover page turns them
- * into recommendations with no separate matching logic.
+ * into recommendations with no separate matching logic — for any field the job
+ * sources cover.
  */
 
 // Canonical skill names (display casing preserved). Grouped only for reading.
@@ -54,6 +57,72 @@ const SKILL_VOCABULARY: string[] = [
   "Integration Testing", "Playwright", "Cypress", "Selenium", "Jest",
   "pytest", "JUnit", "System Design", "Distributed Systems", "Event-Driven",
   "Domain-Driven Design", "Design Patterns", "Code Review", "Pair Programming",
+
+  // --- Cross-industry: business, management, operations ---
+  "Project Management", "Program Management", "Product Management", "Agile",
+  "Scrum", "Kanban", "Waterfall", "PRINCE2", "PMP", "Stakeholder Management",
+  "Budgeting", "Forecasting", "Strategic Planning", "Business Development",
+  "Operations Management", "Process Improvement", "Lean", "Six Sigma",
+  "Change Management", "Risk Management", "Vendor Management", "Procurement",
+  "Supply Chain", "Logistics", "Inventory Management", "Quality Assurance",
+  "KPIs", "OKRs", "Business Analysis", "Requirements Gathering",
+  // Office / general tools
+  "Microsoft Excel", "Excel", "Microsoft Word", "Microsoft PowerPoint",
+  "PowerPoint", "Microsoft Office", "Google Workspace", "Outlook", "SharePoint",
+  "Notion", "Asana", "Trello", "Jira", "Confluence", "Monday.com", "Slack",
+  "Visio", "SAP", "Oracle ERP", "NetSuite", "Zapier",
+  // Finance / accounting
+  "Accounting", "Bookkeeping", "Financial Reporting", "Financial Analysis",
+  "Financial Modeling", "Accounts Payable", "Accounts Receivable", "Payroll",
+  "Auditing", "Taxation", "QuickBooks", "Xero", "GAAP", "IFRS", "Invoicing",
+  "Reconciliation", "Cost Accounting", "Treasury", "Investment Analysis",
+  "Valuation", "Underwriting", "Compliance", "Anti-Money Laundering", "KYC",
+  // Marketing / sales / communications
+  "Digital Marketing", "Content Marketing", "SEO", "SEM", "Google Ads",
+  "Google Analytics", "Social Media Marketing", "Email Marketing", "Copywriting",
+  "Content Writing", "Brand Management", "Public Relations", "Market Research",
+  "Campaign Management", "HubSpot", "Salesforce", "CRM", "Lead Generation",
+  "Account Management", "Sales", "Negotiation", "Cold Calling", "Mailchimp",
+  "Canva", "Adobe Creative Suite", "Marketing Strategy", "Event Management",
+  // Design / creative
+  "Graphic Design", "UX Design", "UI Design", "User Research", "Figma",
+  "Sketch", "Adobe Photoshop", "Photoshop", "Adobe Illustrator", "Illustrator",
+  "Adobe InDesign", "InDesign", "Adobe XD", "Prototyping", "Wireframing",
+  "Typography", "Branding", "Motion Graphics", "After Effects", "Premiere Pro",
+  "Video Editing", "Photography", "Illustration", "Art Direction",
+  // Healthcare / life sciences
+  "Patient Care", "Nursing", "Clinical Research", "Phlebotomy", "Medical Coding",
+  "Medical Billing", "Electronic Health Records", "Pharmacology", "Anatomy",
+  "Physiology", "First Aid", "CPR", "Infection Control", "Care Planning",
+  "Mental Health", "Physical Therapy", "Radiology", "Laboratory", "Dentistry",
+  "Public Health", "Epidemiology", "GCP", "Regulatory Affairs",
+  // Education / training
+  "Teaching", "Curriculum Development", "Lesson Planning", "Classroom Management",
+  "Tutoring", "E-Learning", "Instructional Design", "Assessment", "Pedagogy",
+  "Special Education", "Early Childhood Education", "Coaching", "Mentoring",
+  // Legal
+  "Legal Research", "Contract Law", "Corporate Law", "Litigation", "Paralegal",
+  "Compliance", "Due Diligence", "Intellectual Property", "Drafting",
+  "Regulatory Compliance", "GDPR", "Data Protection", "Contract Negotiation",
+  // HR / people
+  "Recruiting", "Talent Acquisition", "Onboarding", "Employee Relations",
+  "Performance Management", "HR", "Human Resources", "Compensation and Benefits",
+  "Learning and Development", "Workday", "Diversity and Inclusion",
+  // Customer service / hospitality / trades
+  "Customer Service", "Customer Success", "Technical Support", "Help Desk",
+  "Call Center", "Hospitality", "Food Safety", "Barista", "Cooking", "Catering",
+  "Front Desk", "Housekeeping", "Retail", "Merchandising", "Cash Handling",
+  "Carpentry", "Plumbing", "Electrical", "Welding", "HVAC", "Machining",
+  "Forklift", "Warehouse", "Driving", "CDL", "Maintenance",
+  // Engineering (non-software) / science
+  "AutoCAD", "SolidWorks", "CAD", "Revit", "MATLAB", "Mechanical Engineering",
+  "Electrical Engineering", "Civil Engineering", "Chemical Engineering",
+  "CNC", "PLC", "SCADA", "Quality Control", "Lean Manufacturing",
+  "Chemistry", "Biology", "Physics", "Statistics", "Research", "Laboratory",
+  // General professional / soft skills
+  "Leadership", "Communication", "Teamwork", "Problem Solving", "Time Management",
+  "Critical Thinking", "Presentation", "Report Writing", "Data Entry",
+  "Microsoft Teams", "Zoom", "Bilingual", "Translation", "Proofreading",
 ];
 
 function isWordChar(ch: string): boolean {
@@ -138,6 +207,23 @@ const ROLE_PATTERNS: Array<{ canonical: string; terms: string[] }> = [
   { canonical: "Cloud Engineer", terms: ["cloud engineer", "cloud architect"] },
   { canonical: "Mobile Engineer", terms: ["mobile engineer", "mobile developer", "android developer", "ios developer"] },
   { canonical: "Software Engineer", terms: ["software engineer", "software developer", "software development engineer", "application developer"] },
+  // Cross-industry role families
+  { canonical: "Product Manager", terms: ["product manager", "product owner"] },
+  { canonical: "Project Manager", terms: ["project manager", "programme manager", "program manager", "scrum master"] },
+  { canonical: "Designer", terms: ["ux designer", "ui designer", "product designer", "graphic designer", "visual designer"] },
+  { canonical: "Accountant", terms: ["accountant", "bookkeeper", "accounts payable", "accounts receivable", "financial controller"] },
+  { canonical: "Financial Analyst", terms: ["financial analyst", "finance analyst", "investment analyst", "fp&a"] },
+  { canonical: "Marketing Manager", terms: ["marketing manager", "marketing specialist", "digital marketer", "content marketer", "growth marketer"] },
+  { canonical: "Sales Representative", terms: ["sales representative", "sales manager", "account executive", "business development manager", "sales associate"] },
+  { canonical: "Customer Service Representative", terms: ["customer service", "customer support", "customer success", "support specialist", "call center"] },
+  { canonical: "Nurse", terms: ["registered nurse", "staff nurse", "nurse practitioner", "nursing"] },
+  { canonical: "Healthcare Professional", terms: ["physician", "doctor", "medical assistant", "healthcare assistant", "caregiver", "pharmacist"] },
+  { canonical: "Teacher", terms: ["teacher", "lecturer", "tutor", "instructor", "educator"] },
+  { canonical: "Lawyer / Paralegal", terms: ["lawyer", "solicitor", "attorney", "paralegal", "legal counsel", "legal assistant"] },
+  { canonical: "Human Resources", terms: ["human resources", "hr manager", "recruiter", "talent acquisition", "people operations"] },
+  { canonical: "Operations Manager", terms: ["operations manager", "operations specialist", "logistics manager", "supply chain manager"] },
+  { canonical: "Administrative Assistant", terms: ["administrative assistant", "office manager", "executive assistant", "receptionist", "office administrator"] },
+  { canonical: "Analyst", terms: ["business analyst", "data analyst", "research analyst"] },
 ];
 
 const SENIORITY_PATTERNS: Array<{ canonical: string; terms: string[] }> = [
