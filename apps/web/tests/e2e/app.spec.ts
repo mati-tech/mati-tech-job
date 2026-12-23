@@ -134,8 +134,11 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   });
   const saveProfileButton = page.getByRole("button", { name: "Save profile" });
   await saveProfileButton.click();
-  await expect(saveProfileButton).toHaveText("Saving profile…");
-  await expect(saveProfileButton).toBeDisabled();
+  // While the slowed save runs, the button shows its pending label and is
+  // disabled. Locate it by the pending name, since its accessible name changes.
+  const savingProfileButton = page.getByRole("button", { name: "Saving profile…" });
+  await expect(savingProfileButton).toBeVisible();
+  await expect(savingProfileButton).toBeDisabled();
   await expect(page.getByRole("status")).toContainText("Your profile details were saved.");
   await page.unroute("**/dashboard*");
   await expect(completeness).toHaveAttribute("aria-valuenow", "2");
