@@ -224,3 +224,96 @@ def test_remoteok_feed_rejects_non_list_payload() -> None:
 
     with pytest.raises(SourceFetchError, match="unexpected payload"):
         parse_remoteok_feed({"jobs": []})
+
+
+
+def test_remoteok_fetch_is_disabled_by_default_without_network_request() -> None:
+    from app.discovery.sources import fetch_remoteok_jobs
+
+    def unexpected_request(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("disabled feed client must not make a request")
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(unexpected_request)) as client:
+            return await fetch_remoteok_jobs(client)
+
+    with pytest.raises(SourceFetchError, match="disabled"):
+        asyncio.run(run())
+
+
+def test_remoteok_fetches_json_only_after_explicit_opt_in() -> None:
+    from app.discovery.sources import fetch_remoteok_jobs
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url == "https://remoteok.com/api"
+        assert request.headers["accept"] == "application/json"
+        return httpx.Response(
+            200,
+            headers={"content-type": "application/json"},
+            json=[
+                {"legal": "Credit Remote OK and link original listings."},
+                {
+                    "id": "feed-1",
+                    "position": "Python Engineer",
+                    "company": "Example",
+                    "url": "https://remoteok.com/remote-jobs/python-engineer-feed-1",
+                },
+            ],
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_remoteok_jobs(client, enabled=True)
+
+    jobs = asyncio.run(run())
+    assert len(jobs) == 1
+    assert jobs[0].source_job_id == "feed-1"
+    assert jobs[0].canonical_url == (
+        "https://remoteok.com/remote-jobs/python-engineer-feed-1"
+    )
+
+
+@pytest.mark.parametrize(
+    ("response", "message"),
+    [
+        (
+            httpx.Response(200, headers={"content-type": "text/html"}, text="<html>login</html>"),
+            "non-JSON",
+        ),
+        (
+            httpx.Response(302, headers={"location": "https://evil.example/api"}),
+            "request failed",
+        ),
+        (
+            httpx.Response(
+                200,
+                headers={
+                    "content-type": "application/json",
+                    "content-length": str(8 * 1024 * 1024 + 1),
+                },
+                content=b"[]",
+            ),
+            "size limit",
+        ),
+        (
+            httpx.Response(
+                200,
+                headers={"content-type": "application/json"},
+                content=b"{not-json",
+            ),
+            "invalid JSON",
+        ),
+    ],
+)
+def test_remoteok_fetch_rejects_bad_http_responses(response, message: str) -> None:
+    from app.discovery.sources import fetch_remoteok_jobs
+
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda request: response)
+        ) as client:
+            return await fetch_remoteok_jobs(client, enabled=True)
+
+    with pytest.raises(SourceFetchError, match=message):
+        asyncio.run(run())
