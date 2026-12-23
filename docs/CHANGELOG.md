@@ -2,7 +2,9 @@
 
 One line per merged PR, newest first: date · PR · merge commit · summary · verification.
 
-| Date | PR | Merge commit | Summary | Verification |\n| 2026-12-23 | #80 | `ab518f6` | Added Remote OK JSON normalization and URL validation hardening; catalogue remains permission-review only | Final-head API/web/browser and DB/RLS checks passed; no source activation, polling, migration or deployment |
+| Date | PR | Merge commit | Summary | Verification |\n| 2026-12-23 | #83 | `25c3fe5` | Added the path-to-usable-jobs plan, a curated starter employer-board list (Germany / EU-remote / junior-friendly; 8 verified), a disabled-by-default seed script with tests, and a discovery activation runbook | Final-head API/web/browser E2E and DB/RLS CI passed; no source/board activation, hosted write, migration or deployment |
+| 2026-12-23 | #81 | `a01ff5f` | Unblocked the Remote OK manual client: send `Accept: application/json` on the request itself (fixes a header bug masked by CI ordering) and fix test formatting | Final-head API/web/browser E2E and DB/RLS CI passed; client stays disabled-by-default and disconnected from the worker |
+| 2026-12-23 | #80 | `ab518f6` | Added Remote OK JSON normalization and URL validation hardening; catalogue remains permission-review only | Final-head API/web/browser and DB/RLS checks passed; no source activation, polling, migration or deployment |
 | 2026-12-22 | #79 | `9ad844a` | Added paste-and-review vacancy contact UI, server-side literal-address revalidation, private tracker-note provenance preservation and Playwright coverage | Final-head CI passed; no hosted migration or deployment; dedicated `job_contacts` table remains future work |
 | 2026-12-22 | #78 | `af43eb0` | Added deterministic extraction of literal vacancy email addresses with source-line provenance and unit tests | Final-head web/API/browser and DB/RLS CI passed; no database or hosted changes |
 | 2026-12-22 | #75 | `fb4247f` | Added mocked repository-level stale-listing reconciliation boundary coverage and verified source-retention cleanup still runs with an empty registry | Final-head CI and DB/RLS workflows passed; no hosted migration or deployment |
