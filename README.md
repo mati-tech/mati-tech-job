@@ -93,6 +93,10 @@ The Next.js response layer sets baseline browser security headers: MIME sniffing
 | Hosting | Render (web + API, free plan), Supabase project `mati-tech-job-dev` |
 | CI | GitHub Actions: web lint/unit/typecheck/build, API lint/pytest, local-Supabase migrations + pgTAP, and Playwright browser smoke tests (T-11 core suite merged) |
 
+## Project handoff and priorities
+
+The current engineering state and contributor rules are in [AGENT.md](AGENT.md). The ranked blockers, recommended sequence and acceptance criteria for the next coding agent are in [docs/NEXT_AGENT_HANDOFF.md](docs/NEXT_AGENT_HANDOFF.md); tracked gaps are in [improvement.md](improvement.md).
+
 ## Repository layout
 
 | Path | What |
