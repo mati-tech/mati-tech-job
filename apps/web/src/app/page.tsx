@@ -29,6 +29,12 @@ export default function HomePage() {
         </Link>
         <nav aria-label="Account" className="flex items-center gap-3">
           <Link
+            href="/pricing"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-[#cdc6b6] transition hover:bg-[#ffffff0d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a96a]"
+          >
+            Pricing
+          </Link>
+          <Link
             href="/login"
             className="rounded-lg px-4 py-2 text-sm font-medium text-[#cdc6b6] transition hover:bg-[#ffffff0d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a96a]"
           >
@@ -93,7 +99,12 @@ export default function HomePage() {
 
       <footer className="mx-auto flex w-full max-w-6xl flex-col gap-2 border-t border-[#ece4d21a] px-5 py-7 text-xs text-[#716a5e] sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <span>© 2026 Mati-Tech Jobs</span>
-        <span>Clear, user-controlled job search.</span>
+        <span className="flex gap-4">
+          <Link href="/pricing" className="transition hover:text-[#a8a295]">
+            Pricing
+          </Link>
+          <span>Clear, user-controlled job search.</span>
+        </span>
       </footer>
     </main>
   );
