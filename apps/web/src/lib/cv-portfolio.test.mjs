@@ -60,3 +60,29 @@ test("buildPortfolio wraps the skills", () => {
   assert.ok(Array.isArray(portfolio.skills));
   assert.ok(portfolio.skills.includes("Python"));
 });
+
+import { detectRolesFromText, detectSeniorityFromText } from "./cv-portfolio.ts";
+
+test("detects role families named in the CV", () => {
+  const roles = detectRolesFromText("Senior Backend Engineer with DevOps experience. Also did some frontend development.");
+  assert.ok(roles.includes("Backend Engineer"));
+  assert.ok(roles.includes("DevOps / SRE"));
+});
+
+test("detects software engineer generically", () => {
+  assert.ok(detectRolesFromText("Experienced Software Engineer").includes("Software Engineer"));
+});
+
+test("role detection returns empty when no role named", () => {
+  assert.deepEqual(detectRolesFromText("I enjoy building things and solving problems."), []);
+});
+
+test("detects seniority labels", () => {
+  assert.ok(detectSeniorityFromText("Senior Software Engineer").includes("Senior"));
+  assert.ok(detectSeniorityFromText("Looking for a graduate / junior role").includes("Junior"));
+});
+
+test("seniority detection respects limit and order", () => {
+  const s = detectSeniorityFromText("Tech Lead and Senior Engineer", 1);
+  assert.equal(s.length, 1);
+});

@@ -5,7 +5,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { extractSkillsFromText } from "@/lib/cv-portfolio";
+import {
+  extractSkillsFromText,
+  detectRolesFromText,
+  detectSeniorityFromText,
+} from "@/lib/cv-portfolio";
 
 const MAX_CV_SKILL_FACTS = 30;
 
@@ -43,15 +47,13 @@ async function extractCvText(
  * existing exact skills-to-listing comparison on Discover. Returns how many new
  * skills were added. Never throws: a failure leaves the uploaded CV intact.
  */
-async function buildPortfolioFromCv(
+async function savePortfolioSkills(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
-  bytes: Uint8Array,
-  extension: ".pdf" | ".docx" | ".doc",
+  text: string,
   fileName: string,
 ): Promise<number> {
   try {
-    const text = await extractCvText(bytes, extension);
     const skills = extractSkillsFromText(text, MAX_CV_SKILL_FACTS);
     if (!skills.length) return 0;
 
@@ -87,6 +89,53 @@ async function buildPortfolioFromCv(
     return toInsert.length;
   } catch {
     return 0;
+  }
+}
+
+/**
+ * When the user has not set any target roles yet, prefill target roles and
+ * seniority from the roles their CV names, so Best-match scoring works too.
+ * Only ever fills empty preferences — it never overrides the user's own
+ * choices — and the values remain editable on the profile page. Returns true
+ * when it set target roles. Never throws.
+ */
+async function prefillPreferencesFromCv(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  text: string,
+): Promise<boolean> {
+  try {
+    const roles = detectRolesFromText(text, 4);
+    if (!roles.length) return false;
+    const seniority = detectSeniorityFromText(text, 2);
+
+    const { data: existing } = await supabase
+      .from("user_preferences")
+      .select("user_id, target_roles, seniority_levels")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    // Do not touch preferences the user has already chosen.
+    if (existing?.target_roles && existing.target_roles.length > 0) return false;
+
+    const nextSeniority =
+      existing?.seniority_levels && existing.seniority_levels.length > 0
+        ? existing.seniority_levels
+        : seniority;
+
+    if (existing) {
+      const { error } = await supabase
+        .from("user_preferences")
+        .update({ target_roles: roles, seniority_levels: nextSeniority })
+        .eq("user_id", userId);
+      return !error;
+    }
+    const { error } = await supabase
+      .from("user_preferences")
+      .insert({ user_id: userId, target_roles: roles, seniority_levels: nextSeniority });
+    return !error;
+  } catch {
+    return false;
   }
 }
 
@@ -228,22 +277,19 @@ export async function uploadCv(formData: FormData) {
     redirect("/dashboard/cv?error=save");
   }
 
-  // Build the user's portfolio from the CV: extract named skills and store them
-  // as self-reported skill facts. This drives Discover recommendations. It never
-  // blocks the upload — on any failure the CV is still saved.
+  // Build the user's portfolio from the CV: extract named skills (stored as
+  // self-reported skill facts, driving Discover recommendations) and, when the
+  // user has no target roles yet, prefill roles/seniority so Best-match scoring
+  // works too. Never blocks the upload — on any failure the CV is still saved.
   // `extension` is defined here: a missing one is rejected above via `fileType`.
-  const addedSkills = await buildPortfolioFromCv(
-    supabase,
-    userId,
-    bytes,
-    extension as ".pdf" | ".docx" | ".doc",
-    fileName,
-  );
+  const cvText = await extractCvText(bytes, extension as ".pdf" | ".docx" | ".doc");
+  const addedSkills = await savePortfolioSkills(supabase, userId, cvText, fileName);
+  const prefilledRoles = await prefillPreferencesFromCv(supabase, userId, cvText);
 
   revalidatePath("/dashboard/cv");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/discover");
-  redirect(`/dashboard/cv?saved=upload&skills=${addedSkills}`);
+  redirect(`/dashboard/cv?saved=upload&skills=${addedSkills}&roles=${prefilledRoles ? "1" : "0"}`);
 }
 
 export async function deleteCv(formData: FormData) {

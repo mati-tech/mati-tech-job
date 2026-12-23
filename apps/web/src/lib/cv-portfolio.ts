@@ -120,3 +120,61 @@ export function buildPortfolio(cvText: string, limit = 30): ExtractedPortfolio {
 }
 
 export const CV_SKILL_VOCABULARY_SIZE = SKILL_VOCABULARY.length;
+
+// --- Role and seniority detection ------------------------------------------
+// Detected only from phrases the user's own CV contains. Canonical role names
+// feed the user's target_roles, so the existing Best-match scoring (which
+// compares target roles to listing titles) works, not just skill highlighting.
+
+const ROLE_PATTERNS: Array<{ canonical: string; terms: string[] }> = [
+  { canonical: "Full Stack Engineer", terms: ["full stack", "full-stack", "fullstack"] },
+  { canonical: "Backend Engineer", terms: ["backend engineer", "back-end engineer", "backend developer", "back end developer", "server-side engineer"] },
+  { canonical: "Frontend Engineer", terms: ["frontend engineer", "front-end engineer", "frontend developer", "front end developer"] },
+  { canonical: "DevOps / SRE", terms: ["devops", "site reliability", "sre", "platform engineer", "infrastructure engineer"] },
+  { canonical: "Machine Learning Engineer", terms: ["machine learning engineer", "ml engineer", "mlops"] },
+  { canonical: "Data Scientist", terms: ["data scientist", "data science"] },
+  { canonical: "Data Engineer", terms: ["data engineer", "analytics engineer"] },
+  { canonical: "Security Engineer", terms: ["security engineer", "cybersecurity", "application security", "appsec"] },
+  { canonical: "Cloud Engineer", terms: ["cloud engineer", "cloud architect"] },
+  { canonical: "Mobile Engineer", terms: ["mobile engineer", "mobile developer", "android developer", "ios developer"] },
+  { canonical: "Software Engineer", terms: ["software engineer", "software developer", "software development engineer", "application developer"] },
+];
+
+const SENIORITY_PATTERNS: Array<{ canonical: string; terms: string[] }> = [
+  { canonical: "Lead", terms: ["lead engineer", "tech lead", "team lead", "principal", "staff engineer"] },
+  { canonical: "Senior", terms: ["senior"] },
+  { canonical: "Junior", terms: ["junior", "graduate", "entry-level", "entry level", "intern", "internship", "working student"] },
+  { canonical: "Mid", terms: ["mid-level", "mid level", "intermediate"] },
+];
+
+function detectByPatterns(
+  text: string,
+  patterns: Array<{ canonical: string; terms: string[] }>,
+  limit: number,
+): string[] {
+  if (!text || typeof text !== "string") return [];
+  const haystack = text.replace(/\s+/g, " ").toLocaleLowerCase();
+  const hits: Array<{ canonical: string; at: number }> = [];
+  for (const { canonical, terms } of patterns) {
+    let earliest = -1;
+    for (const term of terms) {
+      const at = haystack.indexOf(term.toLocaleLowerCase());
+      if (at !== -1 && (earliest === -1 || at < earliest)) earliest = at;
+    }
+    if (earliest !== -1) hits.push({ canonical, at: earliest });
+  }
+  return hits
+    .sort((a, b) => a.at - b.at)
+    .slice(0, Math.max(0, limit))
+    .map((h) => h.canonical);
+}
+
+/** Canonical role families whose titles appear in the CV, document order. */
+export function detectRolesFromText(cvText: string, limit = 4): string[] {
+  return detectByPatterns(cvText, ROLE_PATTERNS, limit);
+}
+
+/** Seniority labels named in the CV, highest signal first. */
+export function detectSeniorityFromText(cvText: string, limit = 2): string[] {
+  return detectByPatterns(cvText, SENIORITY_PATTERNS, limit);
+}

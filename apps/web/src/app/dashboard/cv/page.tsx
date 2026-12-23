@@ -7,7 +7,7 @@ import { deleteCv, uploadCv } from "../cv-actions";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ saved?: string; error?: string; skills?: string }>;
+type SearchParams = Promise<{ saved?: string; error?: string; skills?: string; roles?: string }>;
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -114,8 +114,9 @@ export default async function CvLibraryPage({
             {savedMessages.upload}{" "}
             {params.skills && Number(params.skills) > 0 ? (
               <>
-                We added {Number(params.skills)} skill{Number(params.skills) === 1 ? "" : "s"} to your portfolio.{" "}
-                <Link href="/dashboard/discover?sort=match">See your matching jobs →</Link>
+                We added {Number(params.skills)} skill{Number(params.skills) === 1 ? "" : "s"} to your portfolio
+                {params.roles === "1" ? " and set your target roles from your CV (editable on your profile)" : ""}.{" "}
+                <Link href="/dashboard/discover?sort=recommended">See your matching jobs →</Link>
               </>
             ) : (
               <>
