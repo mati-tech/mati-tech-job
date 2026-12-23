@@ -330,16 +330,13 @@ async def fetch_board_jobs(
 
         if board.provider == "ashby":
             endpoint = (
-                "https://api.ashbyhq.com/posting-api/job-board/"
-                f"{quote(board.identifier, safe='')}"
+                f"https://api.ashbyhq.com/posting-api/job-board/{quote(board.identifier, safe='')}"
             )
             response = await _get(
                 http, endpoint, params={"includeCompensation": "false"}, board=board
             )
             if response.status_code == 404:
-                raise SourceFetchError(
-                    "Ashby board not found; check the employer job-board name"
-                )
+                raise SourceFetchError("Ashby board not found; check the employer job-board name")
             response.raise_for_status()
             payload = response.json()
             items = payload.get("jobs", []) if isinstance(payload, dict) else None
@@ -385,13 +382,9 @@ async def fetch_board_jobs(
         if board.provider == "personio":
             host = f"{board.identifier}.jobs.personio.de"
             endpoint = f"https://{host}/xml"
-            response = await _get(
-                http, endpoint, params={"language": "en"}, board=board
-            )
+            response = await _get(http, endpoint, params={"language": "en"}, board=board)
             if response.status_code == 404:
-                raise SourceFetchError(
-                    "Personio board not found; check the company subdomain"
-                )
+                raise SourceFetchError("Personio board not found; check the company subdomain")
             response.raise_for_status()
             return _parse_personio_xml(response.text, board, host)
 
@@ -534,9 +527,7 @@ def _parse_personio_xml(xml_text: str, board: BoardConfig, host: str) -> list[Di
                 location=_text(position.findtext("office")),
                 workplace_type=None,
                 description="\n\n".join(parts) or None,
-                canonical_url=_safe_url(
-                    f"https://{host}/job/{quote(posting_id, safe='')}", {host}
-                ),
+                canonical_url=_safe_url(f"https://{host}/job/{quote(posting_id, safe='')}", {host}),
                 published_at=_date(position.findtext("createdAt")),
                 retrieved_at=retrieved_at,
             )
