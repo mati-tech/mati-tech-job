@@ -14,12 +14,13 @@
 | `20261219080000_tracked_job_events.sql` | `tracked_job_events`, status-change trigger | Append-only, owner-scoped application status history; status events are created by the database trigger. |
 | `20261220160000_tracked_job_follow_up.sql` | `tracked_jobs` | Adds owner-scoped `next_action` and optional `follow_up_on`; follow-up date requires a non-empty action. Column grants retain existing tracker/discovery access. |
 | `20261221100000_tracked_job_url_normalization.sql` *(T-29)* | `tracked_jobs` | Adds trigger-maintained `normalized_url`; removes known tracking parameters/fragments for uniqueness, lowercases scheme/host and preserves path case. Existing rows are retained if historic variants collide. Pending hosted apply; OPS-003 migration-history mismatch remains unresolved. |
+| `20261223190000_job_contacts.sql` *(T-42)* | `job_contacts` | Owner-scoped vacancy contacts linked to `tracked_jobs` and `auth.users` (both ON DELETE CASCADE). RLS per operation to `authenticated`; insert also requires the parent job to be owned by the user. `revoke all` then column-scoped grants (`user_id`/`tracked_job_id` not client-updatable). `set_updated_at` trigger; case-insensitive uniqueness per `(user_id, tracked_job_id, email)`. Pending hosted apply. |
 
 ## Applied state
 
 | Environment | Applied versions | Pending |
 |---|---|---|
-| Hosted dev `mati-tech-job-dev` (Frankfurt, ref `bfiolhsfzjsknxixvunm`) | `20261218181131`, `20261218181143`, `20261218181219`, `20261219025707`, `20261219040000`, `20261219050000`, `20261219070000`, `20261219080000`, `20261220150736` (T-18 follow-up fields) | T-29 URL-normalization migration is pending; OPS-003 repository/ledger reconciliation must be resolved before a future hosted push |
+| Hosted dev `mati-tech-job-dev` (Frankfurt, ref `bfiolhsfzjsknxixvunm`) | `20261218181131`, `20261218181143`, `20261218181219`, `20261219025707`, `20261219040000`, `20261219050000`, `20261219070000`, `20261219080000`, `20261220150736` (T-18 follow-up fields) | T-29 URL-normalization and T-42 `job_contacts` migrations are pending; OPS-003 repository/ledger reconciliation must be resolved before a future hosted push |
 | Production | none (no production project) | All migrations |
 
 On 2026-12-20 the owner explicitly approved applying T-18 to hosted development project `mati-tech-job-dev` only. Supabase applied the SQL and recorded version `20261220150736` (`tracked_job_follow_up`). Verification confirmed both columns, the date-requires-action constraint, RLS enabled, all four owner-scoped policies, and authenticated column grants for the new fields; no `anon` grants were added. The original merged repository migration remains `20261220160000_tracked_job_follow_up.sql`, so its filename does not match the hosted ledger version. This is an outstanding migration-history reconciliation item: do not rename/edit the merged migration, manually alter the ledger, or run a future hosted `db push` until a supported repair procedure is confirmed. The PR #45 compatibility fallback remains useful for environments where the fields are not yet present. Production has not been configured or changed.
@@ -49,6 +50,7 @@ supabase test db      # runs supabase/tests/*.sql
 - `discovered_jobs_rls.test.sql` (PR #16, 8 assertions): source-ID uniqueness, visibility rules, registry privacy, browser write denial, anon denial.
 - `tracked_job_follow_up_rls.test.sql` (T-18, 9 assertions): follow-up persistence, length/date constraints, owner isolation and anonymous denial.
 - `tracked_job_url_normalization.test.sql` (T-29, 8 assertions): tracking-parameter removal, host case normalization, path-case preservation, duplicate rejection, update recomputation and per-user uniqueness.
+- `job_contacts_rls.test.sql` (T-42, 13 assertions): owner CRUD, confirm, invalid-status/short-email/duplicate rejection, ownership with-check on insert, cross-user and anonymous denial, and FK cascade on tracked-job delete.
 
 Each file declares `select plan(N);`. Keep `N` equal to the real assertion count.
 
