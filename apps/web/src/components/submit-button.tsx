@@ -31,7 +31,7 @@ export function SubmitButton({
       aria-busy={isPending || undefined}
       onClick={(event) => {
         onClick?.(event);
-        if (optimistic && !event.defaultPrevented) setNavigationStarted(true);
+        if (!event.defaultPrevented) setNavigationStarted(true);
       }}
     >
       {isPending ? <span className="submit-spinner" aria-hidden="true" /> : null}
