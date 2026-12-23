@@ -5,6 +5,90 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { extractSkillsFromText } from "@/lib/cv-portfolio";
+
+const MAX_CV_SKILL_FACTS = 30;
+
+/**
+ * Best-effort text extraction from a CV. Returns "" on any failure so an upload
+ * is never blocked by parsing. Only PDF and DOCX are parsed; legacy .doc is not.
+ */
+async function extractCvText(
+  bytes: Uint8Array,
+  extension: ".pdf" | ".docx" | ".doc",
+): Promise<string> {
+  try {
+    const buffer = Buffer.from(bytes);
+    if (extension === ".pdf") {
+      const pdfParse = (await import("pdf-parse/lib/pdf-parse.js")).default as (
+        data: Buffer,
+      ) => Promise<{ text: string }>;
+      const result = await pdfParse(buffer);
+      return typeof result.text === "string" ? result.text : "";
+    }
+    if (extension === ".docx") {
+      const mammoth = await import("mammoth");
+      const result = await mammoth.extractRawText({ buffer });
+      return typeof result.value === "string" ? result.value : "";
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Parse an uploaded CV and store the technical skills it names as the user's own
+ * `skill` profile facts (self-reported, evidenced by the CV). These feed the
+ * existing exact skills-to-listing comparison on Discover. Returns how many new
+ * skills were added. Never throws: a failure leaves the uploaded CV intact.
+ */
+async function buildPortfolioFromCv(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  bytes: Uint8Array,
+  extension: ".pdf" | ".docx" | ".doc",
+  fileName: string,
+): Promise<number> {
+  try {
+    const text = await extractCvText(bytes, extension);
+    const skills = extractSkillsFromText(text, MAX_CV_SKILL_FACTS);
+    if (!skills.length) return 0;
+
+    const { data: existing } = await supabase
+      .from("profile_facts")
+      .select("fact_key, fact_value")
+      .eq("user_id", userId);
+
+    const have = new Set<string>();
+    for (const fact of existing ?? []) {
+      const key = String(fact.fact_key ?? "").trim().toLocaleLowerCase();
+      if (key !== "skill" && key !== "skills" && key !== "technical_skill") continue;
+      const value = fact.fact_value;
+      const values = typeof value === "string" ? value.split(",") : Array.isArray(value) ? value : [];
+      for (const item of values) {
+        if (typeof item === "string") have.add(item.trim().toLocaleLowerCase());
+      }
+    }
+
+    const toInsert = skills
+      .filter((skill) => !have.has(skill.toLocaleLowerCase()))
+      .map((skill) => ({
+        user_id: userId,
+        fact_key: "skill",
+        fact_value: skill,
+        evidence_source: `CV: ${fileName}`,
+        verification_status: "self_reported",
+      }));
+
+    if (!toInsert.length) return 0;
+    const { error } = await supabase.from("profile_facts").insert(toInsert);
+    if (error) return 0;
+    return toInsert.length;
+  } catch {
+    return 0;
+  }
+}
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_DOCUMENTS = 50;
@@ -144,8 +228,22 @@ export async function uploadCv(formData: FormData) {
     redirect("/dashboard/cv?error=save");
   }
 
+  // Build the user's portfolio from the CV: extract named skills and store them
+  // as self-reported skill facts. This drives Discover recommendations. It never
+  // blocks the upload — on any failure the CV is still saved.
+  // `extension` is defined here: a missing one is rejected above via `fileType`.
+  const addedSkills = await buildPortfolioFromCv(
+    supabase,
+    userId,
+    bytes,
+    extension as ".pdf" | ".docx" | ".doc",
+    fileName,
+  );
+
   revalidatePath("/dashboard/cv");
-  redirect("/dashboard/cv?saved=upload");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/discover");
+  redirect(`/dashboard/cv?saved=upload&skills=${addedSkills}`);
 }
 
 export async function deleteCv(formData: FormData) {

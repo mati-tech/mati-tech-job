@@ -380,6 +380,12 @@ h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .light .job-contact-item { background: #fff; border-color: #e6ddca; }
 .light .job-contact-source { color: #726b5d; }
 
+.cv-portfolio-note a { color: var(--gold-soft); text-decoration: none; font-weight: 600; }
+.cv-portfolio-note a:hover { text-decoration: underline; }
+.cv-skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+.cv-skill-chips li { border: 1px solid rgba(201, 169, 106, .28); border-radius: 20px; padding: 6px 13px; font-size: 12px; color: #e2cfa0; background: rgba(201, 169, 106, .07); }
+.light .cv-skill-chips li { color: #7a5d28; background: #faf3e4; border-color: #e6d6ad; }
+
 .tracked-job-link { display: inline-block; margin-top: 10px; color: var(--gold-soft); font-size: 11px; text-decoration: none; }
 .tracked-job-link:hover { text-decoration: underline; }
 .tracked-job-status { border-radius: 20px; padding: 4px 10px; color: #e2cfa0; background: rgba(201, 169, 106, .16); font-size: 10px; }
