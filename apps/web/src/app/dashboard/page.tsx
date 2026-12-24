@@ -3,6 +3,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
+import { isAdminEmail } from "@/lib/admin/allowlist";
 import { deleteAccount } from "./account-actions";
 import { getCareerSkillSuggestions, hasSkillEvidence } from "@/lib/career-development";
 import {
@@ -52,6 +53,7 @@ export default async function DashboardPage({
 
   const email =
     typeof claims.email === "string" ? claims.email : "Signed-in account";
+  const isAdmin = isAdminEmail(typeof claims.email === "string" ? claims.email : null);
 
   const [profileResult, preferencesResult, factsResult] = await Promise.all([
     supabase
@@ -163,6 +165,9 @@ export default async function DashboardPage({
           <Link className="secondary-button" href="/dashboard/jobs">Jobs</Link>
           <Link className="secondary-button" href="/dashboard/cv">CV library</Link>
           <a className="secondary-button" href="/api/account/export">Export data</a>
+          {isAdmin ? (
+            <Link className="secondary-button" href="/admin">Admin</Link>
+          ) : null}
           <form action={signOut}>
             <SubmitButton className="secondary-button signout-button" pendingText="Signing out…">Sign out</SubmitButton>
           </form>
