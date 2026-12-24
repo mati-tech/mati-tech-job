@@ -560,7 +560,11 @@ Rules that apply to every task in this section:
 - Visual refinement pass improves workspace surface hierarchy, form focus states, card density, empty states and mobile form actions. This remains unmerged and undeployed until CI passes.
 
 
-### T-53 — Legal & compliance pages (Privacy, Terms, Imprint) · `In progress`
+### T-54 — Production hardening (health, error boundaries, 404) · `In progress`
+- `/api/health` liveness endpoint (cheap, dependency-free, no-store) for uptime checks and the host health probe; `error.tsx` + `global-error.tsx` route/root error boundaries and a themed `not-found.tsx`; a single `report-error.ts` seam (console-structured now; one-file swap to an external sink when a DSN is configured). Owner follow-up: point the Render health check at `/api/health`.
+- **Accept:** web lint, typecheck, build and the rest of CI green on the final PR head. New files only; no DB or hosted change.
+
+### T-53 — Legal & compliance pages (Privacy, Terms, Imprint) · `Done (PR #100 merged; final-head CI green; deployed 18ba1b9)`
 - Public `/legal/privacy`, `/legal/terms`, `/legal/imprint` pages as GDPR-aware **draft templates** in the existing design, with a visible "not legal advice / complete placeholders / have a lawyer review" banner and bracketed placeholders for operator-specific details (legal name, address, jurisdiction, processors, retention periods). Imprint follows § 5 DDG structure for Germany. Footer links added on landing + pricing.
 - No cookie-consent banner yet: the Service uses only strictly-necessary auth cookies, documented in the privacy page; a consent banner lands when analytics/non-essential cookies are introduced (keeps it off the critical E2E path for now).
 - **Accept:** web lint, typecheck, build, and the rest of CI green on the final PR head. Static pages only; no DB or hosted change.
