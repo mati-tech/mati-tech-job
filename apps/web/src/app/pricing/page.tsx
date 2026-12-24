@@ -6,7 +6,7 @@ import { PLANS, PLAN_ORDER, formatPlanPrice } from "@/lib/plans";
 const serif = "font-[family-name:var(--font-fraunces)]";
 
 export const metadata: Metadata = {
-  title: "Pricing — Mati-Tech Jobs",
+  title: "Pricing",
   description:
     "Start free. Upgrade to Pro for unlimited tracking, job alerts, advanced matching and AI-assisted applications.",
 };

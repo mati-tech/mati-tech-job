@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Imprint — Mati-Tech Jobs",
+  title: "Imprint",
   description: "Provider identification (Impressum) for Mati-Tech Jobs.",
 };
 
