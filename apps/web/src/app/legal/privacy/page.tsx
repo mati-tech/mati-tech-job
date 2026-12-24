@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Mati-Tech Jobs",
+  title: "Privacy Policy",
   description: "How Mati-Tech Jobs collects, uses and protects your personal data.",
 };
 

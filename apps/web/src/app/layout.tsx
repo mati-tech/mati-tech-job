@@ -6,12 +6,38 @@ import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "./globals.css";
 
+import { siteUrl } from "@/lib/site";
+
+const title = "Mati-Tech Jobs — Your global job search workspace";
+const description =
+  "Discover relevant roles across many fields, build a portfolio from your CV, prepare stronger applications, and manage your whole job search in one private workspace.";
+
 export const metadata: Metadata = {
-  title: "Mati-Tech Jobs — Your global job search workspace",
-  description:
-    "Discover relevant software roles, prepare stronger applications, and manage your job search in one place.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    template: "%s · Mati-Tech Jobs",
+  },
+  description,
   applicationName: "Mati-Tech Jobs",
   manifest: "/manifest.webmanifest",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Mati-Tech Jobs",
+    title,
+    description,
+    url: siteUrl,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export const viewport: Viewport = {

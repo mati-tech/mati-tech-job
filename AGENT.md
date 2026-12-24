@@ -560,7 +560,11 @@ Rules that apply to every task in this section:
 - Visual refinement pass improves workspace surface hierarchy, form focus states, card density, empty states and mobile form actions. This remains unmerged and undeployed until CI passes.
 
 
-### T-54 — Production hardening (health, error boundaries, 404) · `In progress`
+### T-55 — SEO & discoverability (metadata, robots, sitemap) · `In progress`
+- Site-wide canonical `metadataBase`, OpenGraph/Twitter cards and a `%s · Mati-Tech Jobs` title template in the root layout (child pages use short titles); `app/robots.ts` (allows public pages, disallows `/dashboard`, `/api/`, `/auth/`, `/login`) and `app/sitemap.ts` (public routes only). Base URL from `NEXT_PUBLIC_SITE_URL` with a deploy-host fallback via `lib/site.ts`.
+- **Accept:** web lint, typecheck, build and the rest of CI green on the final PR head. No DB or hosted change.
+
+### T-54 — Production hardening (health, error boundaries, 404) · `Done (PR #101 merged; final-head CI green; deployed d3b3024)`
 - `/api/health` liveness endpoint (cheap, dependency-free, no-store) for uptime checks and the host health probe; `error.tsx` + `global-error.tsx` route/root error boundaries and a themed `not-found.tsx`; a single `report-error.ts` seam (console-structured now; one-file swap to an external sink when a DSN is configured). Owner follow-up: point the Render health check at `/api/health`.
 - **Accept:** web lint, typecheck, build and the rest of CI green on the final PR head. New files only; no DB or hosted change.
 
