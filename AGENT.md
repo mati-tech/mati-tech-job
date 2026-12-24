@@ -560,7 +560,13 @@ Rules that apply to every task in this section:
 - Visual refinement pass improves workspace surface hierarchy, form focus states, card density, empty states and mobile form actions. This remains unmerged and undeployed until CI passes.
 
 
-### T-55 — SEO & discoverability (metadata, robots, sitemap) · `In progress`
+### T-56 — Admin console (/admin) · `In progress`
+- Owner-only `/admin` area: Overview (live metrics), Users (list + manual Free/Pro grant), Boards (enable/disable across all providers), Listings (publish/unpublish). Reads/writes via the existing service-role client; the layout gates with `notFound()` for non-admins and **every** server action independently re-checks `getAdminIdentity()`.
+- Authorization is a **fail-closed** `ADMIN_EMAILS` server-only allowlist (comma-separated) in `lib/admin/allowlist.ts` (pure, unit-tested) + `lib/admin/auth.ts` (reads the session JWT email). No allowlist ⇒ no admins ⇒ `/admin` 404s for everyone. A conditional "Admin" link shows on the dashboard only for allowlisted accounts.
+- **Owner action to activate:** set `ADMIN_EMAILS` (your login email) in the web service env on Render. Manual Pro grants require the `user_subscriptions` migration applied on hosted dev (still owner-gated); the UI degrades gracefully if absent.
+- **Accept:** web lint, unit (allowlist fail-closed/case-insensitive), typecheck, build and the rest of CI green on the final PR head. No DB or hosted change in this PR.
+
+### T-55 — SEO & discoverability (metadata, robots, sitemap) · `Done (PR #102 merged; final-head CI green; deployed 2bde69e)`
 - Site-wide canonical `metadataBase`, OpenGraph/Twitter cards and a `%s · Mati-Tech Jobs` title template in the root layout (child pages use short titles); `app/robots.ts` (allows public pages, disallows `/dashboard`, `/api/`, `/auth/`, `/login`) and `app/sitemap.ts` (public routes only). Base URL from `NEXT_PUBLIC_SITE_URL` with a deploy-host fallback via `lib/site.ts`.
 - **Accept:** web lint, typecheck, build and the rest of CI green on the final PR head. No DB or hosted change.
 
