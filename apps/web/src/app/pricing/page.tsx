@@ -151,12 +151,18 @@ export default function PricingPage() {
 
       <footer className="mx-auto flex w-full max-w-6xl flex-col gap-2 border-t border-[#ece4d21a] px-5 py-7 text-xs text-[#716a5e] sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <span>© 2026 Mati-Tech Jobs</span>
-        <span className="flex gap-4">
+        <span className="flex flex-wrap gap-4">
           <Link href="/" className="transition hover:text-[#a8a295]">
             Home
           </Link>
-          <Link href="/pricing" className="transition hover:text-[#a8a295]">
-            Pricing
+          <Link href="/legal/privacy" className="transition hover:text-[#a8a295]">
+            Privacy
+          </Link>
+          <Link href="/legal/terms" className="transition hover:text-[#a8a295]">
+            Terms
+          </Link>
+          <Link href="/legal/imprint" className="transition hover:text-[#a8a295]">
+            Imprint
           </Link>
         </span>
       </footer>

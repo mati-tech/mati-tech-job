@@ -560,7 +560,15 @@ Rules that apply to every task in this section:
 - Visual refinement pass improves workspace surface hierarchy, form focus states, card density, empty states and mobile form actions. This remains unmerged and undeployed until CI passes.
 
 
-### T-51 — Monetization foundation (Free/Pro plans, gating, pricing) · `In progress`
+### T-53 — Legal & compliance pages (Privacy, Terms, Imprint) · `In progress`
+- Public `/legal/privacy`, `/legal/terms`, `/legal/imprint` pages as GDPR-aware **draft templates** in the existing design, with a visible "not legal advice / complete placeholders / have a lawyer review" banner and bracketed placeholders for operator-specific details (legal name, address, jurisdiction, processors, retention periods). Imprint follows § 5 DDG structure for Germany. Footer links added on landing + pricing.
+- No cookie-consent banner yet: the Service uses only strictly-necessary auth cookies, documented in the privacy page; a consent banner lands when analytics/non-essential cookies are introduced (keeps it off the critical E2E path for now).
+- **Accept:** web lint, typecheck, build, and the rest of CI green on the final PR head. Static pages only; no DB or hosted change.
+
+### T-52 — Stripe billing integration (inert until keys) · `Planned`
+- Stripe Checkout + webhook to set `user_subscriptions`, fully disabled unless `STRIPE_SECRET_KEY`/webhook secret are present; pricing CTA already falls back to "launching soon". Owner provides a Stripe account, keys and product/price IDs to go live.
+
+### T-51 — Monetization foundation (Free/Pro plans, gating, pricing) · `Done (PR #99 merged; final-head CI green; deployed 0f88e6e — pricing page live)`
 - Introduce a Free/Pro plan model as the basis for monetization: `plans.ts` (single source of truth for features and placeholder EUR prices), a `user_subscriptions` table (one row per user, written only by trusted server code; clients read-only via RLS; default-safe so no row = Free), pure/unit-tested `subscription.ts` resolver (Pro requires an active/trialing status and an unexpired period — fails closed), and a public `/pricing` page linked from the landing header and footer.
 - No live payments yet and no existing Free behaviour removed: premium flags (unlimited tracking, job alerts, advanced matching, AI tools) gate features that are Pro-only when they ship. Stripe wiring is a separate task (T-52), inert until keys exist.
 - Hosted apply of the migration is owner-gated; the web surface deploys without it (pricing page reads no DB; resolver defaults to Free).
