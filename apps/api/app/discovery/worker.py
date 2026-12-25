@@ -78,6 +78,7 @@ async def run_discovery_once(
             logger.warning(
                 "Discovery source failed; existing listings left unchanged",
                 extra={"board_id": board.id, "provider": board.config.provider},
+                exc_info=exc,
             )
             scans.append(
                 BoardScanResult(
@@ -142,8 +143,17 @@ async def _main() -> None:
                 "jobs_upserted": result.jobs_upserted,
             },
         )
+        # Tolerate partial failures: a few flaky or mis-tokened boards must not
+        # fail the whole run (and lose the jobs the healthy boards returned). Only
+        # a total wipe-out is treated as a run failure.
+        if result.boards_seen and result.boards_succeeded == 0:
+            raise RuntimeError("All discovery board scans failed")
         if result.boards_failed:
-            raise RuntimeError(f"{result.boards_failed} discovery board scan(s) failed")
+            logger.warning(
+                "%d of %d discovery board scan(s) failed; continuing with the rest",
+                result.boards_failed,
+                result.boards_seen,
+            )
     finally:
         await repository.close()
 

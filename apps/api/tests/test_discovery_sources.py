@@ -76,7 +76,10 @@ def test_lever_jobs_are_normalized_and_timestamp_converted() -> None:
     assert jobs[0].published_at is not None
 
 
-def test_rejects_untrusted_apply_urls() -> None:
+def test_untrusted_apply_url_falls_back_to_greenhouse_host() -> None:
+    # An employer absolute_url on a non-Greenhouse host must never be stored as-is;
+    # the job falls back to the canonical Greenhouse board URL rather than failing
+    # the whole board scan.
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
@@ -95,8 +98,37 @@ def test_rejects_untrusted_apply_urls() -> None:
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             return await fetch_board_jobs(BoardConfig("greenhouse", "example"), client)
 
-    with pytest.raises(SourceFetchError):
-        asyncio.run(run())
+    jobs = asyncio.run(run())
+    assert len(jobs) == 1
+    assert jobs[0].canonical_url == "https://boards.greenhouse.io/example/jobs/1"
+    assert "evil.example" not in jobs[0].canonical_url
+
+
+def test_greenhouse_custom_career_domain_is_accepted_via_fallback() -> None:
+    # Boards like N26/HelloFresh point absolute_url at their own careers domain.
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "jobs": [
+                    {
+                        "id": 777,
+                        "title": "Finance Manager",
+                        "absolute_url": "https://n26.com/en-eu/careers/positions/777",
+                        "location": {"name": "Berlin"},
+                    }
+                ]
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("greenhouse", "n26"), client)
+
+    jobs = asyncio.run(run())
+    assert len(jobs) == 1
+    assert jobs[0].canonical_url == "https://boards.greenhouse.io/n26/jobs/777"
+    assert jobs[0].title == "Finance Manager"
 
 
 def test_board_identifier_is_validated() -> None:
