@@ -25,15 +25,42 @@ async function safeCount(supabase: Supa, table: string, filters: Eq[] = []): Pro
   }
 }
 
-async function countUsers(supabase: Supa): Promise<number | null> {
+async function countNewJobsSince(supabase: Supa, days: number): Promise<number | null> {
+  try {
+    const sinceIso = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+    const { count, error } = await supabase
+      .from("discovered_jobs")
+      .select("*", { count: "exact", head: true })
+      .gte("first_seen_at", sinceIso);
+    if (error) {
+      return null;
+    }
+    return count ?? 0;
+  } catch {
+    return null;
+  }
+}
+
+interface RecentUser {
+  email: string;
+  created_at: string;
+}
+
+async function loadUsers(
+  supabase: Supa,
+): Promise<{ count: number | null; recent: RecentUser[] }> {
   try {
     const { data, error } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
     if (error || !data) {
-      return null;
+      return { count: null, recent: [] };
     }
-    return data.users.length;
+    const recent = [...data.users]
+      .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
+      .slice(0, 6)
+      .map((u) => ({ email: u.email ?? "—", created_at: u.created_at ?? "" }));
+    return { count: data.users.length, recent };
   } catch {
-    return null;
+    return { count: null, recent: [] };
   }
 }
 
@@ -53,15 +80,16 @@ export default async function AdminOverviewPage() {
   const supabase = createAdminClient();
 
   const [
-    users,
+    userInfo,
     trackedJobs,
     listingsTotal,
     listingsPublished,
     boardsEnabled,
     cvDocuments,
     proSubscribers,
+    newJobs7d,
   ] = await Promise.all([
-    countUsers(supabase),
+    loadUsers(supabase),
     safeCount(supabase, "tracked_jobs"),
     safeCount(supabase, "discovered_jobs"),
     safeCount(supabase, "discovered_jobs", [{ column: "is_published", value: true }]),
@@ -71,7 +99,9 @@ export default async function AdminOverviewPage() {
       { column: "plan", value: "pro" },
       { column: "status", value: "active" },
     ]),
+    countNewJobsSince(supabase, 7),
   ]);
+  const users = userInfo.count;
 
   return (
     <div>
@@ -85,7 +115,26 @@ export default async function AdminOverviewPage() {
         <Stat label="Tracked applications" value={trackedJobs} />
         <Stat label="Listings (published)" value={listingsPublished} href="/admin/listings" />
         <Stat label="Listings (total)" value={listingsTotal} href="/admin/listings" />
+        <Stat label="New jobs (7 days)" value={newJobs7d} href="/admin/listings" />
         <Stat label="Boards enabled" value={boardsEnabled} href="/admin/boards" />
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-[#ece4d21a] bg-[#141417] p-6">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#716a5e]">
+          Recent sign-ups
+        </p>
+        {userInfo.recent.length === 0 ? (
+          <p className="text-sm text-[#716a5e]">No accounts yet.</p>
+        ) : (
+          <ul className="flex flex-col gap-2 text-sm">
+            {userInfo.recent.map((u) => (
+              <li key={u.email} className="flex items-center justify-between gap-4">
+                <span className="text-[#e8e2d4]">{u.email}</span>
+                <span className="text-[#716a5e]">{u.created_at.slice(0, 10) || "—"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="mt-8 rounded-2xl border border-[#ece4d21a] bg-[#141417] p-6 text-sm leading-7 text-[#a8a295]">

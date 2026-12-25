@@ -17,13 +17,23 @@ interface ListingRow {
   created_at: string;
 }
 
-export default async function AdminListingsPage() {
+export default async function AdminListingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const search = (q ?? "").trim();
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("discovered_jobs")
     .select("id, title, company_name, location, is_published, listing_status, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
+  if (search) {
+    query = query.or(`title.ilike.%${search}%,company_name.ilike.%${search}%`);
+  }
+  const { data, error } = await query;
 
   const listings = (data ?? []) as ListingRow[];
   const publishedCount = listings.filter((l) => l.is_published).length;
@@ -34,8 +44,23 @@ export default async function AdminListingsPage() {
       <p className="mt-2 text-sm text-[#a8a295]">
         {error
           ? "Could not load listings."
-          : `${listings.length} most recent (${publishedCount} published). Unpublish hides a listing from Discover without deleting it.`}
+          : `${listings.length}${search ? " matching" : " most recent"} (${publishedCount} published). Unpublish hides a listing from Discover without deleting it.`}
       </p>
+
+      <form method="get" className="mt-4 flex gap-2">
+        <input
+          name="q"
+          defaultValue={search}
+          placeholder="Search title or company…"
+          className="w-full max-w-sm rounded-lg border border-[#ece4d21a] bg-[#0e0e11] px-3 py-2 text-sm text-[#f3efe6]"
+        />
+        <button
+          type="submit"
+          className="rounded-lg border border-[#c9a96a4d] px-4 py-2 text-sm font-semibold text-[#d9bd84] transition hover:bg-[#c9a96a1a]"
+        >
+          Search
+        </button>
+      </form>
 
       <div className="mt-6 overflow-x-auto rounded-2xl border border-[#ece4d21a]">
         <table className="w-full min-w-[720px] border-collapse text-sm">
