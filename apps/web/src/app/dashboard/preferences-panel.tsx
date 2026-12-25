@@ -83,6 +83,7 @@ function TagInput({
         <input
           ref={inputRef}
           className="tag-input-field"
+          aria-label={label}
           value={draft}
           placeholder={values.length ? "" : placeholder}
           onChange={(e) => setDraft(e.target.value)}
@@ -151,6 +152,7 @@ function CountrySelect({
           <input
             ref={inputRef}
             className="tag-input-field"
+            aria-label="Preferred countries"
             value={query}
             placeholder={values.length ? "" : "Search countries…"}
             onChange={(e) => {
