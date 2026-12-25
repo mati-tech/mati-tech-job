@@ -30,6 +30,104 @@ function normalizeGoal(value: string) {
   return value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
 
+type ProfileFact = {
+  id: string;
+  fact_key: string;
+  fact_value: unknown;
+  evidence_source: string | null;
+  verification_status: string;
+};
+
+const FACT_CATEGORY_ORDER = [
+  "Skills",
+  "Experience",
+  "Education",
+  "Languages",
+  "Goals & preferences",
+  "Other",
+];
+
+// Turn a snake_case fact key into a readable label, e.g. "skills_mobile" -> "Mobile".
+function humanizeKey(key: string): string {
+  const cleaned = key.replace(/^skills?_/i, "").replace(/_/g, " ").trim() || key;
+  return cleaned
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+function factCategory(key: string): string {
+  const k = key.toLowerCase();
+  if (k.startsWith("skill")) return "Skills";
+  if (
+    k.startsWith("experience") ||
+    k.includes("years") ||
+    k.startsWith("role") ||
+    k.startsWith("title") ||
+    k.startsWith("company") ||
+    k.startsWith("employer")
+  )
+    return "Experience";
+  if (
+    k.startsWith("education") ||
+    k.includes("degree") ||
+    k.includes("certif") ||
+    k.includes("diploma") ||
+    k.includes("university") ||
+    k.includes("school")
+  )
+    return "Education";
+  if (k.startsWith("language")) return "Languages";
+  if (k.startsWith("target") || k.startsWith("seniority") || k.startsWith("preference"))
+    return "Goals & preferences";
+  return "Other";
+}
+
+// Normalize a fact value into display chips: arrays and JSON-array strings become
+// individual chips; comma lists in Skills/Languages split into chips too.
+function chipsFor(category: string, value: unknown): string[] {
+  let base: string[] = [];
+  if (Array.isArray(value)) {
+    base = value.map((v) => String(v).trim()).filter(Boolean);
+  } else if (typeof value === "string") {
+    const s = value.trim();
+    if (s.startsWith("[") && s.endsWith("]")) {
+      try {
+        const parsed = JSON.parse(s);
+        if (Array.isArray(parsed)) base = parsed.map((v) => String(v).trim()).filter(Boolean);
+      } catch {
+        base = s ? [s] : [];
+      }
+    } else {
+      base = s ? [s] : [];
+    }
+  } else if (value != null) {
+    try {
+      base = [JSON.stringify(value)];
+    } catch {
+      base = [];
+    }
+  }
+  if ((category === "Skills" || category === "Languages") && base.length === 1 && base[0].includes(",")) {
+    return base[0].split(",").map((s) => s.trim()).filter(Boolean);
+  }
+  return base;
+}
+
+// Group facts by category in display order; career-goal facts have their own section.
+function groupFacts(facts: ProfileFact[]): Array<[string, ProfileFact[]]> {
+  const groups = new Map<string, ProfileFact[]>();
+  for (const fact of facts) {
+    if ((fact.fact_key ?? "").toLowerCase() === "target_skill") continue;
+    const category = factCategory(fact.fact_key ?? "");
+    const bucket = groups.get(category) ?? [];
+    bucket.push(fact);
+    groups.set(category, bucket);
+  }
+  return FACT_CATEGORY_ORDER.filter((c) => groups.has(c)).map((c) => [c, groups.get(c)!]);
+}
+
 function csv(value: unknown) {
   return Array.isArray(value) ? value.join(", ") : "";
 }
@@ -332,12 +430,12 @@ export default async function DashboardPage({
           <form action={addProfileFact} className="profile-form">
             <div className="profile-field-grid">
               <label className="profile-field">
-                <span>Fact name</span>
-                <input name="fact_key" maxLength={100} required placeholder="e.g. primary_skill" />
+                <span>Field</span>
+                <input name="fact_key" maxLength={100} required placeholder="e.g. skills, certification, language" />
               </label>
               <label className="profile-field">
-                <span>Fact value</span>
-                <input name="fact_value" maxLength={4000} required placeholder="e.g. TypeScript or 5 years" />
+                <span>Value</span>
+                <input name="fact_value" maxLength={4000} required placeholder="e.g. TypeScript, Figma, English (C1)" />
               </label>
               <label className="profile-field profile-field-wide">
                 <span>Evidence / source (optional)</span>
@@ -350,22 +448,46 @@ export default async function DashboardPage({
             </div>
           </form>
 
-          <div className="profile-facts-list">
-            {facts.length ? facts.map((fact) => (
-              <article className="profile-fact-row" key={fact.id}>
-                <div className="profile-fact-copy">
-                  <strong>{fact.fact_key}</strong>
-                  <span>{displayValue(fact.fact_value)}</span>
-                  <small>{fact.evidence_source || "No evidence source added"}</small>
+          <div className="profile-facts-groups">
+            {facts.length ? groupFacts(facts as ProfileFact[]).map(([category, items]) => (
+              <div className="fact-group" key={category}>
+                <div className="fact-group-head">
+                  <h3 className="fact-group-title">{category}</h3>
+                  <span className="fact-group-count">{items.length}</span>
                 </div>
-                <div className="profile-fact-actions">
-                  <span className="fact-status">{fact.verification_status.replace("_", " ")}</span>
-                  <form action={deleteProfileFact}>
-                    <input type="hidden" name="fact_id" value={fact.id} />
-                    <SubmitButton className="fact-delete" pendingText="Deleting…" aria-label={`Delete ${fact.fact_key}`}>Delete</SubmitButton>
-                  </form>
+                <div className="profile-facts-list">
+                  {items.map((fact) => {
+                    const chips = chipsFor(category, fact.fact_value);
+                    const label = humanizeKey(fact.fact_key);
+                    return (
+                      <article className="profile-fact-row" key={fact.id}>
+                        <div className="profile-fact-copy">
+                          <strong>{label}</strong>
+                          {chips.length > 1 ? (
+                            <div className="fact-chips">
+                              {chips.map((chip, i) => (
+                                <span className="fact-chip" key={`${chip}-${i}`}>{chip}</span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span>{chips[0] ?? "—"}</span>
+                          )}
+                          {fact.evidence_source ? (
+                            <small>Source: {fact.evidence_source}</small>
+                          ) : null}
+                        </div>
+                        <div className="profile-fact-actions">
+                          <span className="fact-status">{fact.verification_status.replace("_", " ")}</span>
+                          <form action={deleteProfileFact}>
+                            <input type="hidden" name="fact_id" value={fact.id} />
+                            <SubmitButton className="fact-delete" pendingText="Deleting…" aria-label={`Delete ${label}`}>Delete</SubmitButton>
+                          </form>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
-              </article>
+              </div>
             )) : (
               <div className="profile-empty-state">
                 <strong>No profile facts yet</strong>
