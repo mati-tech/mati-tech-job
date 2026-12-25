@@ -396,6 +396,29 @@ async def fetch_board_jobs(
             await http.aclose()
 
 
+_GREENHOUSE_HOSTS = {"boards.greenhouse.io", "job-boards.greenhouse.io"}
+
+
+def _greenhouse_canonical(item: dict[str, Any], board: BoardConfig) -> str:
+    """Canonical apply URL for a Greenhouse job.
+
+    Prefer the employer-provided ``absolute_url`` when it is on a Greenhouse host.
+    Many employers point it at their own careers domain instead; rather than drop
+    the whole board, fall back to the canonical Greenhouse board URL built from the
+    board token and job id, which is always valid and on a trusted host (so we
+    never store an untrusted apply domain).
+    """
+    try:
+        return _safe_url(item.get("absolute_url"), _GREENHOUSE_HOSTS)
+    except SourceFetchError:
+        job_id = quote(str(item.get("id", "")), safe="")
+        identifier = quote(board.identifier, safe="")
+        return _safe_url(
+            f"https://boards.greenhouse.io/{identifier}/jobs/{job_id}",
+            _GREENHOUSE_HOSTS,
+        )
+
+
 def _greenhouse_job(item: dict[str, Any], board: BoardConfig) -> DiscoveredJob:
     location = item.get("location")
     location_name = location.get("name") if isinstance(location, dict) else None
@@ -407,10 +430,7 @@ def _greenhouse_job(item: dict[str, Any], board: BoardConfig) -> DiscoveredJob:
         location=_text(location_name),
         workplace_type=None,
         description=_text(item.get("content")),
-        canonical_url=_safe_url(
-            item.get("absolute_url"),
-            {"boards.greenhouse.io", "job-boards.greenhouse.io"},
-        ),
+        canonical_url=_greenhouse_canonical(item, board),
         published_at=_date(item.get("first_published") or item.get("updated_at")),
         retrieved_at=datetime.now(UTC),
     )
