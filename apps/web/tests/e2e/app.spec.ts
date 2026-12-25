@@ -144,7 +144,12 @@ test("profile can be saved and tracker supports add, duplicate, filter, status a
   await expect(completeness).toHaveAttribute("aria-valuenow", "2");
   await expect(page.getByRole("link", { name: "Choose target roles" })).toBeVisible();
 
-  await page.getByLabel("Target roles").fill("Backend Engineer");
+  // Preferences open in a read-only summary; open the editor, add a role
+  // chip (type then Enter), and save.
+  await page.getByRole("button", { name: /preferences$/ }).click();
+  const targetRolesInput = page.getByLabel("Target roles");
+  await targetRolesInput.fill("Backend Engineer");
+  await targetRolesInput.press("Enter");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect(page).toHaveURL(/saved=preferences/);
   await expect(page.getByRole("heading", { name: "Skills you want to build" })).toBeVisible();
