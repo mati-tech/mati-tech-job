@@ -35,10 +35,42 @@ function dateLabel(value: string | null) {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function fromCodePoint(code: number): string {
+  if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return " ";
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return " ";
+  }
+}
+
+// Decode the common HTML entities. Many ATS feeds store descriptions
+// HTML-escaped (e.g. "&lt;p&gt;"), so tags survive a naive tag-strip and
+// show up as literal markup. Run twice to handle double-encoding.
+function decodeEntities(input: string): string {
+  let s = input;
+  for (let pass = 0; pass < 2; pass += 1) {
+    s = s
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&apos;|&#0*39;/gi, "'")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&#x([0-9a-f]+);/gi, (_m, hex) => fromCodePoint(parseInt(hex, 16)))
+      .replace(/&#(\d+);/g, (_m, dec) => fromCodePoint(parseInt(dec, 10)))
+      .replace(/&amp;/gi, "&");
+  }
+  return s;
+}
+
 function plainText(value: string | null, maxLength = 420) {
   if (!value) return "";
   // Listing text is untrusted. React renders this as text, never as HTML.
-  const clean = value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  // Decode entities first so escaped tags are removed instead of displayed.
+  const clean = decodeEntities(value)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return clean.length > maxLength ? clean.slice(0, maxLength).trimEnd() + "…" : clean;
 }
 
