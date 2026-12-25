@@ -6,10 +6,10 @@ import { signOut } from "./actions";
 import { isAdminEmail } from "@/lib/admin/allowlist";
 import { deleteAccount } from "./account-actions";
 import { getCareerSkillSuggestions, hasSkillEvidence } from "@/lib/career-development";
+import { PreferencesPanel } from "./preferences-panel";
 import {
   addProfileFact,
   deleteProfileFact,
-  savePreferences,
   saveProfile,
 } from "./profile-actions";
 
@@ -115,6 +115,146 @@ function chipsFor(category: string, value: unknown): string[] {
   return base;
 }
 
+// Parse a value that may be a JSON object/array stored as a string.
+function coerceValue(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const s = value.trim();
+  if ((s.startsWith("{") && s.endsWith("}")) || (s.startsWith("[") && s.endsWith("]"))) {
+    try {
+      return JSON.parse(s);
+    } catch {
+      return value;
+    }
+  }
+  return value;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function formatScalar(value: unknown): string {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (value == null) return "—";
+  return String(value);
+}
+
+function isUrl(value: unknown): value is string {
+  return typeof value === "string" && /^https?:\/\//i.test(value.trim());
+}
+
+function urlLabel(value: string): string {
+  return value.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+}
+
+// Render one scalar / array / url value for a key-value row.
+function FactScalar({ value }: { value: unknown }) {
+  if (Array.isArray(value)) {
+    const items = value.map(formatScalar).filter(Boolean);
+    return (
+      <div className="fact-chips">
+        {items.map((item, i) => (
+          <span className="fact-chip" key={`${item}-${i}`}>{item}</span>
+        ))}
+      </div>
+    );
+  }
+  if (isUrl(value)) {
+    return (
+      <a className="fact-kv-link" href={value} target="_blank" rel="noreferrer noopener">
+        {urlLabel(value)}
+      </a>
+    );
+  }
+  return <span>{formatScalar(value)}</span>;
+}
+
+// Render a JSON object as labelled key/value rows (contact details, availability, …).
+function FactKvList({ obj }: { obj: Record<string, unknown> }) {
+  const entries = Object.entries(obj).filter(([, v]) => v != null && v !== "");
+  if (!entries.length) return <span>—</span>;
+  return (
+    <dl className="fact-kv">
+      {entries.map(([key, value]) => (
+        <div className="fact-kv-row" key={key}>
+          <dt>{humanizeKey(key)}</dt>
+          <dd><FactScalar value={value} /></dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// Choose a readable title for an object inside an array (e.g. a project).
+function objectTitle(obj: Record<string, unknown>): string | null {
+  for (const key of ["name", "title", "role", "project", "company", "label"]) {
+    const v = obj[key];
+    if (typeof v === "string" && v.trim()) return v.trim();
+  }
+  return null;
+}
+
+// Render the full value of a single fact, picking the right shape.
+function FactValueView({ category, value }: { category: string; value: unknown }) {
+  const parsed = coerceValue(value);
+
+  if (Array.isArray(parsed)) {
+    const allScalar = parsed.every((v) => !isPlainObject(v) && !Array.isArray(v));
+    if (allScalar) {
+      const chips = chipsFor(category, parsed);
+      if (chips.length > 1) {
+        return (
+          <div className="fact-chips">
+            {chips.map((chip, i) => (
+              <span className="fact-chip" key={`${chip}-${i}`}>{chip}</span>
+            ))}
+          </div>
+        );
+      }
+      return <span>{chips[0] ?? "—"}</span>;
+    }
+    return (
+      <div className="fact-objects">
+        {parsed.map((item, i) => {
+          if (isPlainObject(item)) {
+            const title = objectTitle(item);
+            const rest = title
+              ? Object.fromEntries(
+                  Object.entries(item).filter(
+                    ([k]) => !["name", "title", "role", "project", "company", "label"].includes(k),
+                  ),
+                )
+              : item;
+            return (
+              <div className="fact-object" key={i}>
+                {title ? <strong>{title}</strong> : null}
+                {Object.keys(rest).length ? <FactKvList obj={rest} /> : null}
+              </div>
+            );
+          }
+          return <span className="fact-chip" key={i}>{formatScalar(item)}</span>;
+        })}
+      </div>
+    );
+  }
+
+  if (isPlainObject(parsed)) {
+    return <FactKvList obj={parsed} />;
+  }
+
+  const chips = chipsFor(category, parsed);
+  if (chips.length > 1) {
+    return (
+      <div className="fact-chips">
+        {chips.map((chip, i) => (
+          <span className="fact-chip" key={`${chip}-${i}`}>{chip}</span>
+        ))}
+      </div>
+    );
+  }
+  return <span>{chips[0] ?? "—"}</span>;
+}
+
 // Group facts by category in display order; career-goal facts have their own section.
 function groupFacts(facts: ProfileFact[]): Array<[string, ProfileFact[]]> {
   const groups = new Map<string, ProfileFact[]>();
@@ -126,10 +266,6 @@ function groupFacts(facts: ProfileFact[]): Array<[string, ProfileFact[]]> {
     groups.set(category, bucket);
   }
   return FACT_CATEGORY_ORDER.filter((c) => groups.has(c)).map((c) => [c, groups.get(c)!]);
-}
-
-function csv(value: unknown) {
-  return Array.isArray(value) ? value.join(", ") : "";
 }
 
 export default async function DashboardPage({
@@ -372,51 +508,19 @@ export default async function DashboardPage({
             <div>
               <div className="eyebrow">02 / JOB SEARCH</div>
               <h2>Your preferences</h2>
-              <p>Use commas to separate multiple values. You can leave any field blank.</p>
+              <p>These guide job matching. Select <strong>Edit</strong> to change them, then save.</p>
             </div>
           </div>
-          <form action={savePreferences} className="profile-form">
-            <div className="profile-field-grid">
-              <label className="profile-field">
-                <span>Target roles</span>
-                <input name="target_roles" defaultValue={csv(preferences.target_roles)} placeholder="Backend Engineer, Platform Engineer" />
-              </label>
-              <label className="profile-field">
-                <span>Preferred countries</span>
-                <input name="preferred_countries" defaultValue={csv(preferences.preferred_countries)} placeholder="GB, DE, NL" />
-              </label>
-              <label className="profile-field">
-                <span>Seniority levels</span>
-                <input name="seniority_levels" defaultValue={csv(preferences.seniority_levels)} placeholder="Mid, Senior, Lead" />
-              </label>
-              <label className="profile-field">
-                <span>Employment types</span>
-                <input name="employment_types" defaultValue={csv(preferences.employment_types)} placeholder="Full-time, Contract" />
-              </label>
-              <label className="profile-field profile-field-wide">
-                <span>Preferred languages</span>
-                <input name="preferred_languages" defaultValue={csv(preferences.preferred_languages)} placeholder="English, German" />
-              </label>
-            </div>
-            <fieldset className="profile-work-modes">
-              <legend>Work modes</legend>
-              {(["remote", "hybrid", "onsite"] as const).map((mode) => (
-                <label key={mode}>
-                  <input
-                    type="checkbox"
-                    name="work_modes"
-                    value={mode}
-                    defaultChecked={Array.isArray(preferences.work_modes) && preferences.work_modes.includes(mode)}
-                  />
-                  <span>{mode[0].toUpperCase() + mode.slice(1)}</span>
-                </label>
-              ))}
-            </fieldset>
-            <div className="profile-form-footer">
-              <span>Preferences can be changed at any time.</span>
-              <SubmitButton className="primary-button" pendingText="Saving preferences…">Save preferences</SubmitButton>
-            </div>
-          </form>
+          <PreferencesPanel
+            preferences={{
+              target_roles: preferences.target_roles ?? [],
+              preferred_countries: preferences.preferred_countries ?? [],
+              work_modes: preferences.work_modes ?? [],
+              seniority_levels: preferences.seniority_levels ?? [],
+              employment_types: preferences.employment_types ?? [],
+              preferred_languages: preferences.preferred_languages ?? [],
+            }}
+          />
         </section>
 
         <section className="profile-section" id="career-facts">
@@ -457,21 +561,12 @@ export default async function DashboardPage({
                 </div>
                 <div className="profile-facts-list">
                   {items.map((fact) => {
-                    const chips = chipsFor(category, fact.fact_value);
                     const label = humanizeKey(fact.fact_key);
                     return (
                       <article className="profile-fact-row" key={fact.id}>
                         <div className="profile-fact-copy">
                           <strong>{label}</strong>
-                          {chips.length > 1 ? (
-                            <div className="fact-chips">
-                              {chips.map((chip, i) => (
-                                <span className="fact-chip" key={`${chip}-${i}`}>{chip}</span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span>{chips[0] ?? "—"}</span>
-                          )}
+                          <FactValueView category={category} value={fact.fact_value} />
                           {fact.evidence_source ? (
                             <small>Source: {fact.evidence_source}</small>
                           ) : null}
