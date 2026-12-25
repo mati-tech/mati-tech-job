@@ -14,14 +14,36 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * RLS), so this gate is the only guard — it must run first, every time.
  */
 
-async function assertAdmin(): Promise<void> {
+async function assertAdmin(): Promise<string> {
   const admin = await getAdminIdentity();
   if (!admin) {
     throw new Error("Not authorized");
   }
+  return admin.email;
 }
 
 const FAR_FUTURE = "2999-12-31T00:00:00.000Z";
+
+const PROVIDERS = ["greenhouse", "lever", "ashby", "smartrecruiters", "personio"] as const;
+type Provider = (typeof PROVIDERS)[number];
+const IDENTIFIER_RE = /^[A-Za-z0-9._-]{1,120}$/;
+const REGIONS = ["global", "eu", "us", "uk", "dach", "apac"];
+
+// A public evidence/careers URL pattern per provider, from the board identifier.
+function evidenceUrl(provider: Provider, id: string): string {
+  switch (provider) {
+    case "greenhouse":
+      return `https://boards.greenhouse.io/${id}`;
+    case "lever":
+      return `https://jobs.lever.co/${id}`;
+    case "ashby":
+      return `https://jobs.ashbyhq.com/${id}`;
+    case "smartrecruiters":
+      return `https://careers.smartrecruiters.com/${id}`;
+    case "personio":
+      return `https://${id}.jobs.personio.de`;
+  }
+}
 
 export async function setUserPlan(formData: FormData): Promise<void> {
   await assertAdmin();
@@ -87,4 +109,80 @@ export async function setListingPublished(formData: FormData): Promise<void> {
     throw new Error(`Could not update listing: ${error.message}`);
   }
   revalidatePath("/admin/listings");
+}
+
+export async function createBoard(formData: FormData): Promise<void> {
+  const reviewer = await assertAdmin();
+  const provider = String(formData.get("provider") ?? "") as Provider;
+  const identifier = String(formData.get("identifier") ?? "").trim();
+  const companyName = String(formData.get("companyName") ?? "").trim();
+  const region = String(formData.get("region") ?? "global").trim() || "global";
+
+  if (!PROVIDERS.includes(provider)) {
+    throw new Error("Unknown provider");
+  }
+  if (!IDENTIFIER_RE.test(identifier)) {
+    throw new Error("Identifier must be the board token (letters, numbers, . _ - only)");
+  }
+  if (!companyName) {
+    throw new Error("Company name is required");
+  }
+  if (!REGIONS.includes(region)) {
+    throw new Error("Unknown region");
+  }
+
+  const admin = createAdminClient();
+
+  // Find the approved provider source to attach this board to.
+  const { data: source, error: sourceError } = await admin
+    .from("job_sources")
+    .select("id")
+    .eq("provider", provider)
+    .maybeSingle();
+  if (sourceError || !source) {
+    throw new Error(`No '${provider}' source is configured. Add it first.`);
+  }
+
+  const url = evidenceUrl(provider, identifier);
+  const now = new Date().toISOString();
+  const { error } = await admin.from("employer_boards").insert({
+    source_id: (source as { id: string }).id,
+    identifier,
+    company_name: companyName,
+    official_careers_url: url,
+    evidence_url: url,
+    discovery_method: "manual",
+    access_review: "approved",
+    access_reviewed_at: now,
+    reviewer: `admin:${reviewer}`,
+    enabled: true,
+    region,
+    last_verified_at: now,
+  });
+  if (error) {
+    if (error.code === "23505") {
+      throw new Error("That board (provider + identifier) already exists.");
+    }
+    throw new Error(`Could not add board: ${error.message}`);
+  }
+  revalidatePath("/admin/boards");
+}
+
+export async function setSourceEnabled(formData: FormData): Promise<void> {
+  await assertAdmin();
+  const sourceId = String(formData.get("sourceId") ?? "");
+  const enabled = String(formData.get("enabled") ?? "") === "true";
+  if (!sourceId) {
+    throw new Error("Invalid input");
+  }
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("job_sources")
+    .update({ enabled, updated_at: new Date().toISOString() })
+    .eq("id", sourceId);
+  if (error) {
+    throw new Error(`Could not update source: ${error.message}`);
+  }
+  revalidatePath("/admin/sources");
+  revalidatePath("/admin/boards");
 }
