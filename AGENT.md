@@ -561,6 +561,12 @@ Rules that apply to every task in this section:
 - Visual refinement pass improves workspace surface hierarchy, form focus states, card density, empty states and mobile form actions. This remains unmerged and undeployed until CI passes.
 
 
+### T-64 — Discover software/tech scope note · `Done (PR #112 merged; final-head CI + E2E green)`
+- Short note under the Discover intro: listings are software & tech roles from companies' own career pages, so non-technical searches return nothing (addresses "I searched dentist and saw nothing"). Presentation only. Broadening to non-tech sources remains a separate owner-gated decision.
+
+### T-63 — Matching: role aliases + seniority synonyms · `Done (PR #111 merged; final-head CI + E2E green)`
+- `matching.ts` canonicalises both sides before the existing word-boundary check: role function words developer/programmer/dev → engineer, and front end/back end/full stack spelling unified; seniority jr/graduate/grad/trainee/entry-level → junior, intermediate/mid-level → mid, sr → senior (lead/principal/staff kept distinct). Guards intact: Java≠JavaScript, C++≠C#, backend≠frontend; titles with no seniority cue stay `unknown`. New unit tests; 77-test suite green. Partially addresses MATCH-001 (role-title aliases, seniority normalization); required-vs-preferred and employment-type scoring remain open.
+
 ### T-62 — Profile preferences UX + structured facts · `Done (PR #109 merged; final-head CI + E2E green)`
 - Replaced the always-open preferences form with a read-only summary + **Edit**/Save/Cancel; preferred countries now use a searchable ISO-3166 picker (`src/lib/countries.ts`, stores codes, shows names); roles/seniority/employment/languages use chip inputs (`src/app/dashboard/preferences-panel.tsx`, client component; `savePreferences` action unchanged).
 - Profile facts: object and array-of-object values render as labelled key/value lists and titled cards (URLs linkified, booleans as Yes/No) instead of `[object Object]` / raw JSON.
