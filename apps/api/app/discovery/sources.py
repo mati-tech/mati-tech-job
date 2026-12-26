@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -589,8 +590,17 @@ def _lever_job(item: dict[str, Any], board: BoardConfig, api_host: str) -> Disco
 # description), listings are refreshed on every run, and the source stays gated
 # by the registry (disabled until an owner enables it).
 
-_BUNDESAGENTUR_ENDPOINT = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/jobs"
-_BUNDESAGENTUR_API_KEY = "jobboerse-jobsuche"  # public client id used by the official web app
+_BUNDESAGENTUR_TOKEN_URL = "https://rest.arbeitsagentur.de/oauth/gettoken_pc"
+_BUNDESAGENTUR_ENDPOINT = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/app/jobs"
+# Public client credentials of the official Arbeitsagentur app (widely documented;
+# overridable via env). The agency publishes no third-party API, so this community
+# OAuth client-credentials flow is the documented access path. These are not secret.
+_BUNDESAGENTUR_CLIENT_ID = os.getenv(
+    "BUNDESAGENTUR_CLIENT_ID", "c003a37f-024f-462a-b36d-b001be4cd24a"
+)
+_BUNDESAGENTUR_CLIENT_SECRET = os.getenv(
+    "BUNDESAGENTUR_CLIENT_SECRET", "32a39620-32b3-4307-9aa1-511e3d7f48a8"
+)
 _BUNDESAGENTUR_HOST = "www.arbeitsagentur.de"
 _BUNDESAGENTUR_PAGE_SIZE = 100
 _BUNDESAGENTUR_MAX_PAGES = 10  # cap volume: up to ~1000 fresh postings per query per run
@@ -604,6 +614,24 @@ _BUNDESAGENTUR_QUERIES: dict[str, dict[str, str | int]] = {
 }
 
 
+async def _bundesagentur_token(http: httpx.AsyncClient) -> str:
+    response = await http.post(
+        _BUNDESAGENTUR_TOKEN_URL,
+        data={
+            "client_id": _BUNDESAGENTUR_CLIENT_ID,
+            "client_secret": _BUNDESAGENTUR_CLIENT_SECRET,
+            "grant_type": "client_credentials",
+        },
+        headers={"Accept": "application/json"},
+    )
+    response.raise_for_status()
+    payload = response.json()
+    token = _text(payload.get("access_token")) if isinstance(payload, dict) else None
+    if token is None:
+        raise SourceFetchError("Bundesagentur token response had no access_token")
+    return token
+
+
 async def _bundesagentur_jobs(http: httpx.AsyncClient, board: BoardConfig) -> list[DiscoveredJob]:
     slice_params = _BUNDESAGENTUR_QUERIES.get(board.identifier)
     if slice_params is None:
@@ -612,6 +640,7 @@ async def _bundesagentur_jobs(http: httpx.AsyncClient, board: BoardConfig) -> li
             + ", ".join(sorted(_BUNDESAGENTUR_QUERIES))
         )
     remote_only = board.identifier == "de-remote"
+    token = await _bundesagentur_token(http)
     jobs: list[DiscoveredJob] = []
     seen: set[str] = set()
     for page in range(1, _BUNDESAGENTUR_MAX_PAGES + 1):
@@ -626,7 +655,7 @@ async def _bundesagentur_jobs(http: httpx.AsyncClient, board: BoardConfig) -> li
             _BUNDESAGENTUR_ENDPOINT,
             params=params,
             board=board,
-            headers={"X-API-Key": _BUNDESAGENTUR_API_KEY},
+            headers={"OAuthAccessToken": token},
         )
         if response.status_code == 404:
             raise SourceFetchError("Bundesagentur search endpoint not found")

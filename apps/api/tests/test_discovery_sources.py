@@ -527,7 +527,10 @@ def test_personio_invalid_xml_is_reported() -> None:
 
 def test_bundesagentur_jobs_are_normalized() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.headers.get("X-API-Key") == "jobboerse-jobsuche"
+        if request.url.path.endswith("gettoken_pc"):
+            assert request.method == "POST"
+            return httpx.Response(200, json={"access_token": "tok-123"})
+        assert request.headers.get("OAuthAccessToken") == "tok-123"
         return httpx.Response(
             200,
             json={
@@ -577,6 +580,8 @@ def test_bundesagentur_remote_board_filters_and_flags_remote() -> None:
     seen_params: dict[str, str] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("gettoken_pc"):
+            return httpx.Response(200, json={"access_token": "tok-xyz"})
         seen_params.update(request.url.params)
         return httpx.Response(
             200,
