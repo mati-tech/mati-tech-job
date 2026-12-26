@@ -48,6 +48,51 @@ function includesAny(haystack: string, needles: string[]): boolean {
   });
 }
 
+// Treat interchangeable role wording as equal so a saved target role still
+// matches an equivalent listing title: "Backend Developer" ≈ "Backend Engineer",
+// "front end" ≈ "frontend". We canonicalise both sides, then do the same
+// word-boundary containment check (so "Java" still never matches "JavaScript").
+// Like normalizePhrase, but also treats "." as a separator (so "Jr." → "jr")
+// and collapses whitespace, which keeps word-boundary containment reliable.
+function canonBase(input: string): string {
+  return normalizePhrase(input).replace(/\./g, " ").replace(/\s+/g, " ").trim();
+}
+
+function canonicalizeRole(input: string): string {
+  return canonBase(input)
+    .replace(/\bfront end\b/g, "frontend")
+    .replace(/\bback end\b/g, "backend")
+    .replace(/\bfull stack\b/g, "fullstack")
+    .replace(/\b(?:developer|programmer|dev)\b/g, "engineer");
+}
+
+// Seniority wording varies a lot ("Jr", "Graduate", "Entry-level" all mean
+// junior). Canonicalise to junior / mid / senior; leave lead/principal/staff
+// untouched since those are genuinely distinct levels. Multi-word phrases are
+// replaced before single words.
+function canonicalizeSeniority(input: string): string {
+  return canonBase(input)
+    .replace(/\bentry level\b/g, "junior")
+    .replace(/\bmid level\b/g, "mid")
+    .replace(/\b(?:jr|graduate|grad|trainee)\b/g, "junior")
+    .replace(/\bintermediate\b/g, "mid")
+    .replace(/\bsr\b/g, "senior");
+}
+
+function wordIncludes(haystack: string, needle: string): boolean {
+  return needle.length > 0 && ` ${haystack} `.includes(` ${needle} `);
+}
+
+function roleIncludes(title: string, terms: string[]): boolean {
+  const haystack = canonicalizeRole(title);
+  return terms.some((term) => wordIncludes(haystack, canonicalizeRole(term)));
+}
+
+function seniorityIncludes(title: string, terms: string[]): boolean {
+  const haystack = canonicalizeSeniority(title);
+  return terms.some((term) => wordIncludes(haystack, canonicalizeSeniority(term)));
+}
+
 function component(
   key: MatchComponent["key"],
   label: string,
@@ -77,14 +122,14 @@ export function scoreJobMatch(preferences: MatchPreferences, job: MatchJob): Job
       "Role",
       !roleTerms.length || !title
         ? "unknown"
-        : includesAny(title, roleTerms)
+        : roleIncludes(title, roleTerms)
           ? "match"
           : "mismatch",
       !roleTerms.length
         ? "No target roles saved."
         : !title
           ? "The listing has no role title."
-          : includesAny(title, roleTerms)
+          : roleIncludes(title, roleTerms)
             ? "The title contains one of your target role terms."
             : "The title does not contain your target role terms.",
     ),
@@ -125,14 +170,14 @@ export function scoreJobMatch(preferences: MatchPreferences, job: MatchJob): Job
       "Seniority",
       !seniority.length || !title
         ? "unknown"
-        : includesAny(title, seniority)
+        : seniorityIncludes(title, seniority)
           ? "match"
           : "unknown",
       !seniority.length
         ? "No seniority preference saved."
         : !title
           ? "The listing has no role title."
-          : includesAny(title, seniority)
+          : seniorityIncludes(title, seniority)
             ? "The title contains a preferred seniority term."
             : "Seniority cannot be reliably inferred from the title.",
     ),

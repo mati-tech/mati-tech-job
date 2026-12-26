@@ -84,3 +84,42 @@ test("preserves punctuation in technical role terms", () => {
   );
   assert.equal(csharp.components.find((item) => item.key === "role")?.status, "mismatch");
 });
+
+test("treats developer / engineer / programmer as the same role function", () => {
+  const roleStatus = (target, title) =>
+    scoreJobMatch({ target_roles: [target] }, { title }).components.find(
+      (item) => item.key === "role",
+    )?.status;
+
+  assert.equal(roleStatus("Backend Developer", "Backend Engineer"), "match");
+  assert.equal(roleStatus("Backend Engineer", "Backend Developer"), "match");
+  assert.equal(roleStatus("Software Programmer", "Software Engineer"), "match");
+  // Different families must still not match.
+  assert.equal(roleStatus("Backend Engineer", "Frontend Engineer"), "mismatch");
+});
+
+test("normalises front-end / back-end / full-stack spelling variants", () => {
+  const roleStatus = (target, title) =>
+    scoreJobMatch({ target_roles: [target] }, { title }).components.find(
+      (item) => item.key === "role",
+    )?.status;
+
+  assert.equal(roleStatus("Front End Developer", "Frontend Engineer"), "match");
+  assert.equal(roleStatus("Frontend Developer", "Front-end Engineer"), "match");
+  assert.equal(roleStatus("Full Stack Developer", "Fullstack Engineer"), "match");
+});
+
+test("recognises seniority synonyms (jr / graduate / entry-level → junior, etc.)", () => {
+  const seniorityStatus = (level, title) =>
+    scoreJobMatch({ seniority_levels: [level] }, { title }).components.find(
+      (item) => item.key === "seniority",
+    )?.status;
+
+  assert.equal(seniorityStatus("junior", "Jr. Backend Engineer"), "match");
+  assert.equal(seniorityStatus("junior", "Graduate Software Engineer"), "match");
+  assert.equal(seniorityStatus("junior", "Entry-level Developer"), "match");
+  assert.equal(seniorityStatus("mid", "Intermediate Software Engineer"), "match");
+  assert.equal(seniorityStatus("senior", "Sr Software Engineer"), "match");
+  // A title with no seniority cue stays unknown, never a guess.
+  assert.equal(seniorityStatus("senior", "Software Engineer"), "unknown");
+});
