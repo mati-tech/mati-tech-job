@@ -523,3 +523,92 @@ def test_personio_invalid_xml_is_reported() -> None:
 
     with pytest.raises(SourceFetchError):
         asyncio.run(run())
+
+
+def test_bundesagentur_jobs_are_normalized() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers.get("X-API-Key") == "jobboerse-jobsuche"
+        return httpx.Response(
+            200,
+            json={
+                "stellenangebote": [
+                    {
+                        "refnr": "10000-1234567890-S",
+                        "titel": "Gesundheits- und Krankenpfleger (m/w/d)",
+                        "arbeitgeber": "Klinikum Berlin",
+                        "arbeitsort": {"ort": "Berlin", "region": "Berlin"},
+                        "aktuelleVeroeffentlichungsdatum": "2026-12-20",
+                    },
+                    {
+                        "refnr": "10000-9999999999-S",
+                        "beruf": "Verkäufer",
+                        "arbeitgeber": "Handels GmbH",
+                        "arbeitsort": {"ort": "München", "region": "Bayern"},
+                        "aktuelleVeroeffentlichungsdatum": "2026-12-21",
+                    },
+                ]
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("bundesagentur", "de-all"), client)
+
+    jobs = asyncio.run(run())
+    assert [job.title for job in jobs] == [
+        "Gesundheits- und Krankenpfleger (m/w/d)",
+        "Verkäufer",  # falls back to 'beruf' when 'titel' is absent
+    ]
+    first = jobs[0]
+    assert first.source == "bundesagentur"
+    assert first.source_job_id == "10000-1234567890-S"
+    assert first.company == "Klinikum Berlin"
+    assert first.location == "Berlin"  # region folded only when it differs from the city
+    assert jobs[1].location == "München, Bayern"
+    assert (
+        first.canonical_url == "https://www.arbeitsagentur.de/jobsuche/jobdetail/10000-1234567890-S"
+    )
+    assert first.workplace_type is None  # de-all does not assert a work mode
+    assert first.description is None  # search payload carries no full description
+    assert first.published_at == datetime(2026, 12, 20, tzinfo=UTC)
+
+
+def test_bundesagentur_remote_board_filters_and_flags_remote() -> None:
+    seen_params: dict[str, str] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_params.update(request.url.params)
+        return httpx.Response(
+            200,
+            json={
+                "stellenangebote": [
+                    {
+                        "refnr": "abc-1",
+                        "titel": "Remote Steuerfachangestellter",
+                        "arbeitgeber": "Kanzlei Online",
+                        "arbeitsort": {"ort": "Hamburg"},
+                        "aktuelleVeroeffentlichungsdatum": "2026-12-22",
+                    }
+                ]
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("bundesagentur", "de-remote"), client)
+
+    jobs = asyncio.run(run())
+    assert seen_params.get("arbeitszeit") == "ho"
+    assert seen_params.get("veroeffentlichtseit") == "7"
+    assert jobs[0].workplace_type == "remote"
+
+
+def test_bundesagentur_unknown_query_is_rejected() -> None:
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json={}))
+        ) as client:
+            return await fetch_board_jobs(BoardConfig("bundesagentur", "de-unknown"), client)
+
+    with pytest.raises(SourceFetchError, match="Unknown Bundesagentur query"):
+        asyncio.run(run())
