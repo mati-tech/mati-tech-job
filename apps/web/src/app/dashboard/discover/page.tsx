@@ -194,6 +194,9 @@ export default async function DiscoverPage({
             Browse job listings from reviewed sources where sharing is explicitly permitted.
             Save an opportunity to your private tracker when you want to follow up. Similar company, title and location entries with different URLs are flagged as possible reposts, not removed.
           </p>
+          <p className="discover-scope-note">
+            These are <strong>software &amp; tech roles</strong> pulled from companies&rsquo; own career pages, so searches for non-technical jobs will come up empty.
+          </p>
         </div>
 
         {params.saved === "added" ? (
