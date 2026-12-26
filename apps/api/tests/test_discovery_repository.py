@@ -160,3 +160,55 @@ def test_mark_aged_listings_stale_only_targets_old_active_rows_for_one_board() -
     }
     assert request.headers["Prefer"] == "return=minimal"
     assert body == b'{"listing_status":"stale","is_published":false}'
+
+
+def test_registry_includes_bundesagentur_but_skips_unimplemented_providers() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "id": "board-ba",
+                    "source_id": "source-ba",
+                    "identifier": "de-all",
+                    "company_name": None,
+                    "region": "eu",
+                    "job_sources": {
+                        "provider": "bundesagentur",
+                        "enabled": True,
+                        "access_status": "approved",
+                        "commercial_use_allowed": True,
+                        "retention_days": 30,
+                        "rate_limit_per_minute": 20,
+                    },
+                },
+                {
+                    "id": "board-sr",
+                    "source_id": "source-sr",
+                    "identifier": "DeliveryHero",
+                    "company_name": "Delivery Hero",
+                    "region": "eu",
+                    "job_sources": {
+                        "provider": "smartrecruiters",
+                        "enabled": True,
+                        "access_status": "approved",
+                        "commercial_use_allowed": True,
+                        "retention_days": 30,
+                        "rate_limit_per_minute": 10,
+                    },
+                },
+            ],
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            repository = SupabaseDiscoveryRepository(
+                supabase_url="https://project.supabase.co", service_role_key="secret", client=client
+            )
+            return await repository.list_fetchable_boards()
+
+    boards = asyncio.run(run())
+    assert [b.config.provider for b in boards] == ["bundesagentur"]
+    assert boards[0].config == BoardConfig(
+        "bundesagentur", "de-all", region="eu", rate_limit_per_minute=20
+    )

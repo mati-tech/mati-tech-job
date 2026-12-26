@@ -83,7 +83,9 @@ class SupabaseDiscoveryRepository:
             if not isinstance(source, dict):
                 continue
             provider = source.get("provider")
-            if provider not in ("greenhouse", "lever"):
+            # Safety allowlist: only providers whose fetch path is implemented and
+            # cleared for aggregation actually run, even if a board row is enabled.
+            if provider not in ("greenhouse", "lever", "bundesagentur"):
                 continue
             config = BoardConfig(
                 provider=provider,

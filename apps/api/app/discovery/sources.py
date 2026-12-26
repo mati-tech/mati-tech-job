@@ -10,7 +10,7 @@ from urllib.parse import quote
 
 import httpx
 
-Provider = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "personio"]
+Provider = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "personio", "bundesagentur"]
 
 
 @dataclass(frozen=True)
@@ -236,6 +236,7 @@ async def _get(
     *,
     params: dict[str, str | int],
     board: BoardConfig,
+    headers: dict[str, str] | None = None,
 ) -> httpx.Response:
     """Issue a provider request while honoring its configured requests-per-minute cap.
 
@@ -252,7 +253,7 @@ async def _get(
         if delay:
             await asyncio.sleep(delay)
         _REQUEST_NEXT_ALLOWED[key] = max(loop.time(), next_allowed) + 60.0 / limit
-    return await http.get(endpoint, params=params)
+    return await http.get(endpoint, params=params, headers=headers)
 
 
 def _lever_workplace_type(value: Any) -> str | None:
@@ -387,6 +388,9 @@ async def fetch_board_jobs(
                 raise SourceFetchError("Personio board not found; check the company subdomain")
             response.raise_for_status()
             return _parse_personio_xml(response.text, board, host)
+
+        if board.provider == "bundesagentur":
+            return await _bundesagentur_jobs(http, board)
 
         raise SourceFetchError("Unsupported job source")
     except (httpx.HTTPError, ValueError) as exc:
@@ -572,5 +576,101 @@ def _lever_job(item: dict[str, Any], board: BoardConfig, api_host: str) -> Disco
             {"jobs.lever.co", "jobs.eu.lever.co"},
         ),
         published_at=_date(item.get("createdAt"), milliseconds=True),
+        retrieved_at=datetime.now(UTC),
+    )
+
+
+# --- Bundesagentur für Arbeit (German Federal Employment Agency) ---------------
+# Germany's public labour-market job board, covering every sector (healthcare,
+# trades, retail, education, hospitality, …) that the ATS feeds miss. It has no
+# official public API; this uses the community-documented read-only search
+# interface with the publicly known app client id. Only a title/company/location
+# summary plus a link back to the official listing is stored (no full
+# description), listings are refreshed on every run, and the source stays gated
+# by the registry (disabled until an owner enables it).
+
+_BUNDESAGENTUR_ENDPOINT = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/jobs"
+_BUNDESAGENTUR_API_KEY = "jobboerse-jobsuche"  # public client id used by the official web app
+_BUNDESAGENTUR_HOST = "www.arbeitsagentur.de"
+_BUNDESAGENTUR_PAGE_SIZE = 100
+_BUNDESAGENTUR_MAX_PAGES = 10  # cap volume: up to ~1000 fresh postings per query per run
+_BUNDESAGENTUR_FRESH_DAYS = 7  # only recently published postings
+
+# Each registry "board" identifier selects a search slice. The whole market
+# ("de-all") already spans every field; "de-remote" narrows to home-office roles.
+_BUNDESAGENTUR_QUERIES: dict[str, dict[str, str | int]] = {
+    "de-all": {},
+    "de-remote": {"arbeitszeit": "ho"},
+}
+
+
+async def _bundesagentur_jobs(http: httpx.AsyncClient, board: BoardConfig) -> list[DiscoveredJob]:
+    slice_params = _BUNDESAGENTUR_QUERIES.get(board.identifier)
+    if slice_params is None:
+        raise SourceFetchError(
+            "Unknown Bundesagentur query; expected one of: "
+            + ", ".join(sorted(_BUNDESAGENTUR_QUERIES))
+        )
+    remote_only = board.identifier == "de-remote"
+    jobs: list[DiscoveredJob] = []
+    seen: set[str] = set()
+    for page in range(1, _BUNDESAGENTUR_MAX_PAGES + 1):
+        params: dict[str, str | int] = {
+            "page": page,
+            "size": _BUNDESAGENTUR_PAGE_SIZE,
+            "veroeffentlichtseit": _BUNDESAGENTUR_FRESH_DAYS,
+            **slice_params,
+        }
+        response = await _get(
+            http,
+            _BUNDESAGENTUR_ENDPOINT,
+            params=params,
+            board=board,
+            headers={"X-API-Key": _BUNDESAGENTUR_API_KEY},
+        )
+        if response.status_code == 404:
+            raise SourceFetchError("Bundesagentur search endpoint not found")
+        response.raise_for_status()
+        payload = response.json()
+        items = payload.get("stellenangebote") if isinstance(payload, dict) else None
+        if not isinstance(items, list):
+            raise SourceFetchError("Bundesagentur returned an unexpected payload")
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            job = _bundesagentur_job(item, remote_only=remote_only)
+            if job is not None and job.source_job_id not in seen:
+                seen.add(job.source_job_id)
+                jobs.append(job)
+        if len(items) < _BUNDESAGENTUR_PAGE_SIZE:
+            break
+    return jobs
+
+
+def _bundesagentur_job(item: dict[str, Any], *, remote_only: bool) -> DiscoveredJob | None:
+    refnr = _text(item.get("refnr"))
+    if refnr is None:
+        return None
+    place = item.get("arbeitsort")
+    place = place if isinstance(place, dict) else {}
+    location = _text(place.get("ort"))
+    region = _text(place.get("region"))
+    if location and region and region not in location:
+        location = f"{location}, {region}"
+    elif location is None:
+        location = region
+    return DiscoveredJob(
+        source="bundesagentur",
+        source_job_id=refnr,
+        title=_text(item.get("titel")) or _text(item.get("beruf")) or "Untitled role",
+        company=_text(item.get("arbeitgeber")) or "Undisclosed employer",
+        location=location,
+        workplace_type="remote" if remote_only else None,
+        description=None,  # search results carry no full description; store none (ToS-safe)
+        canonical_url=_safe_url(
+            f"https://{_BUNDESAGENTUR_HOST}/jobsuche/jobdetail/{quote(refnr, safe='')}",
+            {_BUNDESAGENTUR_HOST},
+        ),
+        published_at=_date(item.get("aktuelleVeroeffentlichungsdatum")),
         retrieved_at=datetime.now(UTC),
     )

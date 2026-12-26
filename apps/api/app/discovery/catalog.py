@@ -117,6 +117,20 @@ SOURCE_CATALOG = (
         board_identifier_required=False,
         notes="Integrate country by country, respecting API eligibility and reuse conditions.",
     ),
+    SourceCapability(
+        provider="bundesagentur",
+        access_method="German Federal Employment Agency job-search (community-documented)",
+        status="implemented",
+        board_identifier_required=True,
+        notes=(
+            "Cross-industry German public labour-market listings (healthcare, trades, "
+            "retail, education, …). Query 'boards' (de-all, de-remote) rather than "
+            "per-employer tokens. Unofficial API using the public app client id, so it "
+            "may change without notice; stores a title/company/location summary plus a "
+            "link back to the official listing (no full description). Enable per owner "
+            "decision; keep the source gated until then."
+        ),
+    ),
 )
 
 
