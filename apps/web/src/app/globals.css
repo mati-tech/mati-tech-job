@@ -297,6 +297,11 @@ h3 { margin: 0; font-size: 13px; font-weight: 600; }
 
 .fact-status { border: 1px solid rgba(201, 169, 106, .4); border-radius: 20px; padding: 4px 9px; color: #e2cfa0; font-size: 9px; text-transform: capitalize; white-space: nowrap; }
 
+/* Discover scope note: makes the tech-only niche explicit */
+.discover-scope-note { margin-top: 10px; font-size: 13px; color: var(--muted); border-left: 2px solid rgba(201,169,106,.45); padding: 2px 0 2px 12px; }
+.discover-scope-note strong { color: #d9bd84; font-weight: 600; }
+.light .discover-scope-note strong { color: #9a7b3f; }
+
 /* Grouped, organized profile facts */
 .profile-facts-groups { display: grid; gap: 22px; margin-top: 20px; }
 .fact-group-head { display: flex; align-items: center; gap: 10px; }
