@@ -11,7 +11,9 @@ from urllib.parse import quote
 
 import httpx
 
-Provider = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "personio", "bundesagentur"]
+Provider = Literal[
+    "greenhouse", "lever", "ashby", "smartrecruiters", "personio", "bundesagentur", "arbeitnow"
+]
 
 
 @dataclass(frozen=True)
@@ -393,6 +395,9 @@ async def fetch_board_jobs(
         if board.provider == "bundesagentur":
             return await _bundesagentur_jobs(http, board)
 
+        if board.provider == "arbeitnow":
+            return await _arbeitnow_jobs(http, board)
+
         raise SourceFetchError("Unsupported job source")
     except (httpx.HTTPError, ValueError) as exc:
         raise SourceFetchError(f"{board.provider} source request failed") from exc
@@ -701,5 +706,78 @@ def _bundesagentur_job(item: dict[str, Any], *, remote_only: bool) -> Discovered
             {_BUNDESAGENTUR_HOST},
         ),
         published_at=_date(item.get("aktuelleVeroeffentlichungsdatum")),
+        retrieved_at=datetime.now(UTC),
+    )
+
+
+# --- Arbeitnow (free, open EU/remote job-board aggregator) ---------------------
+# Free, no-key public API aggregating German/EU and remote roles from several
+# ATS/job-board systems (incl. Join, Teamtailor, Recruitee, Comeet) beyond the
+# ones we read directly. Broadens coverage and remote/visa reach; stores a
+# link back to the Arbeitnow listing. Gated by the registry like every source.
+
+_ARBEITNOW_ENDPOINT = "https://www.arbeitnow.com/api/job-board-api"
+_ARBEITNOW_HOSTS = {"www.arbeitnow.com", "arbeitnow.com"}
+_ARBEITNOW_PAGE_SIZE = 100
+_ARBEITNOW_MAX_PAGES = 10  # cap volume per run
+
+# Board identifiers: "all" takes everything; "remote" keeps only remote roles.
+_ARBEITNOW_QUERIES = {"all", "remote"}
+
+
+async def _arbeitnow_jobs(http: httpx.AsyncClient, board: BoardConfig) -> list[DiscoveredJob]:
+    if board.identifier not in _ARBEITNOW_QUERIES:
+        raise SourceFetchError(
+            "Unknown Arbeitnow query; expected one of: " + ", ".join(sorted(_ARBEITNOW_QUERIES))
+        )
+    remote_only = board.identifier == "remote"
+    jobs: list[DiscoveredJob] = []
+    seen: set[str] = set()
+    for page in range(1, _ARBEITNOW_MAX_PAGES + 1):
+        response = await _get(http, _ARBEITNOW_ENDPOINT, params={"page": page}, board=board)
+        response.raise_for_status()
+        payload = response.json()
+        items = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(items, list):
+            raise SourceFetchError("Arbeitnow returned an unexpected payload")
+        if not items:
+            break
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            job = _arbeitnow_job(item, remote_only=remote_only)
+            if job is not None and job.source_job_id not in seen:
+                seen.add(job.source_job_id)
+                jobs.append(job)
+        if len(items) < _ARBEITNOW_PAGE_SIZE:
+            break
+    return jobs
+
+
+def _arbeitnow_job(item: dict[str, Any], *, remote_only: bool) -> DiscoveredJob | None:
+    slug = _text(item.get("slug"))
+    url = _text(item.get("url"))
+    if slug is None or url is None:
+        return None
+    is_remote = bool(item.get("remote"))
+    if remote_only and not is_remote:
+        return None
+    published: datetime | None = None
+    created = item.get("created_at")
+    if isinstance(created, (int, float)):
+        try:
+            published = datetime.fromtimestamp(int(created), tz=UTC)
+        except (OverflowError, OSError, ValueError):
+            published = None
+    return DiscoveredJob(
+        source="arbeitnow",
+        source_job_id=slug,
+        title=_text(item.get("title")) or "Untitled role",
+        company=_text(item.get("company_name")) or "Undisclosed employer",
+        location=_text(item.get("location")),
+        workplace_type="remote" if is_remote else None,
+        description=_text(item.get("description")),
+        canonical_url=_safe_url(url, _ARBEITNOW_HOSTS),
+        published_at=published,
         retrieved_at=datetime.now(UTC),
     )

@@ -118,6 +118,18 @@ SOURCE_CATALOG = (
         notes="Integrate country by country, respecting API eligibility and reuse conditions.",
     ),
     SourceCapability(
+        provider="arbeitnow",
+        access_method="Arbeitnow free public job-board API (no key)",
+        status="implemented",
+        board_identifier_required=True,
+        notes=(
+            "Free, open EU/remote aggregator (Join, Teamtailor, Recruitee, Comeet, …) "
+            "broadening coverage beyond the ATSs we read directly. Query 'boards' "
+            "(all, remote). Commercial use at scale should be arranged with Arbeitnow; "
+            "stores a link back to the Arbeitnow listing."
+        ),
+    ),
+    SourceCapability(
         provider="bundesagentur",
         access_method="German Federal Employment Agency job-search (community-documented)",
         status="implemented",
