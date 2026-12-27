@@ -6,6 +6,7 @@ import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "./globals.css";
 
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { siteUrl } from "@/lib/site";
 
 const title = "Mati-Tech Jobs — Your global job search workspace";
@@ -53,7 +54,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AnalyticsTracker />
+        {children}
+      </body>
     </html>
   );
 }
