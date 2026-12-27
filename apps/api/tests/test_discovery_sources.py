@@ -694,7 +694,7 @@ def test_arbeitnow_remote_board_keeps_only_remote() -> None:
     assert jobs[0].workplace_type == "remote"
 
 
-def test_arbeitnow_rejects_untrusted_listing_url() -> None:
+def test_arbeitnow_skips_untrusted_listing_url_without_aborting_board() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
@@ -708,7 +708,16 @@ def test_arbeitnow_rejects_untrusted_listing_url() -> None:
                         "remote": False,
                         "url": "https://evil.example/jobs/evil-1",
                         "created_at": 1798360239,
-                    }
+                    },
+                    {
+                        "slug": "good-1",
+                        "title": "Good Role",
+                        "company_name": "ACME",
+                        "location": "Berlin",
+                        "remote": False,
+                        "url": "https://www.arbeitnow.com/jobs/good-1",
+                        "created_at": 1798360239,
+                    },
                 ]
             },
         )
@@ -717,8 +726,9 @@ def test_arbeitnow_rejects_untrusted_listing_url() -> None:
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             return await fetch_board_jobs(BoardConfig("arbeitnow", "all"), client)
 
-    with pytest.raises(SourceFetchError):
-        asyncio.run(run())
+    # The off-host entry is skipped; the valid one is still ingested.
+    jobs = asyncio.run(run())
+    assert [j.source_job_id for j in jobs] == ["good-1"]
 
 
 def test_arbeitnow_unknown_query_is_rejected() -> None:

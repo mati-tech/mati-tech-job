@@ -762,6 +762,12 @@ def _arbeitnow_job(item: dict[str, Any], *, remote_only: bool) -> DiscoveredJob 
     is_remote = bool(item.get("remote"))
     if remote_only and not is_remote:
         return None
+    # The feed occasionally carries an entry whose url points off the Arbeitnow
+    # domain; skip just that entry rather than letting it abort the whole board.
+    try:
+        canonical_url = _safe_url(url, _ARBEITNOW_HOSTS)
+    except SourceFetchError:
+        return None
     published: datetime | None = None
     created = item.get("created_at")
     if isinstance(created, (int, float)):
@@ -777,7 +783,7 @@ def _arbeitnow_job(item: dict[str, Any], *, remote_only: bool) -> DiscoveredJob 
         location=_text(item.get("location")),
         workplace_type="remote" if is_remote else None,
         description=_text(item.get("description")),
-        canonical_url=_safe_url(url, _ARBEITNOW_HOSTS),
+        canonical_url=canonical_url,
         published_at=published,
         retrieved_at=datetime.now(UTC),
     )
