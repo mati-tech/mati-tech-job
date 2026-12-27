@@ -50,6 +50,7 @@
 
 | ID | Closed | Resolution |
 |---|---|---|
+| OBS-001 | 2026-12-27 | No product analytics (flying blind on traffic/funnel). Added first-party, cookieless, PII-free analytics (T-69/T-70, PRs #119/#120): events table + collect endpoint + page_view beacon + `/admin/analytics` dashboard. Hosted table applied. Only `page_view` emitted so far; deeper funnel events can be wired later. |
 | SRC-001 | 2026-12-27 | Cross-industry broadening: added the free Arbeitnow aggregator (T-67/T-68, PRs #116/#117), enabled it, and ingested ~972 EU/German professional roles (sales, marketing, finance, legal, HR, admin, consulting, engineering) → ~3,036 published. Bundesagentur (T-65/T-66) was built but disabled — its API returns 403 from the worker's cloud IP (geo/IP block). |
 | UX-002 | 2026-12-26 | Preferences form was permanently in edit mode with a raw country-code text box. PR #109 (T-62) makes it a read-only summary with Edit/Save/Cancel and a searchable ISO-3166 country picker; roles/seniority/employment/languages use chip inputs. Final-head CI + Browser E2E green. |
 | UI-002 | 2026-12-26 | Profile "Other" facts showed `[object Object]` and raw JSON (Selected Projects, Contact, Availability). PR #109 (T-62) renders objects as labelled key/value lists and arrays of objects as titled cards (URLs linkified, booleans Yes/No). Final-head CI + E2E green. |
