@@ -617,3 +617,116 @@ def test_bundesagentur_unknown_query_is_rejected() -> None:
 
     with pytest.raises(SourceFetchError, match="Unknown Bundesagentur query"):
         asyncio.run(run())
+
+
+def test_arbeitnow_jobs_are_normalized() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/job-board-api"
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "slug": "pflegefachkraft-berlin-123",
+                        "title": "Pflegefachkraft (m/w/d)",
+                        "company_name": "Pflegedienst Berlin",
+                        "location": "Berlin",
+                        "remote": False,
+                        "description": "<p>Wir suchen Verstärkung.</p>",
+                        "url": "https://www.arbeitnow.com/jobs/pflegefachkraft-berlin-123",
+                        "created_at": 1798360239,
+                    }
+                ]
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("arbeitnow", "all"), client)
+
+    jobs = asyncio.run(run())
+    assert len(jobs) == 1
+    job = jobs[0]
+    assert job.source == "arbeitnow"
+    assert job.source_job_id == "pflegefachkraft-berlin-123"
+    assert job.title == "Pflegefachkraft (m/w/d)"
+    assert job.company == "Pflegedienst Berlin"
+    assert job.location == "Berlin"
+    assert job.workplace_type is None
+    assert job.canonical_url == "https://www.arbeitnow.com/jobs/pflegefachkraft-berlin-123"
+    assert job.published_at == datetime(2026, 12, 27, 8, 30, 39, tzinfo=UTC)
+
+
+def test_arbeitnow_remote_board_keeps_only_remote() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "slug": "onsite-1",
+                        "title": "Onsite Role",
+                        "company_name": "ACME",
+                        "location": "Munich",
+                        "remote": False,
+                        "url": "https://www.arbeitnow.com/jobs/onsite-1",
+                        "created_at": 1798360239,
+                    },
+                    {
+                        "slug": "remote-1",
+                        "title": "Remote Role",
+                        "company_name": "ACME",
+                        "location": "Europe",
+                        "remote": True,
+                        "url": "https://www.arbeitnow.com/jobs/remote-1",
+                        "created_at": 1798360239,
+                    },
+                ]
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("arbeitnow", "remote"), client)
+
+    jobs = asyncio.run(run())
+    assert [j.source_job_id for j in jobs] == ["remote-1"]
+    assert jobs[0].workplace_type == "remote"
+
+
+def test_arbeitnow_rejects_untrusted_listing_url() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "slug": "evil-1",
+                        "title": "Role",
+                        "company_name": "ACME",
+                        "location": "Berlin",
+                        "remote": False,
+                        "url": "https://evil.example/jobs/evil-1",
+                        "created_at": 1798360239,
+                    }
+                ]
+            },
+        )
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_board_jobs(BoardConfig("arbeitnow", "all"), client)
+
+    with pytest.raises(SourceFetchError):
+        asyncio.run(run())
+
+
+def test_arbeitnow_unknown_query_is_rejected() -> None:
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"data": []}))
+        ) as client:
+            return await fetch_board_jobs(BoardConfig("arbeitnow", "bogus"), client)
+
+    with pytest.raises(SourceFetchError, match="Unknown Arbeitnow query"):
+        asyncio.run(run())
