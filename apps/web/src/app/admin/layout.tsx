@@ -9,6 +9,7 @@ const serif = "font-[family-name:var(--font-fraunces)]";
 
 const NAV = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/sources", label: "Sources" },
   { href: "/admin/boards", label: "Boards" },
